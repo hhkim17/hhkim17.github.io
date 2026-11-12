@@ -200,7 +200,7 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .map .rg { fill: var(--bg-3); stroke: var(--line); stroke-width: 1; cursor: pointer; transition: fill .12s var(--ease); }
 .map .rg.has { fill: var(--slab); }
 .map .rg:hover { fill: color-mix(in srgb, var(--slab) 60%, var(--accent) 22%); }
-.map .rg.on { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.map .rg.on { fill: color-mix(in srgb, var(--accent) 38%, var(--bg-2)); stroke: var(--accent); stroke-width: 2.5; }
 .map .seoul-area { fill: var(--bg-2); stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
 .map .bld { cursor: pointer; }
 .map .bld rect { fill: var(--accent); stroke: var(--bg-2); stroke-width: 1.5; }
@@ -209,9 +209,9 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .map .bld.today rect { fill: var(--signal); }
 .map .lbl { font: 700 13px var(--num); fill: var(--text); paint-order: stroke; stroke: var(--bg-2); stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; }
 .map { --bld-on: #16201e; --lamp: #ffd34d; }
-.map .bld.on rect { fill: var(--bld-on); stroke: var(--lamp); stroke-width: 2; }
+.map .bld.on rect { fill: var(--bld-on); stroke: var(--accent); stroke-width: 3; }
 .map .bld.on .win { stroke: var(--lamp); opacity: 1; stroke-dasharray: 2.5 2.5; stroke-width: 2; }
-.map .lbl.on { fill: var(--accent); font-size: 14px; }
+.map .lbl.on { fill: #fff; stroke: var(--accent); stroke-width: 7px; font-size: 14px; }
 .map .bld:focus { outline: none; }
 .map .bld:focus-visible rect { stroke: var(--text); stroke-width: 2.5; }
 .map-note { margin: 8px 2px 0; }
