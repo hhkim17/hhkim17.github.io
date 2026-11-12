@@ -382,6 +382,8 @@ function analyze(l) {
   let score = 0;
   if (needsHomelessHousehold(l) && profile.homeInHousehold === 'yes') {
     reasons.push({ t: '등본에 집 가진 사람이 있어 신청 불가', neg: true });
+  } else if (isYouthOnly(l) && profile.homeInHousehold === 'yes') {
+    reasons.push({ t: '청년형은 본인만 무주택이면 신청 가능 (신혼부부형은 세대 전원 무주택)' });
   }
 
   // 예산 (20) — 자격이 1차 관문이므로 비중을 낮춘다
@@ -671,16 +673,18 @@ function passesStatus(a) {
  * 소득·자산 초과, 순위 3순위, 청년 유형인데 나이가 넘은 경우를 본다.
  * 판정할 수 없는 것은 '가능'으로 남겨 둔다 — 놓치는 편이 더 나쁘다.
  */
-/** 등본의 모든 사람이 무주택이어야 하는 공고 — 국민주택·공공분양·공공임대 (민영 일반공급과 HUG 든든전세는 아니다) */
-const needsHomelessHousehold = (l) =>
-  (isRental(l) && l.kind !== 'HUG') || Rank.rankKindOf(l) === 'public' || l.kind === 'LH_SALE' || l.kind === 'MYHOME_SALE';
+/** 청년 대상 공고 — 청년안심주택·청년 매입임대·행복주택 청년형 등 */
+const isYouthOnly = (l) => /청년|대학생/.test(`${l.kindLabel ?? ''} ${l.name ?? ''}`);
+/** 등본의 모든 사람이 무주택이어야 하는 공고 — 국민주택·공공분양·공공임대 (민영 일반공급과 HUG 든든전세는 아니다).
+ *  청년형은 신청자 본인만 무주택이면 된다(신혼부부형은 세대 전원) — 그래서 청년 공고는 막지 않고 사유만 단다 */
+const needsHomelessHousehold = (l) => !isYouthOnly(l) &&
+  ((isRental(l) && l.kind !== 'HUG') || Rank.rankKindOf(l) === 'public' || l.kind === 'LH_SALE' || l.kind === 'MYHOME_SALE');
 
 function clearlyIneligible(l, a) {
   if (a.income?.verdict === 'over') return true;
   if (profile.homeInHousehold === 'yes' && needsHomelessHousehold(l)) return true;
   const age = myAgeYears();
-  const youthOnly = /청년|대학생/.test(`${l.kindLabel ?? ''} ${l.name ?? ''}`);
-  if (youthOnly && age != null && age > 39) return true;
+  if (isYouthOnly(l) && age != null && age > 39) return true;
   return false;
 }
 
