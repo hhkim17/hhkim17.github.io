@@ -1533,7 +1533,7 @@ function renderCalendar() {
     <div class="cal-grid" role="grid" aria-label="${y}년 ${m}월 스크랩 일정">${WEEK.map((w) => `<div class="cal-w">${w}</div>`).join('')}${cells}</div>
     <section class="agenda"><h3>다가오는 일정 <span class="hint">스크랩 ${scraps.size - missing}건</span></h3>
       ${agenda || '<p class="fineprint">앞으로 남은 일정이 없습니다.</p>'}
-      ${missing ? `<p class="fineprint">스크랩 중 ${missing}건은 공고 목록에서 사라져 일정을 알 수 없습니다.</p>` : ''}
+      <p class="fineprint">접수가 끝나 목록에서 내려간 공고는 스크랩과 달력에서 자동으로 사라집니다.</p>
     </section>`;
 }
 
