@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=b158cf60';
-import * as Std from './standards.js?v=b158cf60';
-import * as Rank from './rank.js?v=b158cf60';
+import * as Sync from './sync.js?v=a1743060';
+import * as Std from './standards.js?v=a1743060';
+import * as Rank from './rank.js?v=a1743060';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -271,6 +271,7 @@ function statusOf(l) {
 const DEFAULT_PROFILE = {
   birthYm: '', marriageDate: '', noHouseSince: '', accountYm: '', family: 0, householdCount: null, newbornCount: 0, children: null,
   householdHead: null, homeInHousehold: null, wonRecently: null,   // 'yes' | 'no' | null(모름)
+  residenceCity: '', movedInYm: '',   // 경기는 같은 시·군이어야 해당지역, 투기과열지구는 2년 이상 거주
   payments: null, depositManwon: null,
   incomeManwon: null, soloIncomeManwon: null, assetManwon: null, soloAssetManwon: null,
   realEstateManwon: null, carManwon: null, dualIncome: false,
@@ -418,6 +419,8 @@ function analyze(l) {
       score += 16;
       reasons.push({ t: `내 가점 ${myScore}점` });
     }
+    const res = residencyOf(l);
+    if (res.short) reasons.unshift({ t: res.why, neg: true });   // 카드에는 이유 셋만 보여서 앞에 둔다
   }
 
   // 타이밍 (10)
@@ -472,7 +475,24 @@ function cmpetAverage(l) {
 }
 
 // shortcut: 경기는 같은 시·군이어야 해당지역인데 '경기 거주'만 묻는다. 시·군까지 판정하려면 거주 시·군을 받아야 한다
-const isResident = (l) => profile.residence === (l.region || '서울');
+/**
+ * 해당지역(우선공급) 거주자인가.
+ *  · 사는 시·도가 공고 지역과 같아야 하고, 경기는 같은 시·군이어야 한다.
+ *  · 투기과열지구 공고는 그 지역에 2년 이상 주소를 둬야 한다(주택공급규칙 제4조). 그 밖의 공고는 공고마다 달라 따지지 않는다.
+ * 사는 시·군이나 전입 시점을 모르면 지역만 보고 해당지역으로 둔다.
+ */
+const RESIDENCY_YEARS_SPECULATIVE = 2;
+function residencyOf(l) {
+  const region = l.region || '서울';
+  if (profile.residence !== region) return { ok: false, why: '다른 지역 공고' };
+  if (region === '경기' && profile.residenceCity && l.gu && profile.residenceCity !== l.gu) return { ok: false, why: `${profile.residenceCity} 거주 · 다른 시·군 공고` };
+  if (l.flags?.speculative && profile.movedInYm) {
+    const yrs = yearsBetween(`${profile.movedInYm}-01`) ?? 0;
+    if (yrs < RESIDENCY_YEARS_SPECULATIVE) return { ok: false, short: true, why: `투기과열지구는 거주 ${RESIDENCY_YEARS_SPECULATIVE}년 이상만 해당지역 · 지금 ${Math.floor(yrs)}년 ${Math.floor((yrs % 1) * 12)}개월` };
+  }
+  return { ok: true };
+}
+const isResident = (l) => residencyOf(l).ok;
 /** 같은 구·시의 최근 당첨 커트라인(최저가점) 중앙값 — 없으면 그 지역 전체 */
 let cutlineCache = null;
 function buildCutlines() {
@@ -1071,6 +1091,9 @@ function openProfile() {
   setVal('#pAreaMin', profile.areaMin);
   setVal('#pAreaMax', profile.areaMax);
   $('#pResidence').value = profile.residence;
+  setVal('#pResidenceCity', profile.residenceCity || '');
+  setVal('#pMovedIn', profile.movedInYm || '');
+  $('#pCityWrap').hidden = profile.residence !== '경기';
   try {
     renderProfileChips();
     renderIncomeSrc();
@@ -1831,6 +1854,8 @@ if ($('#pOwnedBefore')) $('#pOwnedBefore').onclick = (e) => {
   updateHints();
 };
 
+$('#pResidence').addEventListener('change', () => { $('#pCityWrap').hidden = $('#pResidence').value !== '경기'; });
+
 if ($('#pIncomeKind')) $('#pIncomeKind').onclick = (e) => {
   const b = e.target.closest('.chip');
   if (!b) return;
@@ -2003,6 +2028,8 @@ $('#pSave').onclick = () => {
     areaMin: +valOf('#pAreaMin') || 0,
     areaMax: +valOf('#pAreaMax') || 999,
     residence: $('#pResidence').value,
+    residenceCity: $('#pResidence').value === '경기' ? $('#pResidenceCity').value : '',
+    movedInYm: valOf('#pMovedIn'),
     incomeKind: profile.incomeKind,
     ownedBefore: !!profile.ownedBefore,
   };

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Gaegu:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=b158cf60">
+<link rel="stylesheet" href="styles.css?v=a1743060">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%230f5c4e'/><path d='M9 26V9h14v17M13 13h2M17 13h2M13 17h2M17 17h2M14 26v-4h4v4' fill='none' stroke='white' stroke-width='2'/></svg>">
 </head>
 <body>
@@ -279,9 +279,16 @@
       <div class="grid3">
         <label class="field"><span>태어난 해와 달</span><input id="pBirth" type="month"></label>
         <label class="field"><span>사는 곳</span><select id="pResidence"><option value="서울">서울</option><option value="경기">경기</option><option value="other">그 외</option></select>
-          <span class="hint">주민등록상 주소. 같은 지역 공고에서 우선합니다</span></label>
+          <span class="hint">주민등록상 주소</span></label>
         <label class="field"><span>혼인신고일 <span class="hint">미혼이면 비워 두세요</span></span><input id="pMarriage" type="date"></label>
       </div>
+      <div class="grid3" style="margin-top:12px">
+        <label class="field" id="pCityWrap" hidden><span>사는 시·군</span><select id="pResidenceCity"><option value="">고르세요</option><option value="가평군">가평군</option><option value="고양시">고양시</option><option value="과천시">과천시</option><option value="광명시">광명시</option><option value="광주시">광주시</option><option value="구리시">구리시</option><option value="군포시">군포시</option><option value="김포시">김포시</option><option value="남양주시">남양주시</option><option value="동두천시">동두천시</option><option value="부천시">부천시</option><option value="성남시">성남시</option><option value="수원시">수원시</option><option value="시흥시">시흥시</option><option value="안산시">안산시</option><option value="안성시">안성시</option><option value="안양시">안양시</option><option value="양주시">양주시</option><option value="양평군">양평군</option><option value="여주시">여주시</option><option value="연천군">연천군</option><option value="오산시">오산시</option><option value="용인시">용인시</option><option value="의왕시">의왕시</option><option value="의정부시">의정부시</option><option value="이천시">이천시</option><option value="파주시">파주시</option><option value="평택시">평택시</option><option value="포천시">포천시</option><option value="하남시">하남시</option><option value="화성시">화성시</option></select>
+          <span class="hint">경기는 같은 시·군 공고만 해당지역입니다</span></label>
+        <label class="field"><span>이 지역에 주소를 둔 때 <span class="hint">전입한 달</span></span><input id="pMovedIn" type="month">
+          <span class="hint">경기는 그 시·군에 들어온 달. 등본의 「전입일」</span></label>
+      </div>
+      <p class="fineprint">같은 지역 공고는 그 지역 사람에게 먼저 공급합니다(해당지역 우선). 투기과열지구 공고는 그 지역에 <b>2년 이상</b> 살아야 해당지역으로 인정됩니다.</p>
       <div class="grid3" style="margin-top:12px">
         <label class="field"><span>함께 등본에 있는 사람 수 <span class="hint">나 포함</span></span>
           <input id="pHousehold" type="number" min="1" max="12" step="1" placeholder="혼자 살면 1"></label>
@@ -477,6 +484,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=b158cf60"></script>
+<script type="module" src="app.js?v=a1743060"></script>
 </body>
 </html>
