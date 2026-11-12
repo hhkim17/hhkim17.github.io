@@ -113,6 +113,14 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .land-tile .n { display: flex; align-items: baseline; gap: 4px; font: 400 18px/1 var(--hand); color: #5a605e; }
 .land-tile .n b { font: 700 30px/1 var(--hand); color: var(--accent); }
 .land-tile .n small { font-size: 18px; }
+.land-tile .mapdraw { width: 64px; height: 48px; margin-bottom: 2px; fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.land-tile .mapdraw .paper { fill: rgb(255 255 255 / .7); }
+.land-tile .mapdraw .fold { stroke-width: 1.6; opacity: .55; }
+.land-tile .mapdraw .road { stroke-dasharray: 3 3.5; stroke-width: 1.8; opacity: .6; }
+.land-tile .mapdraw .pin { fill: var(--accent); stroke: var(--pen); }
+.land-tile .mapdraw .pin-dot { fill: #fff; stroke: none; }
+.land-tile.map:hover .mapdraw .pin { transform: translateY(-2px); }
+.land-tile .mapdraw .pin { transition: transform .18s var(--ease); }
 .land-foot { margin: 40px 0 0; font-size: 17px; color: #5a605e; }
 .land-foot a { color: #5a605e; }
 @media (max-width: 560px) {
