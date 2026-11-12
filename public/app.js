@@ -1532,7 +1532,7 @@ async function renderMap() {
       const cost = (sp) => taken.filter((t) => hit(sp.b, t)).length;
       const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a));
       taken.push(best.b);
-      return `<text class="lbl" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true">${esc(text)}</text>`;
+      return `<text class="lbl${filters.gu.includes(m.r.name) ? ' on' : ''}" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true">${esc(text)}</text>`;
     };
     // 큰 곳부터 좋은 자리를 차지한다
     const labels = [...ms].sort((a, b) => b.s.n - a.s.n).map(labelOf).join('');

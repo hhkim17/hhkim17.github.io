@@ -53,7 +53,7 @@ GitHub Secrets 에 들어 있는 것: `APPLYHOME_SERVICE_KEY`, `MAIL_USERNAME`, 
 
 | | 사는 곳 | 하는 일 |
 |---|---|---|
-| 사이트 | GitHub Pages — https://hhkim17.github.io/ | 사람들이 보는 화면 |
+| 사이트 | Cloudflare Pages — https://nadocheongyak.pages.dev/ (GitHub Actions 가 갱신 때마다 docs/ 를 올린다) | 사람들이 보는 화면 |
 | 데이터 수집 | GitHub Actions `청약 데이터 갱신` | 몇 시간마다 기관에서 공고를 받아 `docs/data/listings.json` 로 커밋 |
 | 메일 알림 | 같은 워크플로의 뒷부분 | 새 공고가 조건에 맞으면 발송 |
 | 로컬 서버 | `./start.sh` | 코드 고칠 때만. 안 띄워도 사이트는 멀쩡함 |
@@ -135,7 +135,7 @@ Settings → Collaborators 에 그 계정을 추가합니다.
 공고는 이어 붙이지 않고, 처음 이어 붙인 시각(`staleFrom`)을 지켜 7일이 지나면 놓습니다
 (`health.mjs` 의 `carryable()`).
 
-**저장소 이름이 `hhkim17.github.io` 인 데는 이유가 있습니다.** 애드센스 인증과 `ads.txt` 는 주소 맨 앞을 보기 때문에, 사이트를 맨 앞 주소로 옮겼습니다. 옛 링크를 넘겨 주는 `docs/seoul-cheongyak/` 는 `build.mjs` 가 만듭니다. 전체 빌드가 `docs/` 를 지우니 거기에 직접 넣은 파일은 사라집니다.
+**사이트는 Cloudflare Pages(`nadocheongyak.pages.dev`)에서 나갑니다.** 저장소는 비공개이고 GitHub Pages 는 쓰지 않습니다. 배포는 `refresh.yml` 의 마지막 단계(wrangler)가 하고, 정기 갱신은 공고 내용이 바뀐 때만 올립니다(무료 배포 한도). `ads.txt` 는 `docs/` 맨 앞에 있어 새 주소에서도 그대로 서빙됩니다.옛 링크를 넘겨 주는 `docs/seoul-cheongyak/` 는 `build.mjs` 가 만듭니다. 전체 빌드가 `docs/` 를 지우니 거기에 직접 넣은 파일은 사라집니다.
 
 **경기는 호출 한도 때문에 최근 120일 공고만 받습니다.** 공고마다 상세 API를 여러 번 부르고 CI 에는 캐시가 없습니다. 접수 중인 공고는 기간과 상관없이 남깁니다 (`collect.mjs` 의 `GYEONGGI_LOOKBACK_DAYS`). 지역과 예치금 점검은 `node test-region.mjs` 입니다.
 
@@ -157,7 +157,7 @@ Settings → Collaborators 에 그 계정을 추가합니다.
 이어받은 뒤 제대로 돌아가는지 한 번에 보려면:
 
 ```bash
-curl -s https://hhkim17.github.io/data/listings.json | node -e '
+curl -s https://nadocheongyak.pages.dev/data/listings.json | node -e '
 const d=JSON.parse(require("fs").readFileSync(0,"utf8"));
 console.log("공고", d.listings.length, "건 |", new Date(d.builtAt).toLocaleString("ko-KR"));
 console.log("출처 정상", (d.sources||[]).filter(s=>s.state==="ok").length+"/"+(d.sources||[]).length);

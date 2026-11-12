@@ -5,7 +5,7 @@
 // 토큰은 profiles.cal_token 이고, 사이트의 「내 달력」에서 만들고 바꾼다.
 
 // 사이트 주소를 옮기면 함수 비밀값 LISTINGS_URL·SITE_URL 만 바꾸면 된다
-const SITE = globalThis.Deno?.env.get('SITE_URL') ?? 'https://hhkim17.github.io';
+const SITE = globalThis.Deno?.env.get('SITE_URL') ?? 'https://nadocheongyak.pages.dev';
 const LISTINGS = globalThis.Deno?.env.get('LISTINGS_URL') ?? `${SITE}/data/listings.json`;
 
 // ── 일정 — public/app.js 의 windows()·scheduleOf() 와 같은 규칙 ──────────

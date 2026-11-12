@@ -58,9 +58,9 @@ for (const mail of outbox) {
       text: mail.text,          // 텍스트본을 함께 보내야 스팸으로 덜 몰린다
       headers: {
         // 구독 메일임을 밝히는 표준 헤더 — 스팸 판정을 크게 낮춘다
-        'List-Unsubscribe': `<mailto:${user}?subject=unsubscribe>, <https://hhkim17.github.io/>`,
+        'List-Unsubscribe': `<mailto:${user}?subject=unsubscribe>, <https://nadocheongyak.pages.dev/>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        'List-Id': '서울·경기 청약 대시보드 알림 <cheongyak.hhkim17.github.io>',
+        'List-Id': '서울·경기 청약 대시보드 알림 <alerts.nadocheongyak.pages.dev>',
         'Auto-Submitted': 'auto-generated',
       },
     });

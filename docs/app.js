@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=89bda79d';
-import * as Std from './standards.js?v=89bda79d';
-import * as Rank from './rank.js?v=89bda79d';
+import * as Sync from './sync.js?v=013eb284';
+import * as Std from './standards.js?v=013eb284';
+import * as Rank from './rank.js?v=013eb284';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1532,7 +1532,7 @@ async function renderMap() {
       const cost = (sp) => taken.filter((t) => hit(sp.b, t)).length;
       const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a));
       taken.push(best.b);
-      return `<text class="lbl" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true">${esc(text)}</text>`;
+      return `<text class="lbl${filters.gu.includes(m.r.name) ? ' on' : ''}" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true">${esc(text)}</text>`;
     };
     // 큰 곳부터 좋은 자리를 차지한다
     const labels = [...ms].sort((a, b) => b.s.n - a.s.n).map(labelOf).join('');

@@ -23,6 +23,7 @@
 }
 /* 밤의 단지 — 가로등 아래 짙은 청회색 외벽, 숫자는 밝은 민트 */
 @media (prefers-color-scheme: dark) {
+  .map { --bld-on: #050a09; }
   :root {
     color-scheme: dark;
     --bg: #0f1514; --bg-2: #161e1c; --bg-3: #1e2826;
@@ -227,7 +228,10 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .map .bld.near rect { fill: var(--near-ink); }
 .map .bld.today rect { fill: var(--signal); }
 .map .lbl { font: 700 13px var(--num); fill: var(--text); paint-order: stroke; stroke: var(--bg-2); stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; }
-.map .bld.on rect { stroke: var(--text); stroke-width: 2; }
+.map { --bld-on: #16201e; --lamp: #ffd34d; }
+.map .bld.on rect { fill: var(--bld-on); stroke: var(--lamp); stroke-width: 2; }
+.map .bld.on .win { stroke: var(--lamp); opacity: 1; stroke-dasharray: 2.5 2.5; stroke-width: 2; }
+.map .lbl.on { fill: var(--accent); font-size: 14px; }
 .map .bld:focus { outline: none; }
 .map .bld:focus-visible rect { stroke: var(--text); stroke-width: 2.5; }
 .map-note { margin: 8px 2px 0; }

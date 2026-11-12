@@ -11,7 +11,7 @@ import { GYEONGGI_SI } from './normalize.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'notify');
-const SITE = 'https://hhkim17.github.io/';
+const SITE = 'https://nadocheongyak.pages.dev/';
 
 const read = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
 
