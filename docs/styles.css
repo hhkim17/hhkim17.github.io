@@ -18,7 +18,7 @@
   --r: 4px;
   --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --num: "Barlow Semi Condensed", var(--sans);
-  --hand: "Gaegu", var(--sans);   /* nado 청약 로고·남은 날짜에 쓰는 손글씨 */
+  --hand: "Gaegu", var(--sans);   /* nado 청약 로고·첫 화면에 쓰는 손글씨 */
   --n-l: 44px; --n-m: 24px; --n-s: 15px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -141,6 +141,8 @@ a.brand { color: inherit; text-decoration: none; }
 }
 .topbar .ghost { background: transparent; color: var(--on-bar); border-color: rgb(255 255 255 / .32); }
 .topbar .ghost:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .6); }
+.topbar .icon-btn { width: 38px; padding: 0; display: inline-grid; place-items: center; }
+.topbar .icon-btn .ic { width: 20px; height: 20px; }
 .topbar .ghost[aria-pressed="true"] { background: var(--bg-2); border-color: var(--bg-2); color: var(--accent); font-weight: 700; }
 .topbar :focus-visible { outline-color: var(--on-bar); }
 .brand { display: flex; gap: 10px; align-items: center; flex: none; }
@@ -167,6 +169,7 @@ a.brand { color: inherit; text-decoration: none; }
   .brand { flex: 1 1 100%; }
   .topbar-actions { width: 100%; margin: 0; }
   .topbar-actions button { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+  .topbar-actions .icon-btn { flex: 0 0 40px; }
 }
 
 /* ── 레이아웃 ──────────────────────────────── */
@@ -366,9 +369,9 @@ a.brand { color: inherit; text-decoration: none; }
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 12px 8px;
   background: var(--slab); color: var(--slab-ink); border-right: 1px solid var(--line); text-align: center;
 }
-.dday b { font: 700 calc(var(--n-l) + 6px)/.9 var(--hand); letter-spacing: 0; white-space: nowrap; }
-.dday b.kr { font: 700 calc(var(--n-l) + 6px)/.9 var(--hand); }
-.dday span { font: 700 16px/1 var(--hand); }
+.dday b { font: 700 var(--n-l)/.9 var(--num); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dday b.kr { font: 800 var(--n-l)/1 var(--sans); letter-spacing: -.04em; }
+.dday span { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
 .card.s-today .dday { background: var(--signal); color: var(--on-signal); border-right-color: var(--signal); }
 .card.s-near .dday { background: var(--near); color: var(--near-ink); }
 .card.s-soon .dday, .card.s-wait .dday, .card.s-notice .dday { background: var(--bg-3); color: var(--text-2); }
