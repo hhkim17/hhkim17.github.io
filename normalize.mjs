@@ -507,7 +507,7 @@ export function normalizeYouthSafe(r) {
     homepage: 'https://soco.seoul.go.kr/youth/main/main.do', noticeUrl: r.url,
     subType: '청년안심주택', scheduleUnknown: !r.receiptStart,
     noticeKind: r.noticeKind || classifyNotice(r.title),
-    criteria: null, attachments: [],
+    criteria: null, attachments: [], noticePdfUrl: r.noticePdfUrl || null,
     models: [], cmpet: null, score: null, flags: {},
   };
 }

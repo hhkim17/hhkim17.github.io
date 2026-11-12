@@ -345,7 +345,8 @@ const needsRent = (l) => RENT_KINDS.has(l.kind) && !l.rent && !(l.models || []).
 
 /** 공고문 PDF 를 한 번 읽어 소득·자산 기준과 임대조건(보증금·월임대료)을 함께 뽑는다 */
 export async function readNoticeFromPdf(listing) {
-  const pdf = pickNoticePdf((listing.attachments || []).filter((f) => !f.viewer));
+  const pdf = pickNoticePdf((listing.attachments || []).filter((f) => !f.viewer))
+    ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
   const cacheKey = `notice_${listing.id}`;
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
@@ -396,7 +397,7 @@ export async function enrichMany(key, targets, onProgress) {
 export async function readCriteriaMany(listings, onProgress) {
   const targets = listings.filter((l) => (!l.criteria || needsRent(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     // 기관 문서뷰어 주소는 PDF 파일이 아니라 뷰어 화면이라 글자를 못 읽는다
-    && pickNoticePdf((l.attachments || []).filter((f) => !f.viewer)));
+    && (pickNoticePdf((l.attachments || []).filter((f) => !f.viewer)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
   let found = 0, rents = 0, done = 0;

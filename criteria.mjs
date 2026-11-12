@@ -109,9 +109,9 @@ export function extractRent(text) {
   if (!text) return null;
   const t = String(text).replace(/\s+/g, ' ');
   const at = t.search(/임\s*대\s*조\s*건/);
-  if (at < 0) return null;
+  if (at < 0) return rentPairs(t);
   const part = t.slice(at, at + 6000);
-  if (!/월\s*임\s*대\s*료/.test(part)) return null;
+  if (!/월\s*임\s*대\s*료/.test(part)) return rentPairs(t);
   const nums = [...part.matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
   const deposits = [], monthlies = [];
   for (let i = 0; i + 3 < nums.length; i++) {
@@ -122,10 +122,31 @@ export function extractRent(text) {
       i += 3;
     }
   }
-  if (!monthlies.length) return null;
   const man = (w) => Math.round(w / 1000) / 10;   // 원 → 만원(소수 한 자리)
+  if (!monthlies.length) return rentPairs(t);
   return {
     depositMin: man(Math.min(...deposits)), depositMax: man(Math.max(...deposits)),
     monthlyMin: man(Math.min(...monthlies)), monthlyMax: man(Math.max(...monthlies)),
+  };
+}
+
+/**
+ * 청년안심주택 공고문: 「보증금 임대료」 머리 아래에 보증금 비율별(30·35·40%)로
+ * 「12,820 109」처럼 만원 단위 짝이 이어진다. 합계 줄 앞까지만 본다.
+ * 보증금이 월임대료의 열 배는 넘어야 짝으로 본다 — 다른 숫자를 집지 않게.
+ */
+function rentPairs(t) {
+  const at = t.search(/보증금\s*임대료/);
+  if (at < 0) return null;
+  const seg = t.slice(at, at + 2500).split(/합\s*계/)[0];
+  const deposits = [], monthlies = [];
+  for (const m of seg.matchAll(/(\d{1,3}(?:,\d{3})+)\s+(\d{1,3})(?![\d,.])/g)) {
+    const dep = Number(m[1].replace(/,/g, '')), mon = Number(m[2]);
+    if (dep >= 500 && dep <= 200000 && mon >= 5 && dep >= mon * 10) { deposits.push(dep); monthlies.push(mon); }
+  }
+  if (!monthlies.length) return null;
+  return {
+    depositMin: Math.min(...deposits), depositMax: Math.max(...deposits),
+    monthlyMin: Math.min(...monthlies), monthlyMax: Math.max(...monthlies),
   };
 }

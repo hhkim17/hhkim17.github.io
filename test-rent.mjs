@@ -10,4 +10,7 @@ assert.deepStrictEqual(extractRent(suwon), { depositMin: 274.7, depositMax: 755.
 assert.strictEqual(extractRent('임대조건 월 임대료 1,000,000 200,000 300,000 50,000'), null);
 // 임대조건 표가 없으면 null
 assert.strictEqual(extractRent('모집공고 신청자격 1,000,000 50,000 950,000 30,000'), null);
+// 청년안심주택(공덕역 이서, 2026.11) — 만원 단위 「보증금 임대료」 짝
+const youth = '타입 ) 공급 호수 보증금 30% 보증금 35% 보증금 40% 보증금 임대료 보증금 임대료 보증금 임대료 청년 또는 신혼부부 37.36 (37 TYPE) 1 12,820 109 14,960 102 17,100 94 청년 또는 신혼부부 42.57 (42 TYPE) 29 14,560 124 16,990 116 19,410 107 합 계 30 - 임대보증금을';
+assert.deepStrictEqual(extractRent(youth), { depositMin: 12820, depositMax: 19410, monthlyMin: 94, monthlyMax: 124 });
 console.log('임대료 읽기 통과');

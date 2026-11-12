@@ -366,6 +366,8 @@ export async function scrapeYouthSafe({ pages = 3 } = {}) {
         receiptEnd: sched?.to || null,
         operator: strip(String(r.optn3 || '')), // 사업주체
         url: SOCO_VIEW + r.boardId,
+        // 첫 첨부가 대개 모집공고문 PDF 다 — 이름은 목록에 없어 화면에는 싣지 않고 임대료 읽기에만 쓴다
+        noticePdfUrl: r.atchFileId ? `https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=${r.atchFileId}&fileSn=1` : null,
         // "최초모집"이 본공고, "추가모집"은 잔여세대 재모집이다
         noticeKindHint: /당첨자|발표|서류\s*심사/.test(title) ? '발표' : '모집',
       });
