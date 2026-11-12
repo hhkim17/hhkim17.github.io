@@ -1381,6 +1381,7 @@ function calendarEvents() {
 
 // 구글 캘린더 구독 — 주소는 누를 때 받아 오고, 화면을 다시 그려도 기억해 둔다
 let calUrl = null;
+let calSyncOpen = false;
 let calMsg = '';
 function calSyncPanel() {
   if (!Sync.enabled()) return '';
@@ -1458,11 +1459,12 @@ function renderCalendar() {
         <h3>${y}년 ${m}월</h3>
         <button type="button" class="ghost small" data-cal="1" aria-label="다음 달">${svgIc('<path d="M9 5l7 7-7 7"/>')}</button>
         <button type="button" class="ghost small" data-cal="0">이번 달</button>
+        ${Sync.enabled() ? `<button type="button" class="ghost small${calSyncOpen ? ' on' : ''}" data-cal-sync aria-expanded="${calSyncOpen}">캘린더 연동</button>` : ''}
       </div>
       <p class="cal-legend"><i class="due"></i>마감 <i class="paper"></i>서류 <i class="result"></i>발표 <i class="contract"></i>계약 <i class="start"></i>시작</p>
     </div>
+    ${calSyncOpen ? calSyncPanel() : ''}
     <div class="cal-grid" role="grid" aria-label="${y}년 ${m}월 스크랩 일정">${WEEK.map((w) => `<div class="cal-w">${w}</div>`).join('')}${cells}</div>
-    ${calSyncPanel()}
     <section class="agenda"><h3>다가오는 일정 <span class="hint">스크랩 ${scraps.size - missing}건</span></h3>
       ${agenda || '<p class="fineprint">앞으로 남은 일정이 없습니다.</p>'}
       ${missing ? `<p class="fineprint">스크랩 중 ${missing}건은 공고 목록에서 사라져 일정을 알 수 없습니다.</p>` : ''}
@@ -1795,6 +1797,7 @@ $('#calendar').addEventListener('click', (e) => {
     renderCalendar();
     return;
   }
+  if (e.target.closest('[data-cal-sync]')) { calSyncOpen = !calSyncOpen; renderCalendar(); return; }
   if (e.target.closest('[data-cal-get]')) { getCalUrl(false); return; }
   if (e.target.closest('[data-cal-reset]')) { if (confirm('예전 주소는 막힙니다. 바꿀까요?')) getCalUrl(true); return; }
   if (e.target.closest('[data-cal-login]')) { $('#btnAuth').click(); return; }

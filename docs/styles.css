@@ -290,7 +290,8 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
   .ag-row span { grid-column: 2; }
 }
 
-.cal-sync { margin-top: 18px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
+.cal-nav .ghost.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.cal-sync { margin: 0 0 12px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
 .cal-sync h3 { font-size: 14px; margin-bottom: 6px; }
 .cal-sync ol { margin: 6px 0 8px; padding-left: 18px; line-height: 1.7; }
 .cal-sync .fineprint b { color: var(--text-2); }
