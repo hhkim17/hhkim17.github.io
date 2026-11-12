@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=f5d600bb';
-import * as Std from './standards.js?v=f5d600bb';
-import * as Rank from './rank.js?v=f5d600bb';
+import * as Sync from './sync.js?v=603c9ecc';
+import * as Std from './standards.js?v=603c9ecc';
+import * as Rank from './rank.js?v=603c9ecc';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1344,7 +1344,7 @@ function renderSources(sources) {
   }).join('');
 }
 
-function renderAll() { renderMeCard(); renderCorners(); renderFilters(); renderCards(); renderMap(); renderCalendar(); }
+function renderAll() { renderMeCard(); renderCorners(); renderFilters(); renderCards(); renderMap(); renderCalendar(); renderLanding(); }
 
 // ── 지도 ─────────────────────────────────────────────────────────────
 // 공고에 좌표가 없어 구·시 단위로 모은다. 공고가 많은 곳일수록 건물이 크다.
@@ -1573,7 +1573,37 @@ function toggleMapGu(g) {
 
 
 function showSetup() { $('#setup').hidden = false; $('#app').hidden = true; }
-function showApp() { $('#setup').hidden = true; $('#app').hidden = false; }
+// 첫 화면(nado 청약)과 대시보드를 주소로 가른다. ?r=seoul|gyeonggi 는 지역, ?v=map 은 지도로 들어간다.
+// 공고 하나를 가리키는 #n=… 주소는 첫 화면을 건너뛴다.
+const onLanding = () => !location.search && !/^#n=/.test(location.hash);
+function applyRoute() {
+  const q = new URLSearchParams(location.search);
+  const r = { seoul: '서울', gyeonggi: '경기' }[q.get('r')];
+  if (r) { filters.region = [r]; filters.gu = filters.gu.filter((g) => regionOfGu(g) === r); }
+  const v = q.get('v') === 'map' ? 'map' : r ? 'list' : null;   // 지역 버튼은 목록으로, 공고지도는 지도로
+  if (v) { view = v; paintViewSeg(); }
+}
+function showApp() {
+  $('#setup').hidden = true;
+  const land = onLanding();
+  $('#landing').hidden = !land;
+  $('#app').hidden = land;
+}
+function renderLanding() {
+  for (const b of document.querySelectorAll('[data-live]')) {
+    const n = listings.filter((l) => (l.region || '서울') === b.dataset.live && visibleKind(l) && statusOf(l).key === 'live').length;
+    b.textContent = listings.length ? n : '–';
+  }
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-route]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;   // 새 탭으로 여는 건 브라우저에 맡긴다
+  e.preventDefault();
+  history.pushState(null, '', a.getAttribute('href'));
+  if (onLanding()) { filters = defaultFilters(); }
+  applyRoute(); showApp(); renderAll(); window.scrollTo(0, 0);
+});
+window.addEventListener('popstate', () => { if (onLanding()) filters = defaultFilters(); applyRoute(); showApp(); renderAll(); });
 
 // ── 로그인 · 기기 간 동기화 ──────────────────────────────────────────
 let notifyEmail = localStorage.getItem('cheongyak.notifyEmail') === '1';
@@ -1990,7 +2020,7 @@ document.addEventListener('keydown', (e) => {
 
   if (STATIC) {
     $('#btnRefresh').hidden = true;   // 정적 배포에는 서버가 없다
-    showApp(); renderMeCard(); load(false);
+    applyRoute(); showApp(); renderMeCard(); load(false);
     return;
   }
   // 개발 서버가 없으면(정적 파일만 띄운 경우) 여기서 조용히 멈춰 버렸다.
@@ -2002,5 +2032,5 @@ document.addEventListener('keydown', (e) => {
     STATIC = true;                    // 개발 서버가 없다 — 스냅샷으로 돈다
     $('#btnRefresh').hidden = true;
   }
-  showApp(); renderMeCard(); load(false);
+  applyRoute(); showApp(); renderMeCard(); load(false);
 })();

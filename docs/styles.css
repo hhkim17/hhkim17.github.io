@@ -80,6 +80,39 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .msg.warn { padding: 11px 13px; background: var(--hot-soft); border-radius: var(--r); line-height: 1.55; color: var(--text-2); }
 .msg.warn b { color: var(--text); }
 
+/* ── 첫 화면 — 단지 입구 표지판처럼 이름 하나와 갈 곳 셋 ── */
+.landing { min-height: 100dvh; display: grid; place-items: center; padding: 48px 20px; }
+.land-inner { width: min(640px, 100%); }
+.land-mark { margin: 0; display: flex; align-items: baseline; gap: .18em; font-size: clamp(64px, 15vw, 120px); line-height: .95; letter-spacing: -.02em; }
+.land-mark .nado { font-family: var(--num); font-weight: 700; color: var(--accent); }
+.land-mark .cy { font-weight: 800; color: var(--text); letter-spacing: -.05em; }
+.land-sub { margin: 14px 0 32px; color: var(--text-2); font-size: 15px; }
+.land-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.land-tile {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 156px; padding: 20px 22px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); color: var(--text); text-decoration: none;
+  transition: border-color .12s var(--ease), background .12s var(--ease);
+}
+.land-tile:hover { border-color: var(--text); background: color-mix(in srgb, var(--slab) 40%, var(--bg-2)); }
+.land-tile .t { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+.land-tile .n { display: flex; align-items: baseline; gap: 6px; color: var(--text-3); font-size: 13px; }
+.land-tile .n b { font: 700 var(--n-l)/1 var(--num); color: var(--accent); font-variant-numeric: tabular-nums; }
+.land-tile .n small { font-size: 13px; }
+.land-tile.map { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 18px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.land-tile.map:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)); }
+.land-tile.map .blds { width: 96px; height: 38px; flex: none; fill: rgb(255 255 255 / .9); }
+.land-tile.map .s { margin-left: auto; font-size: 13px; color: var(--on-bar-2); text-align: right; }
+.land-foot { margin: 28px 0 0; font-size: 12px; color: var(--text-3); }
+.land-foot a { color: var(--text-2); }
+@media (max-width: 560px) {
+  .land-grid { grid-template-columns: 1fr 1fr; }
+  .land-tile { min-height: 132px; padding: 16px; }
+  .land-tile .t { font-size: 22px; }
+  .land-tile.map { flex-wrap: wrap; }
+  .land-tile.map .s { margin-left: 0; text-align: left; flex-basis: 100%; }
+}
+a.brand { color: inherit; text-decoration: none; }
+
 /* ── 상단바 ────────────────────────────────── */
 .topbar {
   position: sticky; top: 0; z-index: 20;
