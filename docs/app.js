@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=bbe34ae9';
-import * as Std from './standards.js?v=bbe34ae9';
-import * as Rank from './rank.js?v=bbe34ae9';
+import * as Sync from './sync.js?v=dd96b870';
+import * as Std from './standards.js?v=dd96b870';
+import * as Rank from './rank.js?v=dd96b870';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1836,7 +1836,7 @@ $('#fSearchClear').onclick = () => { $('#fSearch').value = ''; filters.q = ''; $
 
 for (const b of document.querySelectorAll('[data-view]')) {
   b.onclick = () => {
-    view = b.dataset.view;
+    view = view === b.dataset.view ? 'list' : b.dataset.view;   // 한 번 더 누르면 목록으로 돌아간다
     try { localStorage.setItem('cheongyak.view', view); } catch { /* 이 브라우저만의 설정이라 못 남겨도 그만 */ }
     paintViewSeg();
     renderMap();

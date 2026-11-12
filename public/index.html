@@ -79,6 +79,8 @@
       <button id="fSearchClear" class="ghost small" hidden>지우기</button>
     </div>
     <div class="topbar-actions">
+      <button type="button" class="ghost" data-view="map" aria-pressed="false">지도</button>
+      <button type="button" class="ghost" data-view="calendar" aria-pressed="false">내 달력</button>
       <button id="btnProfile" class="ghost">내 조건 설정</button>
       <button id="btnMail" class="ghost">메일 알림</button>
       <button id="btnAuth" class="ghost">로그인</button>
@@ -162,11 +164,6 @@
       </details>
       <div class="viewbar">
         <div id="summary" class="summary"></div>
-        <div class="view-seg" role="group" aria-label="보기 방식">
-          <button type="button" data-view="list" aria-pressed="true">목록</button>
-          <button type="button" data-view="map" aria-pressed="false">지도</button>
-          <button type="button" data-view="calendar" aria-pressed="false">내 달력</button>
-        </div>
       </div>
       <div id="map" class="map" hidden></div>
       <div id="calendar" class="calendar" hidden></div>

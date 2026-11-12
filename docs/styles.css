@@ -141,6 +141,7 @@ a.brand { color: inherit; text-decoration: none; }
 }
 .topbar .ghost { background: transparent; color: var(--on-bar); border-color: rgb(255 255 255 / .32); }
 .topbar .ghost:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .6); }
+.topbar .ghost[aria-pressed="true"] { background: var(--bg-2); border-color: var(--bg-2); color: var(--accent); font-weight: 700; }
 .topbar :focus-visible { outline-color: var(--on-bar); }
 .brand { display: flex; gap: 10px; align-items: center; flex: none; }
 .logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r); background: rgb(255 255 255 / .14); color: var(--on-bar); }
@@ -240,11 +241,6 @@ a.brand { color: inherit; text-decoration: none; }
 /* 요약 줄과 목록·지도 전환 */
 .viewbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; flex-wrap: wrap; }
 .viewbar .summary { margin: 0; }
-.view-seg { display: inline-flex; flex: none; }
-.view-seg button { background: var(--bg-2); border: 1px solid var(--line); color: var(--text-2); padding: 5px 14px; font-size: 13px; border-radius: 0; }
-.view-seg button:first-child { border-radius: var(--r) 0 0 var(--r); }
-.view-seg button:last-child { border-radius: 0 var(--r) var(--r) 0; margin-left: -1px; }
-.view-seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; position: relative; }
 
 /* 지도 — 구·시마다 건물 하나, 공고가 많을수록 크게 */
 .map { margin-bottom: 14px; }

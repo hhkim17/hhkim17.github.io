@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Gaegu:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=bbe34ae9">
+<link rel="stylesheet" href="styles.css?v=dd96b870">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%230f5c4e'/><path d='M9 26V9h14v17M13 13h2M17 13h2M13 17h2M17 17h2M14 26v-4h4v4' fill='none' stroke='white' stroke-width='2'/></svg>">
 </head>
 <body>
@@ -79,6 +79,8 @@
       <button id="fSearchClear" class="ghost small" hidden>지우기</button>
     </div>
     <div class="topbar-actions">
+      <button type="button" class="ghost" data-view="map" aria-pressed="false">지도</button>
+      <button type="button" class="ghost" data-view="calendar" aria-pressed="false">내 달력</button>
       <button id="btnProfile" class="ghost">내 조건 설정</button>
       <button id="btnMail" class="ghost">메일 알림</button>
       <button id="btnAuth" class="ghost">로그인</button>
@@ -162,11 +164,6 @@
       </details>
       <div class="viewbar">
         <div id="summary" class="summary"></div>
-        <div class="view-seg" role="group" aria-label="보기 방식">
-          <button type="button" data-view="list" aria-pressed="true">목록</button>
-          <button type="button" data-view="map" aria-pressed="false">지도</button>
-          <button type="button" data-view="calendar" aria-pressed="false">내 달력</button>
-        </div>
       </div>
       <div id="map" class="map" hidden></div>
       <div id="calendar" class="calendar" hidden></div>
@@ -470,6 +467,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=bbe34ae9"></script>
+<script type="module" src="app.js?v=dd96b870"></script>
 </body>
 </html>
