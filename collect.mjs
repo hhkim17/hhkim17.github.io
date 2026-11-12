@@ -4,7 +4,7 @@ import { api } from './api.mjs';
 import * as LH from './lh.mjs';
 import { myhome } from './myhome.mjs';
 import { isTransient } from './net.mjs';
-import { extractCriteria } from './criteria.mjs';
+import { extractCriteria, extractRent } from './criteria.mjs';
 import { pdfToText, pickNoticePdf } from './pdftext.mjs';
 import { scrapeSh, scrapeHug, scrapeYouthSafe, scrapeIncomeStandard, scrapeMedianIncome } from './scrape.mjs';
 import * as N from './normalize.mjs';
@@ -339,17 +339,24 @@ export async function enrich(key, listing, { withCmpet }) {
  * 본문에서 기준을 못 읽었으면 첨부 모집공고문(PDF)을 열어 읽는다.
  * 공고문이 최종 근거이므로, 유형별 일반 기준보다 이쪽이 정확하다.
  */
-export async function readCriteriaFromPdf(listing) {
-  if (listing.criteria) return listing.criteria;
+// 임대인데 주택형별 월임대료가 없는 공고 — LH 는 API 가 금액 대신 '공고문 참조'를 준다
+const RENT_KINDS = new Set(['LH_RENT', 'MYHOME_RENT', 'SH', 'YOUTHSAFE', 'RENT']);
+const needsRent = (l) => RENT_KINDS.has(l.kind) && !l.rent && !(l.models || []).some((m) => m.monthlyManwon != null);
+
+/** 공고문 PDF 를 한 번 읽어 소득·자산 기준과 임대조건(보증금·월임대료)을 함께 뽑는다 */
+export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf((listing.attachments || []).filter((f) => !f.viewer));
   if (!pdf) return null;
-  const cacheKey = `criteria_${listing.id}`;
+  const cacheKey = `notice_${listing.id}`;
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
     const text = await pdfToText(pdf.url, { maxPages: 12 });
     const c = extractCriteria(text);
-    const value = c ? { ...c, from: `공고문 ${pdf.name}` } : null;
+    const value = {
+      criteria: c ? { ...c, from: `공고문 ${pdf.name}` } : null,
+      rent: extractRent(text),
+    };
     cacheSet(cacheKey, value);
     return value;
   } catch (e) {
@@ -387,17 +394,18 @@ export async function enrichMany(key, targets, onProgress) {
 
 /** 모집공고 중 기준을 아직 모르는 것만 골라 공고문을 읽는다 */
 export async function readCriteriaMany(listings, onProgress) {
-  const targets = listings.filter((l) => !l.criteria && l.noticeKind !== '발표' && l.noticeKind !== '안내'
+  const targets = listings.filter((l) => (!l.criteria || needsRent(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     // 기관 문서뷰어 주소는 PDF 파일이 아니라 뷰어 화면이라 글자를 못 읽는다
     && pickNoticePdf((l.attachments || []).filter((f) => !f.viewer)));
   if (!targets.length) return 0;
-  log(`공고문에서 기준 읽기 (${targets.length}건)`);
-  let found = 0, done = 0;
+  log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
+  let found = 0, rents = 0, done = 0;
   await pool(targets, 3, async (l) => {
-    const c = await readCriteriaFromPdf(l);
-    if (c) { l.criteria = c; found++; }
+    const r = await readNoticeFromPdf(l);
+    if (r?.criteria && !l.criteria) { l.criteria = r.criteria; found++; }
+    if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
     onProgress?.(++done, targets.length);
   });
-  log(`  ${found}/${targets.length}건에서 기준을 읽었습니다`);
+  log(`  ${found}건에서 기준, ${rents}건에서 임대료를 읽었습니다`);
   return found;
 }

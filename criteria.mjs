@@ -97,3 +97,35 @@ export function extractCriteria(text) {
 
   return (out.incomePctMax || out.totalAssetManwon || out.carManwon || out.perExtraPersonWon) ? out : null;
 }
+
+/**
+ * 공고문 「임대조건」 표에서 임대보증금·월임대료를 읽는다. 단위는 만원.
+ * LH 표는 한 줄에 「보증금 계 · 계약금 · 잔금 · 월임대료」가 이어진다. 계 = 계약금 + 잔금 인
+ * 네 숫자를 찾으면 넷째가 월임대료다 — 이 관계가 맞을 때만 읽어, 다른 숫자를 잘못 집지 않는다.
+ * 공고문 숫자가 반올림으로 100원쯤 어긋나기도 해서 0.1% 까지는 맞는 것으로 본다.
+ * 반환: { depositMin, depositMax, monthlyMin, monthlyMax } 또는 null
+ */
+export function extractRent(text) {
+  if (!text) return null;
+  const t = String(text).replace(/\s+/g, ' ');
+  const at = t.search(/임\s*대\s*조\s*건/);
+  if (at < 0) return null;
+  const part = t.slice(at, at + 6000);
+  if (!/월\s*임\s*대\s*료/.test(part)) return null;
+  const nums = [...part.matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
+  const deposits = [], monthlies = [];
+  for (let i = 0; i + 3 < nums.length; i++) {
+    const [total, down, rest, monthly] = nums.slice(i, i + 4);
+    // 보증금이 100만원 아래인 줄은 다른 표(전환·관리비 등)의 숫자다
+    if (total >= 1000000 && Math.abs(down + rest - total) <= Math.max(10, total * 0.001) && monthly >= 1000 && monthly < total) {
+      deposits.push(total); monthlies.push(monthly);
+      i += 3;
+    }
+  }
+  if (!monthlies.length) return null;
+  const man = (w) => Math.round(w / 1000) / 10;   // 원 → 만원(소수 한 자리)
+  return {
+    depositMin: man(Math.min(...deposits)), depositMax: man(Math.max(...deposits)),
+    monthlyMin: man(Math.min(...monthlies)), monthlyMax: man(Math.max(...monthlies)),
+  };
+}

@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=278ae294';
-import * as Std from './standards.js?v=278ae294';
-import * as Rank from './rank.js?v=278ae294';
+import * as Sync from './sync.js?v=f5d600bb';
+import * as Std from './standards.js?v=f5d600bb';
+import * as Rank from './rank.js?v=f5d600bb';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -423,7 +423,10 @@ function analyze(l) {
   const prices = priced.map(priceOf);
   const areas = models.map((m) => m.exclusiveArea).filter((a) => a != null);
   const pp = rental ? [] : priced.map(pyeongPrice).filter(Boolean);
+  // 주택형별 금액이 없으면 공고문 임대조건 표에서 읽은 값(l.rent)을 쓴다
   const monthlies = models.map((m) => m.monthlyManwon).filter((v) => v != null);
+  if (rental && !monthlies.length && l.rent) monthlies.push(l.rent.monthlyMin, l.rent.monthlyMax);
+  if (rental && !prices.length && l.rent) prices.push(l.rent.depositMin, l.rent.depositMax);
 
   // 자격이 분명히 안 되면 아무리 조건이 좋아도 위로 올리지 않는다
   const capped = (income.verdict === 'over' || rank?.rank === 3) ? Math.min(score, 35) : score;
@@ -1008,6 +1011,7 @@ function drawerHTML(l, a) {
     ${models.length ? `<div class="tablewrap"><table>
       <thead><tr><th>주택형</th><th>전용㎡</th><th>${a.rental ? '세대수' : '일반'}</th>${hasSpecial ? '<th>특공</th>' : ''}<th>${a.rental ? '보증금' : '분양가'}</th><th>${a.rental ? '월세(만)' : '평당(만)'}</th><th>내 예산</th></tr></thead>
       <tbody>${modelRows}</tbody></table></div>` : '<p class="lead small">주택형 정보가 아직 없습니다.</p>'}
+    ${l.rent && a.rental && !models.some((m) => m.monthlyManwon != null) ? `<p class="lead small" style="margin-top:8px">공고문 임대조건 표: 보증금 ${eok(l.rent.depositMin)}${l.rent.depositMax !== l.rent.depositMin ? ` ~ ${eok(l.rent.depositMax)}` : ''}, 월 ${num(l.rent.monthlyMin)}${l.rent.monthlyMax !== l.rent.monthlyMin ? `~${num(l.rent.monthlyMax)}` : ''}만원 <span class="fineprint">(계층·주택형별 금액은 공고문 확인)</span></p>` : ''}
   </section>
 
   ${cmpetRows ? `<section><h3>청약 경쟁률</h3><div class="tablewrap"><table>
@@ -1540,8 +1544,8 @@ async function renderMap() {
       const { r, s, w, h } = m;
       const cls = s.today ? 'today' : s.near ? 'near' : '';
       return `<g class="bld ${cls}${filters.gu.includes(r.name) ? ' on' : ''}" transform="translate(${Math.round(m.x)} ${Math.round(m.y)})" data-gu="${esc(r.name)}" role="button" tabindex="0" aria-pressed="${filters.gu.includes(r.name)}" aria-label="${esc(r.name)} 공고 ${s.n}건${s.today ? `, 오늘 마감 ${s.today}건` : ''}">
-        <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>
-        <path class="win" d="M${-w * 0.2} ${-h + 4}V-3M${w * 0.2} ${-h + 4}V-3"/></g>`;
+        <g class="b"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>
+        <path class="win" d="M${-w * 0.2} ${-h + 4}V-3M${w * 0.2} ${-h + 4}V-3"/></g></g>`;
     }).join('');
     const seoulInGg = shape.seoulOutline ? `<path class="seoul-area" d="${shape.seoulOutline}"><title>서울 — 왼쪽 지도에서 구별로 봅니다</title></path>` : '';
     return `<section class="map-panel">
