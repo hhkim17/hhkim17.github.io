@@ -599,7 +599,7 @@ details.help th { text-align: left; }
 .doc-table { margin: 10px 0; }
 /* 이용 방법 */
 .guide .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 8px; }
-.guide .toc a { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: var(--text-2); }
+.guide .toc a { font-size: 13px; padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: var(--text-2); }
 .guide .toc a:hover { border-color: var(--text-3); color: var(--text); }
 .guide h2 { scroll-margin-top: 16px; }
 .slab-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
