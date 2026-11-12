@@ -790,7 +790,7 @@ function cardOf(l, a) {
     <div class="body">
     <div class="card-head">
       <div class="ttl">
-        <h3><i class="mark ${mark}" aria-hidden="true"></i>${esc(l.name)}</h3>
+        <h3><i class="mark ${mark}" aria-hidden="true"></i><button type="button" class="card-open">${esc(l.name)}</button></h3>
         <div class="where">${esc(l.gu || l.areaName || '서울')} · ${esc(l.subType || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
         <div class="badges">
       ${phase ? `<span class="badge ${st.key === 'live' ? 'live' : 'soon'}">${esc(phase)}</span>` : ''}
@@ -835,9 +835,14 @@ function cardOf(l, a) {
 }
 
 // ── 상세 패널 ────────────────────────────────────────────────────────
+// 상세를 닫으면 열었던 자리로 키보드 포커스를 돌려준다
+let focusBeforeOverlay = null;
+
 async function openDrawer(id) {
   const drawer = $('#drawer'); const panel = $('#drawerPanel');
+  if (drawer.hidden) focusBeforeOverlay = document.activeElement;
   drawer.hidden = false;
+  panel.focus();
   // 공고 하나를 가리키는 주소를 남겨 둔다 (#n=SH:310107). 이 주소로 바로 열린다.
   try { history.replaceState(null, '', `#n=${encodeURIComponent(id)}`); } catch { /* 무시 */ }
   panel.innerHTML = `<button class="close-x" data-close aria-label="닫기">${ICON.close}</button><p style="color:var(--text-3)">불러오는 중…</p>`;
@@ -1609,7 +1614,10 @@ $('#pSave').onclick = () => {
 
 /** 열려 있는 모달·상세 패널을 모두 닫는다. 모달을 새로 만들어도 여기 손댈 일이 없다. */
 function closeOverlays() {
+  const wasOpen = !$('#drawer').hidden;
   for (const el of document.querySelectorAll('.modal, .drawer')) el.hidden = true;
+  if (wasOpen && focusBeforeOverlay?.isConnected) focusBeforeOverlay.focus();
+  focusBeforeOverlay = null;
   if (location.hash.startsWith('#n=')) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ }
   }

@@ -215,7 +215,10 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
   cursor: pointer; overflow: hidden; transition: border-color .12s var(--ease);
 }
 .card:hover { border-color: var(--text-3); }
-.card:focus-visible { outline-offset: 1px; }
+.card-open { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 0; }
+.card-open:focus-visible { outline: none; }
+.card:has(.card-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.drawer-panel:focus { outline: none; }
 .card.dim { opacity: .55; }
 .card > .body { padding: 13px 14px 12px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 /* 실패한 카드처럼 슬래브 없이 그려진 경우 */
