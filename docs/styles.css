@@ -1,7 +1,7 @@
 /* 아파트 단지 표지 — 칠한 콘크리트 바탕, 단지 표지의 짙은 초록, 마감 경고에만 주황.
    선은 1px 한 가지, 모서리는 4px 한 가지, 큰 숫자는 세 크기(44 · 24 · 15)만 쓴다. */
 :root {
-  color-scheme: light;
+  color-scheme: light only;
   --bg: #e3e7e5; --bg-2: #fcfdfc; --bg-3: #eef1ef;
   --line: #c6cecb; --line-soft: #dce1de;
   --text: #16201e; --text-1: var(--text); --text-2: #3d4946; --text-3: #56625f;
@@ -20,26 +20,6 @@
   --num: "Barlow Semi Condensed", var(--sans);
   --n-l: 44px; --n-m: 24px; --n-s: 15px;
   --ease: cubic-bezier(.2, .8, .2, 1);
-}
-/* 밤의 단지 — 가로등 아래 짙은 청회색 외벽, 숫자는 밝은 민트 */
-@media (prefers-color-scheme: dark) {
-  .map { --bld-on: #050a09; }
-  :root {
-    color-scheme: dark;
-    --bg: #0f1514; --bg-2: #161e1c; --bg-3: #1e2826;
-    --line: #34423e; --line-soft: #26312e;
-    --text: #e4ebe8; --text-2: #b3c0bb; --text-3: #8e9e99;
-    --accent: #7fd0b8; --accent-soft: #1b3730; --on-accent: #0b1d18;
-    --good: #84d39f; --good-soft: #16301f;
-    --warn: #e5bf63; --warn-soft: #362c12;
-    --hot: #ff9f7f; --hot-soft: #3a2017;
-    --signal: #e86a33; --on-signal: #1a0b04;
-    --slab: #1b3730; --slab-ink: #8fe0c7;
-    --near: #3a2318; --near-ink: #ffa47c;
-    --bar: #113029; --on-bar: #e4ebe8; --on-bar-2: rgb(228 235 232 / .7);
-    --scrim: rgb(0 0 0 / .6);
-    --lift: 0 12px 32px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3);
-  }
 }
 
 * { box-sizing: border-box; }
