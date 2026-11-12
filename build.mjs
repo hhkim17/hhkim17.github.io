@@ -20,7 +20,7 @@ const OUT = path.join(ROOT, 'docs');
 // 화면 조각이 어긋나 버튼이 죽는다. 그래서 주소에 내용 해시를 붙여
 // 코드가 바뀌면 반드시 새로 받게 한다.
 const stampAssets = () => {
-  const files = ['app.js', 'styles.css', 'standards.js', 'rank.js', 'sync.js']
+  const files = ['app.js', 'styles.css', 'standards.js', 'rank.js', 'sync.js', 'watch.js']
     .filter((f) => fs.existsSync(path.join(OUT, f)));
   const h = crypto.createHash('sha1');
   for (const f of files) h.update(fs.readFileSync(path.join(OUT, f)));
@@ -32,13 +32,14 @@ const stampAssets = () => {
 
   const appJs = path.join(OUT, 'app.js');
   fs.writeFileSync(appJs, fs.readFileSync(appJs, 'utf8')
-    .replace(/from '\.\/(sync|standards|rank)\.js'/g, `from './$1.js?v=${v}'`));
+    .replace(/from '\.\/(sync|standards|rank|watch)\.js'/g, `from './$1.js?v=${v}'`));
   return v;
 };
 
 const copyAssets = () => {
   // 기준표는 standards.mjs 하나만 고치면 되도록, 화면용 사본을 여기서 만든다
   fs.copyFileSync(path.join(ROOT, 'standards.mjs'), path.join(PUBLIC, 'standards.js'));
+  fs.copyFileSync(path.join(ROOT, 'watch.mjs'), path.join(PUBLIC, 'watch.js'));   // 메일 알림 규칙도 화면과 같이 쓴다
   fs.mkdirSync(path.join(OUT, 'data'), { recursive: true });
   for (const f of fs.readdirSync(PUBLIC)) fs.copyFileSync(path.join(PUBLIC, f), path.join(OUT, f));
   fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // _ 로 시작하는 파일도 서빙되게

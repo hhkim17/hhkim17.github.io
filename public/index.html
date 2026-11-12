@@ -215,42 +215,60 @@
 <!-- 메일 알림 설정 -->
 <div id="mailModal" class="modal" hidden>
   <div class="modal-scrim" data-close></div>
-  <div class="modal-panel">
-    <h2>메일 알림 설정</h2>
-    <p class="lead small">새 공고가 올라오면 조건에 맞는 것만 메일로 보냅니다. 「당첨자 발표」·「안내」는 빼고 <b>모집공고만</b> 보냅니다.</p>
+  <div class="modal-panel profile-panel" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+    <h2 id="mailTitle">메일 알림 설정</h2>
+    <p class="lead small">새 모집공고가 올라오면 아래 조건에 맞는 것만 모아 메일로 보내 드립니다. 당첨자 발표·안내 글은 보내지 않고, 같은 공고를 두 번 보내지 않습니다.</p>
 
     <fieldset>
-      <legend>받을 코너</legend>
-      <div id="mCorners" class="chips"></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>조건</legend>
-      <div class="grid3">
-        <label class="field"><span>최대 분양가 (억)</span><input id="mPrice" type="number" min="0" step="0.5"></label>
-        <label class="field"><span>최대 보증금 (억)</span><input id="mDeposit" type="number" min="0" step="0.5"></label>
-        <label class="field"><span>전용 최소~최대 (㎡)</span>
-          <span style="display:flex;gap:6px"><input id="mAreaMin" type="number" min="0"><input id="mAreaMax" type="number" min="0"></span>
-        </label>
-      </div>
-      <label class="toggle" style="margin-top:12px"><input type="checkbox" id="mUnpriced"> 금액 정보가 없는 공고도 받기</label>
-      <label class="toggle" style="margin-top:8px"><input type="checkbox" id="mSubscribe"> <span>내 이메일로 이 알림 받기 <span class="hint">(로그인 필요)</span></span></label>
+      <legend>받기</legend>
+      <label class="toggle"><input type="checkbox" id="mSubscribe"> <span><b>내 이메일로 새 공고 알림 받기</b></span></label>
+      <p id="mLoginNote" class="fineprint" hidden>메일을 받으려면 로그인이 필요합니다. 조건은 지금도 이 브라우저에 저장됩니다. <button type="button" class="linkish" data-mail-login>로그인</button></p>
       <label class="field" id="mEmailRow" style="margin-top:10px" hidden>
-        <span>알림 받을 이메일 <span class="hint">(카카오 로그인은 이메일을 주지 않아 직접 입력합니다)</span></span>
-        <input id="mEmail" type="email" placeholder="you@example.com" autocomplete="email">
+        <span>알림 받을 이메일 <span class="hint">카카오 로그인은 이메일을 주지 않아 직접 넣습니다</span></span>
+        <input id="mEmail" type="email" placeholder="name@example.com" autocomplete="email">
       </label>
+      <p class="fineprint">공고 갱신은 하루 여러 번이라, 새 공고가 사이트에 올라온 뒤 늦어도 몇 시간 안에 메일이 갑니다. 마감이 급한 무순위 공고는 사이트에서도 함께 확인하세요.</p>
     </fieldset>
 
     <fieldset>
-      <legend>받을 지역 <span class="hint">(비워두면 서울만)</span></legend>
+      <legend>어떤 공고를 받을까요</legend>
+      <p class="why">처음이라면 아래 묶음 버튼으로 고르고, 필요 없는 것만 끄세요.</p>
+      <div class="chips" id="mPresets">
+        <button type="button" class="ghost small" data-preset="buy">집을 사고 싶어요 (분양)</button>
+        <button type="button" class="ghost small" data-preset="rent">싸게 빌려 살고 싶어요 (임대)</button>
+        <button type="button" class="ghost small" data-preset="all">전부 받기</button>
+      </div>
+      <div id="mCorners" class="chips" style="margin-top:10px"></div>
+      <p class="fineprint">종류마다 무엇인지는 목록 화면 위쪽 탭을 누르면 한 줄 설명이 나옵니다. 행복주택·국민임대·청년안심주택은 「임대」 묶음에 들어 있습니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>어디</legend>
       <div id="mRegion" class="chips"></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>관심 구·시 <span class="hint">(비워두면 고른 지역 전체)</span></legend>
+      <p class="colhead" style="margin-top:12px">관심 구·시 <span class="hint">비워 두면 고른 지역 전체. 구·시가 적히지 않은 게시판 공고는 함께 보내 드립니다</span></p>
       <div id="mGu" class="chips scroll"></div>
     </fieldset>
 
+    <fieldset>
+      <legend>얼마까지, 얼마나 넓게</legend>
+      <div class="grid3">
+        <label class="field"><span>분양가 최대 (억원) <span class="hint">분양 공고</span></span><input id="mPrice" type="number" min="0" step="0.5"></label>
+        <label class="field"><span>보증금 최대 (억원) <span class="hint">임대 공고</span></span><input id="mDeposit" type="number" min="0" step="0.1"></label>
+        <label class="field"><span>전용면적 (㎡)</span>
+          <span style="display:flex;gap:6px;align-items:center"><input id="mAreaMin" type="number" min="0" aria-label="최소"><span class="hint">~</span><input id="mAreaMax" type="number" min="0" aria-label="최대"></span></label>
+      </div>
+      <p class="fineprint">59㎡ ≈ 24평, 84㎡ ≈ 34평. 주택형이 여러 개면 하나라도 조건에 맞으면 보냅니다.
+        <button type="button" class="linkish" data-mail-from-profile>내 조건 설정의 예산·면적 가져오기</button></p>
+      <label class="toggle" style="margin-top:10px"><input type="checkbox" id="mUnpriced"> 금액이 공고문에만 있는 공고도 받기 <span class="hint">끄면 SH 매입임대·무순위 일부를 놓칠 수 있습니다</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>내 자격으로 거르기</legend>
+      <label class="toggle"><input type="checkbox" id="mSpecialOnly"> <span>내 특별공급이 배정된 분양만 받기 <span class="hint">내 조건 설정의 특별공급 기준</span></span></label>
+      <p id="mSpecialNote" class="fineprint"></p>
+    </fieldset>
+
+    <div id="mPreview" class="score-out"></div>
     <p id="mailMsg" class="msg"></p>
     <details class="help" id="mailManual" hidden>
       <summary>이 내용을 <code>watch.json</code>에 넣으세요 (사이트에서는 저장이 안 됩니다)</summary>
@@ -258,7 +276,7 @@
       <button id="mailCopy" class="ghost small">복사</button>
     </details>
 
-    <div class="modal-actions">
+    <div class="modal-actions sticky-actions">
       <button id="mSave" class="primary">저장</button>
       <button class="ghost" data-close>닫기</button>
     </div>

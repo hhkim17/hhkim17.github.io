@@ -1,7 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=ef253ab3';
-import * as Std from './standards.js?v=ef253ab3';
-import * as Rank from './rank.js?v=ef253ab3';
+import * as Sync from './sync.js?v=15dbec45';
+import * as Std from './standards.js?v=15dbec45';
+import * as Rank from './rank.js?v=15dbec45';
+import * as Watch from './watch.js?v=15dbec45';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -325,12 +326,22 @@ function toggleScrap(id) {
 
 // 메일 알림 조건 — 로컬 서버가 watch.json에 써 주고, 없으면 화면에서 복사
 const DEFAULT_WATCH = {
-  '코너': ['apt', 'remnant', 'publicrent', 'lhrent', 'lhsale', 'sh', 'hug'],
+  '코너': ['apt', 'remnant', 'lhsale', 'happy', 'longterm', 'youth', 'purchase', 'publichome', 'publicrent', 'hug'],
   '관심지역': ['서울'], '관심자치구': [], '최대분양가_억': 12, '최대보증금_억': 5,
   '전용면적_최소': 0, '전용면적_최대': 200,
   '해당특별공급': [], '가격정보없어도_알림': true, '모집공고만': true,
 };
 let watchCfg = { ...DEFAULT_WATCH, ...JSON.parse(localStorage.getItem('cheongyak.watch') || '{}') };
+watchCfg['코너'] = Watch.normalizeCorners(watchCfg['코너'] || []);
+
+// 메일 알림 「어떤 공고를」 묶음
+const MAIL_PRESETS = {
+  buy: ['apt', 'remnant', 'officetel', 'lhsale'],
+  rent: ['happy', 'longterm', 'youth', 'purchase', 'jeonsae', 'social', 'publichome', 'publicrent', 'hug', 'welfare'],
+};
+MAIL_PRESETS.all = [...MAIL_PRESETS.buy, ...MAIL_PRESETS.rent, 'etc'];
+// 내 조건의 특별공급 키 → 공고 주택형의 특별공급 칸
+const specialFields = () => [...new Set(SPECIAL_TYPES.filter((t) => profile.special.includes(t.key)).map((t) => t.field))];
 
 const defaultFilters = () => ({ status: STATUSES.map((s) => s.key), target: [], corner: 'all', region: REGIONS.map((r) => r.key), gu: [], agency: [], q: '', sort: 'deadline', budgetOnly: false, eligibleOnly: false, showAnnouncements: false, incomeFitOnly: false, eligibleOnly2: false });
 let filters = defaultFilters();
@@ -1234,9 +1245,11 @@ function openMail() {
   $('#mAreaMin').value = watchCfg['전용면적_최소'];
   $('#mAreaMax').value = watchCfg['전용면적_최대'];
   $('#mUnpriced').checked = watchCfg['가격정보없어도_알림'] !== false;
+  $('#mSpecialOnly').checked = (watchCfg['해당특별공급'] || []).length > 0;
   const u = Sync.user();
   $('#mSubscribe').checked = notifyEmail;
   $('#mSubscribe').disabled = !u;
+  $('#mLoginNote').hidden = !!u;
   // 계정에 이메일이 없으면(카카오) 받을 주소를 직접 받는다
   $('#mEmailRow').hidden = !u || !!u.email;
   $('#mEmail').value = alertEmail || '';
@@ -1244,20 +1257,38 @@ function openMail() {
   $('#mailMsg').textContent = '';
   $('#mailMsg').className = 'msg';
   $('#mailManual').hidden = true;
+  updateMailPreview();
   $('#mailModal').hidden = false;
+}
+
+/** 지금 올라와 있는 공고로 치면 몇 건이 이 조건에 걸리는지 — 서버와 같은 규칙(watch.js)으로 센다 */
+function updateMailPreview() {
+  const box = $('#mPreview');
+  if (!box) return;
+  const sp = specialFields();
+  const note = $('#mSpecialNote');
+  if (note) note.textContent = $('#mSpecialOnly').checked && !sp.length
+    ? '내 조건 설정에서 특별공급을 먼저 골라 주세요. 지금은 이 조건을 쓰지 않습니다.'
+    : '임대·게시판 공고는 특별공급 배정이 따로 없어 이 조건과 상관없이 받습니다.';
+  const match = Watch.makeMatcher(collectMail(), GYEONGGI_SI);
+  const open = listings.filter((l) => isRecruit(l) && ['live', 'soon'].includes(statusOf(l).key));
+  const hits = open.filter(match);
+  box.innerHTML = `지금 접수 중·예정인 공고 ${open.length}건 중 <b>${hits.length}건</b>이 이 조건에 맞습니다.`
+    + (hits.length ? `<span class="sub">예: ${hits.slice(0, 3).map((l) => esc(l.name)).join(' · ')}</span>`
+      : '<span class="sub">하나도 없으면 조건이 너무 좁을 수 있습니다. 금액·지역·종류를 넓혀 보세요.</span>');
 }
 
 function renderMailChips() {
   chipRow($('#mCorners'), CORNERS.map((c) => ({ key: c.key, label: c.label })),
-    watchCfg['코너'], (k) => { toggle(watchCfg['코너'], k); renderMailChips(); });
+    watchCfg['코너'], (k) => { toggle(watchCfg['코너'], k); renderMailChips(); updateMailPreview(); });
   chipRow($('#mRegion'), REGIONS, watchCfg['관심지역'], (k) => {
     toggle(watchCfg['관심지역'], k);
     watchCfg['관심자치구'] = watchCfg['관심자치구'].filter((g) => watchCfg['관심지역'].includes(GYEONGGI_SI.includes(g) ? '경기' : '서울'));
-    renderMailChips();
+    renderMailChips(); updateMailPreview();
   });
   const on = watchCfg['관심지역'];
   chipRow($('#mGu'), [...(on.includes('경기') && on.length === 1 ? [] : SEOUL_GU), ...(on.includes('경기') ? GYEONGGI_SI : [])].map((g) => ({ key: g, label: g })),
-    watchCfg['관심자치구'], (k) => { toggle(watchCfg['관심자치구'], k); renderMailChips(); });
+    watchCfg['관심자치구'], (k) => { toggle(watchCfg['관심자치구'], k); renderMailChips(); updateMailPreview(); });
 }
 
 function collectMail() {
@@ -1268,6 +1299,7 @@ function collectMail() {
     '전용면적_최소': +$('#mAreaMin').value || 0,
     '전용면적_최대': +$('#mAreaMax').value || 999,
     '가격정보없어도_알림': $('#mUnpriced').checked,
+    '해당특별공급': $('#mSpecialOnly').checked ? specialFields() : [],
     '모집공고만': true,
     '관심지역': watchCfg['관심지역'],
   };
@@ -1921,6 +1953,21 @@ $('#btnSyncNow').onclick = async () => {
   catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
 };
 $('#mSave').onclick = saveMail;
+$('#mPresets').onclick = (e) => {
+  const k = e.target.closest('[data-preset]')?.dataset.preset;
+  if (!k) return;
+  watchCfg['코너'] = [...MAIL_PRESETS[k]];
+  if (k !== 'buy') $('#mUnpriced').checked = true;   // 임대는 금액이 공고문에만 있는 경우가 많다
+  renderMailChips(); updateMailPreview();
+};
+$('#mailModal').addEventListener('click', (e) => {
+  if (e.target.closest('[data-mail-login]')) { $('#mailModal').hidden = true; $('#btnAuth').click(); }
+  if (e.target.closest('[data-mail-from-profile]')) {
+    $('#mPrice').value = profile.budgetEok; $('#mAreaMin').value = profile.areaMin; $('#mAreaMax').value = profile.areaMax;
+    updateMailPreview();
+  }
+});
+for (const id of ['mPrice', 'mDeposit', 'mAreaMin', 'mAreaMax', 'mUnpriced', 'mSpecialOnly']) on('#' + id, 'input', updateMailPreview);
 $('#mailCopy').onclick = () => navigator.clipboard?.writeText($('#mailJson').textContent);
 $('#fSort').onchange = (e) => { filters.sort = e.target.value; renderCards(); };
 $('#fBudget').onchange = (e) => { filters.budgetOnly = e.target.checked; renderCards(); };
