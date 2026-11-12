@@ -34,7 +34,7 @@ web
 
 ## Brand Commitments
 
-- 이름: "서울·경기 청약 대시보드".
+- 이름: "nado 청약". 부제는 "서울·경기 청약 대시보드" (사용자 결정, 2026-11-12).
 - `iverkim.com`과 연결하거나 언급하지 않는다(사용자 지시).
 
 ## Evidence on Hand

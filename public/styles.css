@@ -18,6 +18,7 @@
   --r: 4px;
   --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --num: "Barlow Semi Condensed", var(--sans);
+  --hand: "Gaegu", var(--sans);   /* nado 청약 로고·남은 날짜에 쓰는 손글씨 */
   --n-l: 44px; --n-m: 24px; --n-s: 15px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
@@ -89,7 +90,6 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
     linear-gradient(90deg, rgb(70 90 85 / .13) 1px, transparent 1px);
   background-size: 28px 28px;
   --pen: #2b2f2e;
-  --hand: "Gaegu", var(--sans);
 }
 .land-inner { width: min(520px, 100%); text-align: center; font-family: var(--hand); color: var(--pen); }
 .land-mark { margin: 0; font: 700 clamp(64px, 16vw, 112px)/1 var(--hand); letter-spacing: 0; transform: rotate(-1.5deg); }
@@ -370,9 +370,9 @@ a.brand { color: inherit; text-decoration: none; }
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 12px 8px;
   background: var(--slab); color: var(--slab-ink); border-right: 1px solid var(--line); text-align: center;
 }
-.dday b { font: 700 var(--n-l)/.9 var(--num); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dday b.kr { font: 800 var(--n-l)/1 var(--sans); letter-spacing: -.04em; }
-.dday span { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+.dday b { font: 700 calc(var(--n-l) + 6px)/.9 var(--hand); letter-spacing: 0; white-space: nowrap; }
+.dday b.kr { font: 700 calc(var(--n-l) + 6px)/.9 var(--hand); }
+.dday span { font: 700 16px/1 var(--hand); }
 .card.s-today .dday { background: var(--signal); color: var(--on-signal); border-right-color: var(--signal); }
 .card.s-near .dday { background: var(--near); color: var(--near-ink); }
 .card.s-soon .dday, .card.s-wait .dday, .card.s-notice .dday { background: var(--bg-3); color: var(--text-2); }
