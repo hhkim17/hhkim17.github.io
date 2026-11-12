@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=94be2d24';
-import * as Std from './standards.js?v=94be2d24';
-import * as Rank from './rank.js?v=94be2d24';
+import * as Sync from './sync.js?v=00cec12c';
+import * as Std from './standards.js?v=00cec12c';
+import * as Rank from './rank.js?v=00cec12c';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1333,7 +1333,89 @@ function renderSources(sources) {
   }).join('');
 }
 
-function renderAll() { renderMeCard(); renderCorners(); renderFilters(); renderCards(); }
+function renderAll() { renderMeCard(); renderCorners(); renderFilters(); renderCards(); renderMap(); }
+
+// ── 지도 ─────────────────────────────────────────────────────────────
+// 공고에 좌표가 없어 구·시 단위로 모은다. 공고가 많은 곳일수록 건물이 크다.
+let view = (() => { try { return localStorage.getItem('cheongyak.view') === 'map' ? 'map' : 'list'; } catch { return 'list'; } })();
+let SHAPES = null;
+let shapesLoading = null;
+const regionOfGu = (g) => (GYEONGGI_SI.includes(g) ? '경기' : '서울');
+
+function paintViewSeg() {
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+}
+
+async function renderMap() {
+  const box = $('#map');
+  box.hidden = view !== 'map';
+  if (view !== 'map') return;
+  if (!SHAPES) {
+    box.innerHTML = '<p class="fineprint">지도를 불러오는 중…</p>';
+    shapesLoading ??= fetch('map-shapes.json').then((r) => r.json());
+    try { SHAPES = await shapesLoading; } catch { box.innerHTML = '<p class="fineprint">지도를 불러오지 못했습니다. 새로고침해 보세요.</p>'; shapesLoading = null; return; }
+  }
+  // 지도는 고른 곳과 상관없이 서울·경기 전체 건수를 보여 준다. 고른 곳은 아래 목록만 좁힌다
+  const saved = [filters.gu, filters.region];
+  filters.gu = []; filters.region = REGIONS.map((r) => r.key);
+  const rows = visible();
+  [filters.gu, filters.region] = saved;
+
+  const stats = {};
+  let noGu = 0;
+  for (const { l, a } of rows) {
+    if (!l.gu) { noGu++; continue; }
+    const s = (stats[l.gu] ??= { n: 0, today: 0, near: 0 });
+    s.n++;
+    if (a.status.key === 'live' && a.status.d === 0) s.today++;
+    else if (a.status.key === 'live' && a.status.d != null && a.status.d <= 3) s.near++;
+  }
+  const max = Math.max(1, ...Object.values(stats).map((s) => s.n));
+
+  const panel = (key, title, shape) => {
+    const regs = shape.regions;
+    const total = regs.reduce((t, r) => t + (stats[r.name]?.n || 0), 0);
+    const short = (n) => n.replace(/(시|군|구)$/, '');
+    const fills = regs.map((r) => {
+      const s = stats[r.name];
+      const on = filters.gu.includes(r.name);
+      return `<path class="rg${s ? ' has' : ''}${on ? ' on' : ''}" d="${r.d}" data-gu="${esc(r.name)}"><title>${esc(r.name)} · ${s ? `${s.n}건${s.today ? ` (오늘 마감 ${s.today})` : ''}` : '공고 없음'}</title></path>`;
+    }).join('');
+    const marks = regs.filter((r) => stats[r.name]).map((r) => {
+      const s = stats[r.name];
+      const h = Math.round(14 + 30 * Math.sqrt(s.n / max));
+      const w = Math.round(h * 0.62);
+      const [x, y] = r.c;
+      const cls = s.today ? 'today' : s.near ? 'near' : '';
+      return `<g class="bld ${cls}${filters.gu.includes(r.name) ? ' on' : ''}" transform="translate(${x} ${y})" data-gu="${esc(r.name)}" role="button" tabindex="0" aria-pressed="${filters.gu.includes(r.name)}" aria-label="${esc(r.name)} 공고 ${s.n}건${s.today ? `, 오늘 마감 ${s.today}건` : ''}">
+        <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>
+        <path class="win" d="M${-w * 0.2} ${-h + 4}V-3M${w * 0.2} ${-h + 4}V-3"/>
+        <text y="13">${esc(short(r.name))} ${s.n}</text></g>`;
+    }).join('');
+    const seoulInGg = shape.seoulOutline ? `<path class="seoul-area" d="${shape.seoulOutline}"><title>서울 — 왼쪽 지도에서 구별로 봅니다</title></path>` : '';
+    return `<section class="map-panel">
+      <h3>${title} <span class="hint">${total}건</span></h3>
+      <svg viewBox="0 0 ${shape.w} ${shape.h}" role="group" aria-label="${title} 지도">${fills}${seoulInGg}${marks}</svg>
+    </section>`;
+  };
+
+  box.innerHTML = `<div class="map-panels">
+      ${panel('seoul', '서울', SHAPES.seoul)}
+      ${panel('gyeonggi', '경기', SHAPES.gyeonggi)}
+    </div>
+    <p class="fineprint map-note">구·시를 누르면 아래 목록이 그곳 공고로 좁혀집니다. 다시 누르면 풀립니다.
+      ${noGu ? `구·시가 적히지 않은 ${noGu}건은 지도에 없고 목록에만 있습니다.` : ''}
+      경계: 통계청 SGIS(2018), 공공누리 제1유형.</p>`;
+}
+
+function toggleMapGu(g) {
+  toggle(filters.gu, g);
+  // 지도에서 고른 곳만 목록에 남게, 고른 구·시가 있는 지역만 켠다. 다 풀면 서울·경기 둘 다
+  const rs = [...new Set(filters.gu.map(regionOfGu))];
+  filters.region = rs.length ? rs : REGIONS.map((r) => r.key);
+  renderAll();
+}
+
 
 function showSetup() { $('#setup').hidden = false; $('#app').hidden = true; }
 function showApp() { $('#setup').hidden = true; $('#app').hidden = false; }
@@ -1566,6 +1648,27 @@ $('#fSearch').oninput = (e) => {
 };
 $('#fSearchClear').onclick = () => { $('#fSearch').value = ''; filters.q = ''; $('#fSearchClear').hidden = true; renderAll(); };
 
+
+for (const b of document.querySelectorAll('[data-view]')) {
+  b.onclick = () => {
+    view = b.dataset.view;
+    try { localStorage.setItem('cheongyak.view', view); } catch { /* 이 브라우저만의 설정이라 못 남겨도 그만 */ }
+    paintViewSeg();
+    renderMap();
+  };
+}
+paintViewSeg();
+$('#map').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-gu]')?.dataset.gu;
+  if (g) toggleMapGu(g);
+});
+$('#map').addEventListener('keydown', (e) => {
+  const g = e.target.closest('.bld')?.dataset.gu;
+  if (g && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); toggleMapGu(g);
+    $(`#map .bld[data-gu="${CSS.escape(g)}"]`)?.focus();   // 다시 그려도 키보드 위치를 잃지 않게
+  }
+});
 
 $('#railToggle').onclick = () => {
   const open = $('.rail').classList.toggle('open');

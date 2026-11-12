@@ -131,7 +131,14 @@
           <b>Run workflow</b>를 누르면 3~5분 뒤 반영됩니다.</p>
         <p class="fineprint">인증키는 하나지만 <b>API마다 활용신청이 따로</b>입니다. 개발계정은 자동승인이고, 신청 직후 반영까지 최대 1시간 걸릴 수 있습니다.</p>
       </details>
-      <div id="summary" class="summary"></div>
+      <div class="viewbar">
+        <div id="summary" class="summary"></div>
+        <div class="view-seg" role="group" aria-label="보기 방식">
+          <button type="button" data-view="list" aria-pressed="true">목록</button>
+          <button type="button" data-view="map" aria-pressed="false">지도</button>
+        </div>
+      </div>
+      <div id="map" class="map" hidden></div>
       <div id="cards" class="cards"></div>
       <div id="empty" class="empty" hidden></div>
     </section>
