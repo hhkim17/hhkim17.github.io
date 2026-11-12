@@ -275,18 +275,20 @@ a.brand { color: inherit; text-decoration: none; }
 .map .bld:focus-visible .bd { stroke: var(--text); stroke-width: 2.5; }
 .map-note { margin: 8px 2px 0; }
 
-/* 필터 먼저 — 시작 화면에서 들어오면 목록 대신 「N건 보기」만 둔다 */
+/* 필터 먼저 — 시작 화면에서 들어오면 필터가 한가운데 한 페이지, 「공고 N건 보기」를 누르면 왼쪽 바 + 목록 */
 .stage { display: none; }
-.content[data-stage="setup"][data-view="list"] :is(.viewbar, #cards, #empty) { display: none !important; }
-.content[data-stage="setup"][data-view="list"] .stage { display: block; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
-.stage h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-.stage p { color: var(--text-2); font-size: 14px; margin-bottom: 18px; }
-#stageGo { font-size: 15px; padding: 11px 22px; }
-#stageN { font-family: var(--num); font-size: 17px; margin: 0 2px; }
-@media (max-width: 900px) {
-  .content[data-stage="setup"][data-view="list"] #stageGo { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 20; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
-  .content[data-stage="setup"][data-view="list"] .stage { padding-bottom: 76px; }
-}
+.layout[data-stage="setup"] { grid-template-columns: minmax(0, 1fr); max-width: 760px; gap: 14px; padding-bottom: 120px; }
+.layout[data-stage="setup"] .content { order: -1; display: flex; flex-direction: column; }
+.layout[data-stage="setup"] .stage { order: -1; display: block; margin: 10px 0 18px; }
+.layout[data-stage="setup"] :is(.viewbar, #cards, #empty, #map, #calendar, #sources) { display: none !important; }
+.layout[data-stage="setup"] .rail { position: static; max-height: none; overflow: visible; padding: 6px 24px 18px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); }
+.layout[data-stage="setup"] .rail-toggle { display: none; }
+.layout[data-stage="setup"] .rail .rail-body { display: flex; }
+.stage h2 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+.stage p { color: var(--text-2); font-size: 14px; }
+#stageGo { position: fixed; z-index: 20; bottom: 20px; left: 50%; transform: translateX(-50%); width: min(712px, calc(100% - 32px));
+  font-size: 16px; padding: 14px 22px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+#stageN { font-family: var(--num); font-size: 19px; margin: 0 2px; }
 
 /* 내 달력 — 스크랩한 공고의 날짜만. 필터와 목록은 잠시 숨긴다 */
 .content[data-view="calendar"] :is(#cards, #empty, .summary, #corners, .corner-desc) { display: none !important; }

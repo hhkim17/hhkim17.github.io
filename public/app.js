@@ -786,13 +786,13 @@ function visible() {
     });
 }
 
-// 시작 화면의 지역 버튼(?r=)으로 들어오면 필터부터 고르게 하고, 「N건 보기」(?go=1)를 눌러야 목록을 그린다
+// 시작 화면의 지역 버튼(?r=)으로 들어오면 필터만 한 페이지로 보이고, 「N건 보기」(?go=1)를 눌러야 왼쪽 바 + 목록이 된다
 const isStaged = () => { const q = new URLSearchParams(location.search); return view === 'list' && q.has('r') && !q.has('go'); };
 
 function renderCards() {
   const rows = visible();
   const staged = isStaged();
-  $('.content').dataset.stage = staged ? 'setup' : 'results';
+  $('.layout').dataset.stage = staged ? 'setup' : 'results';
   $('#stageN').textContent = rows.length;
   if (staged) return;
   const cards = $('#cards'); cards.innerHTML = '';
@@ -1726,7 +1726,6 @@ function applyRoute() {
   if (r) { filters.region = [r]; filters.gu = filters.gu.filter((g) => regionOfGu(g) === r); }
   const v = q.get('v') === 'map' ? 'map' : r ? 'list' : null;   // 지역 버튼은 목록으로, 공고지도는 지도로
   if (v) { view = v; paintViewSeg(); }
-  if (isStaged()) { $('.rail').classList.add('open'); $('#railToggle').setAttribute('aria-expanded', 'true'); }
 }
 function showApp() {
   $('#setup').hidden = true;
