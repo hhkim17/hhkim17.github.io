@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=7e2c31b7';
-import * as Std from './standards.js?v=7e2c31b7';
-import * as Rank from './rank.js?v=7e2c31b7';
+import * as Sync from './sync.js?v=99c3971a';
+import * as Std from './standards.js?v=99c3971a';
+import * as Rank from './rank.js?v=99c3971a';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1385,18 +1385,13 @@ let calSyncOpen = false;
 let calMsg = '';
 function calSyncPanel() {
   if (!Sync.enabled()) return '';
-  if (!Sync.user()) {
-    return `<section class="cal-sync"><h3>캘린더 연동</h3>
-      <p class="fineprint">로그인하면 구글·애플 캘린더에 자동으로 들어갑니다.</p>
-      <button type="button" class="ghost small" data-cal-login>로그인</button></section>`;
-  }
   return `<section class="cal-sync"><h3>캘린더 연동</h3>
     ${calUrl ? `<div class="cal-url"><input readonly value="${esc(calUrl)}" aria-label="구독 주소">
         <button type="button" class="primary" data-cal-copy>주소 복사</button>
         <a class="ghost btnlike" href="${esc(calUrl.replace(/^https:/, 'webcal:'))}">애플 캘린더</a>
         <a class="ghost btnlike" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank" rel="noopener">구글 캘린더</a></div>
       <p class="fineprint">구글은 주소를 복사해 「URL로 추가」에 붙여 넣으세요. <button type="button" class="linkish" data-cal-reset>새 주소로 바꾸기</button></p>`
-    : '<button type="button" class="primary small" data-cal-get>구독 주소 받기</button>'}
+    : calMsg ? '' : '<p class="fineprint">주소를 만드는 중…</p>'}
     ${calMsg ? `<p class="msg">${esc(calMsg)}</p>` : ''}
   </section>`;
 }
@@ -1797,10 +1792,14 @@ $('#calendar').addEventListener('click', (e) => {
     renderCalendar();
     return;
   }
-  if (e.target.closest('[data-cal-sync]')) { calSyncOpen = !calSyncOpen; renderCalendar(); return; }
-  if (e.target.closest('[data-cal-get]')) { getCalUrl(false); return; }
+  if (e.target.closest('[data-cal-sync]')) {
+    if (!Sync.user()) { $('#btnAuth').click(); return; }   // 로그인해야 주소가 생긴다
+    calSyncOpen = !calSyncOpen;
+    if (calSyncOpen && !calUrl) getCalUrl(false);
+    renderCalendar();
+    return;
+  }
   if (e.target.closest('[data-cal-reset]')) { if (confirm('예전 주소는 막힙니다. 바꿀까요?')) getCalUrl(true); return; }
-  if (e.target.closest('[data-cal-login]')) { $('#btnAuth').click(); return; }
   const copy = e.target.closest('[data-cal-copy]');
   if (copy) {
     const input = $('#calendar .cal-url input');
