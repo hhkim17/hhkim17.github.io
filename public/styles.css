@@ -80,37 +80,49 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .msg.warn { padding: 11px 13px; background: var(--hot-soft); border-radius: var(--r); line-height: 1.55; color: var(--text-2); }
 .msg.warn b { color: var(--text); }
 
-/* ── 첫 화면 — 단지 입구 표지판처럼 이름 하나와 갈 곳 셋 ── */
-.landing { min-height: 100dvh; display: grid; place-items: center; padding: 48px 20px; }
-.land-inner { width: min(640px, 100%); }
-.land-mark { margin: 0; display: flex; align-items: baseline; gap: .18em; font-size: clamp(64px, 15vw, 120px); line-height: .95; letter-spacing: -.02em; }
-.land-mark .nado { font-family: var(--num); font-weight: 700; color: var(--accent); }
-.land-mark .cy { font-weight: 800; color: var(--text); letter-spacing: -.05em; }
-.land-sub { margin: 14px 0 32px; color: var(--text-2); font-size: 15px; }
-.land-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* ── 첫 화면 — 모눈종이에 펜으로 그린 스케치처럼 ── */
+.landing {
+  min-height: 100dvh; display: grid; place-items: center; padding: 48px 20px;
+  background-color: #fbfbf8;
+  background-image:
+    linear-gradient(rgb(70 90 85 / .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(70 90 85 / .13) 1px, transparent 1px);
+  background-size: 28px 28px;
+  --pen: #2b2f2e;
+  --hand: "Gaegu", var(--sans);
+}
+.land-inner { width: min(520px, 100%); text-align: center; font-family: var(--hand); color: var(--pen); }
+.land-mark { margin: 0; font: 700 clamp(64px, 16vw, 112px)/1 var(--hand); letter-spacing: 0; transform: rotate(-1.5deg); }
+.land-mark .nado { color: var(--accent); margin-right: .22em; }
+.land-mark .cy { color: var(--pen); }
+.land-sub { margin: 10px 0 40px; font-size: 21px; color: #5a605e; }
+.land-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 26px; }
 .land-tile {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 156px; padding: 20px 22px;
-  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); color: var(--text); text-decoration: none;
-  transition: border-color .12s var(--ease), background .12s var(--ease);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 14px;
+  background: rgb(255 255 255 / .55); color: var(--pen); text-decoration: none;
+  border: 2.5px solid var(--pen);
+  border-radius: 18px 26px 14px 30px / 28px 16px 30px 18px;   /* 손으로 그린 둥근 네모 */
+  transition: transform .18s var(--ease), background .12s var(--ease);
 }
-.land-tile:hover { border-color: var(--text); background: color-mix(in srgb, var(--slab) 40%, var(--bg-2)); }
-.land-tile .t { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
-.land-tile .n { display: flex; align-items: baseline; gap: 6px; color: var(--text-3); font-size: 13px; }
-.land-tile .n b { font: 700 var(--n-l)/1 var(--num); color: var(--accent); font-variant-numeric: tabular-nums; }
-.land-tile .n small { font-size: 13px; }
-.land-tile.map { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 18px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.land-tile.map:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)); }
-.land-tile.map .blds { width: 96px; height: 38px; flex: none; fill: rgb(255 255 255 / .9); }
-.land-tile.map .s { margin-left: auto; font-size: 13px; color: var(--on-bar-2); text-align: right; }
-.land-foot { margin: 28px 0 0; font-size: 12px; color: var(--text-3); }
-.land-foot a { color: var(--text-2); }
+.land-tile:nth-child(1) { transform: rotate(-2deg); }
+.land-tile:nth-child(2) { transform: rotate(1.5deg); border-radius: 26px 14px 28px 18px / 16px 30px 18px 26px; }
+.land-tile.map { grid-column: 1 / -1; justify-self: center; width: calc(50% - 13px); min-height: 104px; transform: rotate(-1deg) translateX(30%); border-radius: 22px 30px 18px 26px / 30px 18px 26px 20px; }
+.land-tile:hover { background: rgb(255 255 255 / .9); transform: rotate(0) translateY(-3px); }
+.land-tile.map:hover { transform: rotate(0) translateX(30%) translateY(-3px); }
+.land-tile .t { font: 700 32px/1.1 var(--hand); }
+.land-tile .n { display: flex; align-items: baseline; gap: 4px; font: 400 18px/1 var(--hand); color: #5a605e; }
+.land-tile .n b { font: 700 30px/1 var(--hand); color: var(--accent); }
+.land-tile .n small { font-size: 18px; }
+.land-foot { margin: 40px 0 0; font-size: 17px; color: #5a605e; }
+.land-foot a { color: #5a605e; }
 @media (max-width: 560px) {
-  .land-grid { grid-template-columns: 1fr 1fr; }
-  .land-tile { min-height: 132px; padding: 16px; }
-  .land-tile .t { font-size: 22px; }
-  .land-tile.map { flex-wrap: wrap; }
-  .land-tile.map .s { margin-left: 0; text-align: left; flex-basis: 100%; }
+  .land-grid { gap: 18px; }
+  .land-tile { min-height: 104px; }
+  .land-tile .t { font-size: 28px; }
+  .land-tile.map { width: 70%; transform: rotate(-1deg); }
+  .land-tile.map:hover { transform: rotate(0) translateY(-3px); }
 }
+@media (prefers-reduced-motion: reduce) { .land-tile { transition: none; } }
 a.brand { color: inherit; text-decoration: none; }
 
 /* ── 상단바 ────────────────────────────────── */
