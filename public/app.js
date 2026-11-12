@@ -1501,21 +1501,52 @@ async function renderMap() {
       const on = filters.gu.includes(r.name);
       return `<path class="rg${s ? ' has' : ''}${on ? ' on' : ''}" d="${r.d}" data-gu="${esc(r.name)}"><title>${esc(r.name)} · ${s ? `${s.n}건${s.today ? ` (오늘 마감 ${s.today})` : ''}` : '공고 없음'}</title></path>`;
     }).join('');
-    const marks = regs.filter((r) => stats[r.name]).map((r) => {
+    // 건물끼리 겹치면 조금씩 밀어 내고, 이름은 비어 있는 쪽(아래·오른쪽·왼쪽·위)에 놓는다
+    const ms = regs.filter((r) => stats[r.name]).map((r) => {
       const s = stats[r.name];
       const h = Math.round(14 + 30 * Math.sqrt(s.n / max));
-      const w = Math.round(h * 0.62);
-      const [x, y] = r.c;
+      return { r, s, x: r.c[0], y: r.c[1], h, w: Math.round(h * 0.62) };
+    });
+    const box = (m) => ({ x1: m.x - m.w / 2 - 2, x2: m.x + m.w / 2 + 2, y1: m.y - m.h - 2, y2: m.y + 2 });
+    const hit = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+    for (let it = 0; it < 40; it++) {
+      let moved = false;
+      for (const a of ms) for (const b of ms) {
+        if (a === b || !hit(box(a), box(b))) continue;
+        const dx = (a.x - b.x) || 1, dy = (a.y - b.y) || 1;
+        const k = 1.5 / Math.hypot(dx, dy);
+        a.x += dx * k; a.y += dy * k; moved = true;
+      }
+      if (!moved) break;
+    }
+    const taken = ms.map(box);
+    const labelOf = (m) => {
+      const text = `${short(m.r.name)} ${m.s.n}`;
+      const tw = [...text].reduce((t, ch) => t + (/[가-힣]/.test(ch) ? 12.5 : 7), 0);
+      const spots = [
+        { x: m.x, y: m.y + 14, anchor: 'middle', b: { x1: m.x - tw / 2, x2: m.x + tw / 2, y1: m.y + 2, y2: m.y + 16 } },
+        { x: m.x + m.w / 2 + 4, y: m.y - m.h / 2 + 5, anchor: 'start', b: { x1: m.x + m.w / 2 + 2, x2: m.x + m.w / 2 + 6 + tw, y1: m.y - m.h / 2 - 7, y2: m.y - m.h / 2 + 7 } },
+        { x: m.x - m.w / 2 - 4, y: m.y - m.h / 2 + 5, anchor: 'end', b: { x1: m.x - m.w / 2 - 6 - tw, x2: m.x - m.w / 2 - 2, y1: m.y - m.h / 2 - 7, y2: m.y - m.h / 2 + 7 } },
+        { x: m.x, y: m.y - m.h - 5, anchor: 'middle', b: { x1: m.x - tw / 2, x2: m.x + tw / 2, y1: m.y - m.h - 17, y2: m.y - m.h - 2 } },
+      ];
+      const cost = (sp) => taken.filter((t) => hit(sp.b, t)).length;
+      const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+      taken.push(best.b);
+      return `<text class="lbl" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true">${esc(text)}</text>`;
+    };
+    // 큰 곳부터 좋은 자리를 차지한다
+    const labels = [...ms].sort((a, b) => b.s.n - a.s.n).map(labelOf).join('');
+    const marks = ms.map((m) => {
+      const { r, s, w, h } = m;
       const cls = s.today ? 'today' : s.near ? 'near' : '';
-      return `<g class="bld ${cls}${filters.gu.includes(r.name) ? ' on' : ''}" transform="translate(${x} ${y})" data-gu="${esc(r.name)}" role="button" tabindex="0" aria-pressed="${filters.gu.includes(r.name)}" aria-label="${esc(r.name)} 공고 ${s.n}건${s.today ? `, 오늘 마감 ${s.today}건` : ''}">
+      return `<g class="bld ${cls}${filters.gu.includes(r.name) ? ' on' : ''}" transform="translate(${Math.round(m.x)} ${Math.round(m.y)})" data-gu="${esc(r.name)}" role="button" tabindex="0" aria-pressed="${filters.gu.includes(r.name)}" aria-label="${esc(r.name)} 공고 ${s.n}건${s.today ? `, 오늘 마감 ${s.today}건` : ''}">
         <rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>
-        <path class="win" d="M${-w * 0.2} ${-h + 4}V-3M${w * 0.2} ${-h + 4}V-3"/>
-        <text y="13">${esc(short(r.name))} ${s.n}</text></g>`;
+        <path class="win" d="M${-w * 0.2} ${-h + 4}V-3M${w * 0.2} ${-h + 4}V-3"/></g>`;
     }).join('');
     const seoulInGg = shape.seoulOutline ? `<path class="seoul-area" d="${shape.seoulOutline}"><title>서울 — 왼쪽 지도에서 구별로 봅니다</title></path>` : '';
     return `<section class="map-panel">
       <h3>${title} <span class="hint">${total}건</span></h3>
-      <svg viewBox="0 0 ${shape.w} ${shape.h}" role="group" aria-label="${title} 지도">${fills}${seoulInGg}${marks}</svg>
+      <svg viewBox="0 0 ${shape.w} ${shape.h}" role="group" aria-label="${title} 지도">${fills}${seoulInGg}${marks}${labels}</svg>
     </section>`;
   };
 
