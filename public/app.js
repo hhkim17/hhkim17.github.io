@@ -18,6 +18,17 @@ const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const TODAY = localISO(new Date());
 const dayDiff = (iso) => iso ? Math.round((new Date(iso + 'T00:00:00') - new Date(TODAY + 'T00:00:00')) / 86400000) : null;
+const svgIc = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  star: svgIc('<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
+  link: svgIc('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  check: svgIc('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  alert: svgIc('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'),
+  close: svgIc('<path d="M6 6l12 12M18 6L6 18"/>'),
+  file: svgIc('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'),
+  download: svgIc('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  ext: svgIc('<path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/>'),
+};
 const fmtDate = (iso) => iso ? iso.replace(/-/g, '.').slice(2) : '—';
 const num = (v) => (v == null || Number.isNaN(v)) ? '—' : v.toLocaleString('ko-KR');
 
@@ -228,7 +239,7 @@ function statusOf(l) {
   if (isDocsNotice(l)) return { key: 'docs', label: '서류심사 대상자 발표', until: l.noticeDate, d: null };
   const w = windows(l);
   const open = w.find((x) => x.from <= TODAY && TODAY <= x.to);
-  if (open) return { key: 'live', label: `${open.label} 접수중`, until: open.to, d: dayDiff(open.to) };
+  if (open) return { key: 'live', label: /접수$/.test(open.label) ? `${open.label} 중` : `${open.label} 접수 중`, until: open.to, d: dayDiff(open.to) };
   const next = w.find((x) => x.from > TODAY);
   if (next) return { key: 'soon', label: `${next.label} 예정`, until: next.from, d: dayDiff(next.from) };
   if (l.resultDate && l.resultDate >= TODAY) return { key: 'result', label: '당첨자 발표 대기', until: l.resultDate, d: dayDiff(l.resultDate) };
@@ -269,9 +280,10 @@ let scraps = new Set(JSON.parse(localStorage.getItem('cheongyak.scraps') || '[]'
 const saveScraps = () => localStorage.setItem('cheongyak.scraps', JSON.stringify([...scraps]));
 /** 별 하나를 현재 상태대로 칠한다. 빈 별과 찬 별은 글자부터 다르게 둔다. */
 function paintStar(btn, on) {
-  btn.textContent = on ? '★' : '☆';
+  btn.innerHTML = ICON.star;
   btn.classList.toggle('on', on);
   btn.title = on ? '스크랩 해제' : '스크랩';
+  btn.setAttribute('aria-label', btn.title);
   btn.setAttribute('aria-pressed', String(on));
   if (on) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
 }
@@ -306,7 +318,7 @@ const DEFAULT_WATCH = {
 };
 let watchCfg = { ...DEFAULT_WATCH, ...JSON.parse(localStorage.getItem('cheongyak.watch') || '{}') };
 
-const defaultFilters = () => ({ status: STATUSES.map((s) => s.key), target: [], corner: 'all', region: REGIONS.map((r) => r.key), gu: [], agency: [], q: '', sort: 'match', budgetOnly: false, eligibleOnly: false, showAnnouncements: false, incomeFitOnly: false, eligibleOnly2: false });
+const defaultFilters = () => ({ status: STATUSES.map((s) => s.key), target: [], corner: 'all', region: REGIONS.map((r) => r.key), gu: [], agency: [], q: '', sort: 'deadline', budgetOnly: false, eligibleOnly: false, showAnnouncements: false, incomeFitOnly: false, eligibleOnly2: false });
 let filters = defaultFilters();
 let listings = [];
 let meta = {};
@@ -466,18 +478,19 @@ function cutlineFor(l) {
 
 // ── 렌더링 ───────────────────────────────────────────────────────────
 function renderMeCard() {
+  const box = $('#meCard');
+  if (!profile.birthYm) {
+    box.innerHTML = `<p class="me-empty">내 조건을 넣으면 공고마다 맞춤도와 자격을 계산합니다.</p>
+      <button type="button" class="ghost small" data-open-profile>내 조건 설정</button>`;
+    box.querySelector('[data-open-profile]').onclick = openProfile;
+    return;
+  }
   const s = totalScore(profile);
   const nh = noHouseYearsOf(profile), ac = accountYearsOf(profile);
-  const yr = (v) => `${Math.floor(v)}년${Math.round((v % 1) * 12) ? ` ${Math.round((v % 1) * 12)}개월` : ''}`;
-  $('#meCard').innerHTML = `
-    <div class="big">${s}<span style="font-size:13px;color:var(--text-3)"> / 84점</span></div>
-    <div class="sub">내 청약 가점${profile.birthYm ? '' : ' · 조건 미입력'}</div>
-    <div class="row"><span>무주택 ${noHouseStarted(profile) ? yr(nh) : '기산 전'}</span><b>${noHouseScore(nh, noHouseStarted(profile))}점</b></div>
-    <div class="row"><span>통장 ${yr(ac)}</span><b>${accountScore(ac)}점</b></div>
-    <div class="row"><span>부양가족 ${profile.family}명</span><b>${familyScore(profile.family)}점</b></div>
-    <div class="row" style="margin-top:8px;border-top:1px solid var(--line-soft);padding-top:8px">
-      <span>예산</span><b>${profile.budgetEok}억</b></div>
-    <div class="row"><span>선호 전용</span><b>${profile.areaMin}~${profile.areaMax}㎡</b></div>`;
+  box.innerHTML = `
+    <div class="me-line"><span>내 청약 가점</span><b>${s}</b><span>/ 84점</span></div>
+    <div class="me-sub">무주택 ${noHouseScore(nh, noHouseStarted(profile))}점 · 통장 ${accountScore(ac)}점 · 부양가족 ${familyScore(profile.family)}점</div>
+    <div class="me-sub">예산 ${profile.budgetEok}억 · 전용 ${profile.areaMin}~${profile.areaMax}㎡</div>`;
 }
 
 // 소득을 어디서 떼어 오는지가 근로소득과 사업소득이 서로 다르다.
@@ -646,7 +659,7 @@ function renderCorners() {
   for (const c of tabs) {
     const n = count(c.key);
     const b = el('button', `corner-tab${filters.corner === c.key ? ' on' : ''}${n === 0 ? ' empty' : ''}`,
-      `<span>${c.icon}</span><span>${esc(c.label)}</span><span class="n">${n}</span>`);
+      `<span>${esc(c.label)}</span><span class="n">${n}</span>`);
     b.onclick = () => { filters.corner = c.key; renderAll(); };
     nav.appendChild(b);
   }
@@ -719,13 +732,16 @@ function renderCards() {
   if (!rows.length) $('#empty').textContent = listings.length ? '조건에 맞는 공고가 없습니다. 필터를 넓혀 보세요.' : '공고를 불러오는 중입니다…';
 
   const live = rows.filter((r) => r.a.status.key === 'live').length;
+  const closing = (days) => rows.filter((r) => r.a.status.key === 'live' && r.a.status.d != null && r.a.status.d <= days).length;
   const soon = rows.filter((r) => r.a.status.key === 'soon').length;
   const fit = rows.filter((r) => r.a.affordable > 0).length;
   $('#summary').innerHTML = `
-    <div class="stat"><b>${rows.length}</b><span>표시 중인 공고</span></div>
-    <div class="stat"><b style="color:var(--good)">${live}</b><span>지금 접수중</span></div>
-    <div class="stat"><b style="color:var(--warn)">${soon}</b><span>접수 예정</span></div>
-    <div class="stat"><b>${fit}</b><span>예산 내 타입 있음</span></div>`;
+    <div class="stat"><b>${rows.length}</b><span>건 표시 중</span></div>
+    <div class="stat urgent"><b>${closing(0)}</b><span>오늘 마감</span></div>
+    <div class="stat urgent"><b>${closing(7)}</b><span>7일 안에 마감</span></div>
+    <div class="stat"><b style="color:var(--accent)">${live}</b><span>지금 접수 중</span></div>
+    <div class="stat"><b>${soon}</b><span>접수 예정</span></div>
+    <div class="stat"><b>${fit}</b><span>예산 안에 드는 타입 있음</span></div>`;
 
   // 공고 하나가 이상해도 목록 전체가 사라지면 안 된다. 터진 것만 자리를 남긴다.
   let broke = 0;
@@ -745,25 +761,39 @@ function renderCards() {
   if (broke) console.warn(`${broke}건을 정상적으로 그리지 못했습니다.`);
 }
 
+/** 공고 행 왼쪽 칸 — 남은 날짜를 외벽 동 번호처럼 크게 쓴다 */
+function slabOf(st) {
+  const md = (iso) => iso ? `${Number(iso.slice(5, 7))}.${iso.slice(8, 10)}` : '';
+  if (st.key === 'live') {
+    if (st.d == null) return { cls: 's-live', big: '상시', kr: true, sub: st.until ? '접수 중' : '선착순 마감' };
+    if (st.d === 0) return { cls: 's-today', big: 'D-0', sub: '오늘 마감' };
+    return { cls: st.d <= 3 ? 's-near' : 's-live', big: `D-${st.d}`, sub: '마감까지' };
+  }
+  if (st.key === 'soon') return { cls: 's-soon', big: md(st.until), sub: st.d === 0 ? '오늘 시작' : '접수 시작' };
+  if (st.key === 'result') return { cls: 's-wait', big: md(st.until), sub: '당첨 발표' };
+  if (st.key === 'notice' || st.key === 'docs') return { cls: 's-notice', big: md(st.until) || '공고', kr: !st.until, sub: st.key === 'docs' ? '서류 대상 발표' : '공고일' };
+  return { cls: 's-done', big: '마감', kr: true, sub: md(st.until) ? `${md(st.until)} 종료` : '접수 끝' };
+}
+
 function cardOf(l, a) {
   const c = el('div', 'card');
   const tier = a.score >= 70 ? 'hi' : a.score >= 45 ? 'mid' : 'lo';
   const st = a.status;
-  const dText = st.d == null ? '' : st.key === 'live' ? `D-${st.d}` : st.d === 0 ? 'D-DAY' : `D-${st.d}`;
+  const slab = slabOf(st);
+  const mark = slab.cls === 's-today' ? 'today' : st.key === 'live' ? 'live' : st.key === 'done' ? 'done' : 'wait';
+  // 외벽 숫자 칸이 상태를 말하므로, 어느 회차인지(특별공급·1순위 등)가 있을 때만 따로 적는다
+  const phase = (st.key === 'live' || st.key === 'soon') && !/^(청약 )?접수/.test(st.label) ? st.label : '';
+  c.classList.add(slab.cls);
 
   c.innerHTML = `
+    <div class="dday"><b${slab.kr ? ' class="kr"' : ''}>${esc(slab.big)}</b><span>${esc(slab.sub)}</span></div>
+    <div class="body">
     <div class="card-head">
-      <div>
-        <h3>${esc(l.name)}</h3>
+      <div class="ttl">
+        <h3><i class="mark ${mark}" aria-hidden="true"></i>${esc(l.name)}</h3>
         <div class="where">${esc(l.gu || l.areaName || '서울')} · ${esc(l.subType || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
-      </div>
-      <div class="right">
-        <div class="match ${tier}"><b>${a.score}</b><span>맞춤도</span></div>
-        <button class="star${scraps.has(l.id) ? ' on' : ''}" title="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}" aria-pressed="${scraps.has(l.id)}" data-scrap="${esc(l.id)}">${scraps.has(l.id) ? '★' : '☆'}</button>
-      </div>
-    </div>
-    <div class="badges">
-      <span class="badge ${st.key === 'live' ? 'live' : (st.key === 'soon' || st.key === 'notice' || st.key === 'docs') ? 'soon' : 'done'}">${esc(st.label)}${dText ? ` · ${dText}` : ''}</span>
+        <div class="badges">
+      ${phase ? `<span class="badge ${st.key === 'live' ? 'live' : 'soon'}">${esc(phase)}</span>` : ''}
       <span class="badge tag">${esc(l.kindLabel)}</span>
       ${l.noticeKind && l.noticeKind !== '모집' ? `<span class="badge">${esc(l.noticeKind)}</span>` : ''}
       ${l.staleFrom ? `<span class="badge stale" title="상류 API 장애로 새로 못 받아, ${new Date(l.staleFrom).toLocaleString('ko-KR')} 자료를 그대로 보여 주는 중입니다">옛 자료</span>` : ''}
@@ -777,17 +807,24 @@ function cardOf(l, a) {
         : a.income?.verdict === 'ok' ? `<span class="verdict ok">${a.income.bySolo ? '청년 기준 이내' : '소득 기준 이내'}</span>`
         : a.income?.verdict === 'tight' ? `<span class="verdict tight">${a.income.bySolo ? '청년 기준 아슬아슬' : '소득 기준 아슬아슬'}</span>`
         : a.income?.verdict === 'over' ? `<span class="verdict over">${esc(a.income.assetOver ? a.income.assetOver + ' 초과' : '소득 기준 초과')}</span>` : ''}
-    </div>
-    <div class="kv">
-      <div><span>${a.rental ? '보증금' : '분양가'}</span><b>${a.minPrice != null ? `${eok(a.minPrice)}${a.maxPrice !== a.minPrice ? ` ~ ${eok(a.maxPrice)}` : ''}` : '공고문 참조'}</b></div>
-      <div><span>${a.rental ? '월임대료' : '평당가'}</span><b>${a.rental
-        ? (a.minMonthly != null ? `${num(a.minMonthly)}만원${a.maxMonthly !== a.minMonthly ? ` ~ ${num(a.maxMonthly)}` : ''}` : '—')
-        : (a.pyeong ? `${num(a.pyeong)}만원` : '—')}</b></div>
-      <div><span>전용면적</span><b>${a.minArea != null ? `${a.minArea} ~ ${a.maxArea}㎡` : '—'}</b></div>
-      <div><span>${st.key === 'notice' ? '공고일' : st.key === 'docs' ? '발표일' : st.key === 'done' ? '당첨발표' : '주요 일정'}</span><b>${fmtDate(st.until)}</b></div>
+        </div>
+      </div>
+      <div class="kv">
+        <div><span>${a.rental ? '보증금' : '분양가'}</span><b>${a.minPrice != null ? `${eok(a.minPrice)}${a.maxPrice !== a.minPrice ? ` ~ ${eok(a.maxPrice)}` : ''}` : '공고문 참조'}</b></div>
+        <div><span>${a.rental ? '월임대료' : '평당가'}</span><b>${a.rental
+          ? (a.minMonthly != null ? `${num(a.minMonthly)}만원${a.maxMonthly !== a.minMonthly ? ` ~ ${num(a.maxMonthly)}` : ''}` : '—')
+          : (a.pyeong ? `${num(a.pyeong)}만원` : '—')}</b></div>
+        <div><span>전용면적</span><b>${a.minArea != null ? `${a.minArea} ~ ${a.maxArea}㎡` : '—'}</b></div>
+        ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}</b></div>` : ''}
+      </div>
+      <div class="right">
+        <div class="match ${tier}"><b>${a.score}</b><span>맞춤도</span></div>
+        <button class="star${scraps.has(l.id) ? ' on' : ''}" title="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}" aria-pressed="${scraps.has(l.id)}" data-scrap="${esc(l.id)}" aria-label="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}">${ICON.star}</button>
+      </div>
     </div>
     <div class="reasons">${a.reasons.slice(0, 3).map((r) => `<span class="reason${r.neg ? ' neg' : ''}">${esc(r.t)}</span>`).join('')}
-      ${a.rank?.need ? `<span class="reason neg">${esc(a.rank.need)}</span>` : ''}</div>`;
+      ${a.rank?.need ? `<span class="reason neg">${esc(a.rank.need)}</span>` : ''}</div>
+    </div>`;
   if (a.income?.verdict === 'over') c.classList.add('dim');
   c.onclick = (e) => {
     const id = e.target.closest('[data-scrap]')?.dataset.scrap;
@@ -803,7 +840,7 @@ async function openDrawer(id) {
   drawer.hidden = false;
   // 공고 하나를 가리키는 주소를 남겨 둔다 (#n=SH:310107). 이 주소로 바로 열린다.
   try { history.replaceState(null, '', `#n=${encodeURIComponent(id)}`); } catch { /* 무시 */ }
-  panel.innerHTML = '<button class="close-x" data-close>✕</button><p style="color:var(--text-3)">불러오는 중…</p>';
+  panel.innerHTML = `<button class="close-x" data-close aria-label="닫기">${ICON.close}</button><p style="color:var(--text-3)">불러오는 중…</p>`;
   panel.scrollTop = 0;
   const l = listings.find((x) => x.id === id);
   if (!STATIC) {
@@ -841,7 +878,7 @@ function drawerHTML(l, a) {
       ${hasSpecial ? `<td>${num(m.specialUnits)}</td>` : ''}
       <td><b>${eok(price)}</b></td>
       <td>${a.rental ? (m.monthlyManwon != null ? num(m.monthlyManwon) : '—') : (pp ? num(pp) : '—')}</td>
-      <td>${price == null ? '—' : fits ? '✓ 예산 내' : '초과'}</td>
+      <td>${price == null ? '—' : fits ? '예산 내' : '초과'}</td>
     </tr>`;
   }).join('');
 
@@ -864,10 +901,10 @@ function drawerHTML(l, a) {
     const href = f.viewer ? f.url
       : pdf ? `https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(f.url)}` : f.url;
     return `<a class="file" href="${esc(href)}" target="_blank" rel="noopener">
-      <span class="ico">${pdf ? '📕' : hwp ? '📘' : '📄'}</span>
+      <span class="ico">${ICON.file}${pdf ? 'PDF' : hwp ? 'HWP' : '파일'}</span>
       <span class="nm">${esc(f.name)}${!pdf && pdfKeys.has(fileKey(f.name)) ? ' <span class="dupe">· 위 PDF와 같은 문서</span>' : ''}</span>
-      <span class="go">${f.viewer || pdf ? '미리보기' : '내려받기'} ↗</span>
-      ${pdf && !f.viewer ? `<span class="alt" data-dl="${esc(f.url)}" title="파일로 내려받기">⤓</span>` : ''}
+      <span class="go">${f.viewer || pdf ? '미리보기' : '내려받기'}${ICON.ext}</span>
+      ${pdf && !f.viewer ? `<span class="alt" data-dl="${esc(f.url)}" title="파일로 내려받기" aria-label="파일로 내려받기">${ICON.download}</span>` : ''}
     </a>`;
   }).join('')}</div></section>` : '';
 
@@ -889,10 +926,10 @@ function drawerHTML(l, a) {
   const spOffered = SPECIAL_TYPES.filter((t) => models.some((m) => (m.special?.[t.field] || 0) > 0));
 
   return `
-  <button class="close-x" data-close>✕</button>
+  <button class="close-x" data-close aria-label="닫기">${ICON.close}</button>
   <h2>${esc(l.name)}
-    <button class="star${scraps.has(l.id) ? ' on' : ''}" title="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}" aria-pressed="${scraps.has(l.id)}" data-scrap="${esc(l.id)}">${scraps.has(l.id) ? '★' : '☆'}</button>
-    <button class="share" title="이 공고 링크 복사" data-share="${esc(l.id)}">🔗</button>
+    <button class="star${scraps.has(l.id) ? ' on' : ''}" title="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}" aria-pressed="${scraps.has(l.id)}" data-scrap="${esc(l.id)}" aria-label="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}">${ICON.star}</button>
+    <button class="share" title="이 공고 링크 복사" aria-label="이 공고 링크 복사" data-share="${esc(l.id)}">${ICON.link}</button>
   </h2>
   <p class="lead small">${esc(l.address || '')}</p>
   <div class="badges" style="margin-top:10px">
@@ -931,7 +968,7 @@ function drawerHTML(l, a) {
     </p>
     ${a.income.note ? `<p class="fineprint">${esc(a.income.note)}</p>` : ''}
     <p class="fineprint">${STD?.urban?.year ?? ''}년 공표 기준(${esc(a.income.basis ?? '')})으로 계산했습니다. 공고마다 우선공급 계층·면적별 예외가 있으니 최종 자격은 공고문을 확인하세요.
-      ${a.income.source ? `<a href="${esc(a.income.source)}" target="_blank" rel="noopener">기준 출처 ↗</a>` : ''}</p>
+      ${a.income.source ? `<a href="${esc(a.income.source)}" target="_blank" rel="noopener">기준 출처${ICON.ext}</a>` : ''}</p>
   </section>` : ''}
 
   <section>
@@ -978,8 +1015,8 @@ function drawerHTML(l, a) {
       ${l.noticeDate ? `<div><span>모집공고일</span><b>${fmtDate(l.noticeDate)}</b></div>` : ''}
     </div>
     <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-      ${l.noticeUrl ? `<a href="${esc(l.noticeUrl)}" target="_blank" rel="noopener">${l.source === 'LH' ? 'LH 공고 원문' : '청약홈 공고 원문'} ↗</a>` : ''}
-      ${l.homepage ? `<a href="${esc(l.homepage)}" target="_blank" rel="noopener">분양 홈페이지 ↗</a>` : ''}
+      ${l.noticeUrl ? `<a href="${esc(l.noticeUrl)}" target="_blank" rel="noopener">${l.source === 'LH' ? 'LH 공고 원문' : '청약홈 공고 원문'}${ICON.ext}</a>` : ''}
+      ${l.homepage ? `<a href="${esc(l.homepage)}" target="_blank" rel="noopener">분양 홈페이지${ICON.ext}</a>` : ''}
     </p>
   </section>`;
 }
@@ -1105,7 +1142,7 @@ function openMail() {
 }
 
 function renderMailChips() {
-  chipRow($('#mCorners'), CORNERS.map((c) => ({ key: c.key, label: `${c.icon} ${c.label}` })),
+  chipRow($('#mCorners'), CORNERS.map((c) => ({ key: c.key, label: c.label })),
     watchCfg['코너'], (k) => { toggle(watchCfg['코너'], k); renderMailChips(); });
   chipRow($('#mRegion'), REGIONS, watchCfg['관심지역'], (k) => {
     toggle(watchCfg['관심지역'], k);
@@ -1253,10 +1290,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 // 출처마다 사정이 다르다. '연결 안 됨'과 '지금 물량이 없음'을 한 덩어리로
 // 묶으면, 멀쩡한데 고장난 줄 알게 된다.
 const SOURCE_STATE = {
-  ok:     { dot: '🟢', word: null },
-  idle:   { dot: '⚪', word: '0건으로 조회됨 — 원본도 비었는지 확인해 보세요' },
-  stale:  { dot: '🟠', word: '상류 장애 — 직전 자료를 보여 주는 중' },
-  failed: { dot: '🔴', word: '연결되지 않았습니다' },
+  ok:     { word: null },
+  idle:   { word: '0건으로 조회됨 — 원본도 비었는지 확인해 보세요' },
+  stale:  { word: '상류 장애 — 직전 자료를 보여 주는 중' },
+  failed: { word: '연결되지 않았습니다' },
 };
 
 function renderSources(sources) {
@@ -1280,13 +1317,13 @@ function renderSources(sources) {
     const note = s.note || v.word;
     return `
     <div class="source${st === 'ok' ? '' : ' off'}">
-      <span class="dot">${v.dot}</span>
+      <span class="dot ${SOURCE_STATE[st] ? st : 'ok'}" aria-hidden="true"></span>
       <div>
         <div class="nm">${esc(s.name)}${s.count ? ` <span class="hint">${s.count}건</span>` : ''}</div>
         <div class="use">${esc(s.use)}</div>
         <div class="org">${esc(s.org)}${s.required ? ' · 필수' : ''}${s.scraped ? ' · 게시판 직접 수집' : ''}${note ? ` · ${esc(note)}` : ''}</div>
       </div>
-      <a href="${esc(s.url)}" target="_blank" rel="noopener">${s.scraped ? '원본 ↗' : st === 'failed' ? '활용신청 ↗' : '문서 ↗'}</a>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener">${s.scraped ? '원본' : st === 'failed' ? '활용신청' : '문서'}${ICON.ext}</a>
     </div>`;
   }).join('');
 }
@@ -1524,26 +1561,11 @@ $('#fSearch').oninput = (e) => {
 };
 $('#fSearchClear').onclick = () => { $('#fSearch').value = ''; filters.q = ''; $('#fSearchClear').hidden = true; renderAll(); };
 
-// 테마 색 — 개인 취향이라 계정에 올리지 않고 이 브라우저에만 둔다
-const swatches = document.querySelectorAll('[data-pick-theme]');
-function paintTheme() {
-  const now = document.documentElement.dataset.theme;
-  for (const b of swatches) {
-    b.setAttribute('aria-pressed', String(now === b.dataset.pickTheme || now === b.dataset.special));
-    b.classList.toggle('special', now === b.dataset.special);
-  }
-}
-for (const b of swatches) {
-  b.onclick = (e) => {
-    const { pickTheme: plain, special } = b.dataset;
-    // 고른 색을 한 번 더 누르면 특별 테마. 더블클릭의 둘째 클릭(detail 2)이 첫 클릭을 되돌리지 않게 한다
-    const next = special && (e.detail > 1 || document.documentElement.dataset.theme === plain) ? special : plain;
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('cheongyak.theme', next); } catch {}
-    paintTheme();
-  };
-}
-paintTheme();
+
+$('#railToggle').onclick = () => {
+  const open = $('.rail').classList.toggle('open');
+  $('#railToggle').setAttribute('aria-expanded', String(open));
+};
 
 $('#fReset').onclick = () => {
   filters = defaultFilters();
@@ -1614,9 +1636,9 @@ async function copyLink(id, btn) {
   }
   if (btn) {
     btn.classList.add('done');
-    btn.textContent = ok ? '✓' : '⚠';
+    btn.innerHTML = ok ? ICON.check : ICON.alert;
     btn.title = ok ? '링크를 복사했습니다' : '복사하지 못했습니다 — 주소창을 복사해 주세요';
-    setTimeout(() => { btn.classList.remove('done'); btn.textContent = '🔗'; btn.title = '이 공고 링크 복사'; }, 1600);
+    setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = ICON.link; btn.title = '이 공고 링크 복사'; }, 1600);
   }
   if (!ok) prompt('아래 주소를 복사하세요', url);   // 마지막 수단
 }

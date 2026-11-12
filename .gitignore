@@ -11,3 +11,8 @@ notify/
 .prev-listings.json
 node_modules/
 package-lock.json
+
+# 디자인 작업 중 생긴 시안·검토 화면 (사이트에 올리지 않는다)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/

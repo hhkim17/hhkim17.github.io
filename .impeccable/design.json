@@ -1,0 +1,717 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-12T08:20:38+00:00",
+  "title": "Design System: 서울·경기 청약 대시보드",
+  "extensions": {
+    "colorMeta": {
+      "complex-green": {
+        "role": "primary",
+        "displayName": "단지 표지 초록",
+        "canonical": "#0f5c4e",
+        "cssVar": "--accent (light), --bar (light)",
+        "tonalRamp": [
+          "#153731",
+          "#1f675a",
+          "#249d87",
+          "#24d7b7",
+          "#5bdac3",
+          "#91dfd1",
+          "#c2e8e1",
+          "#eef7f5"
+        ]
+      },
+      "complex-green-soft": {
+        "role": "primary",
+        "displayName": "초록 옅은 바탕",
+        "canonical": "#dbeae4",
+        "cssVar": "--accent-soft",
+        "tonalRamp": [
+          "#202c27",
+          "#365146",
+          "#4b7765",
+          "#5d9e84",
+          "#84b29f",
+          "#aac6bb",
+          "#cedcd6",
+          "#f1f4f3"
+        ]
+      },
+      "slab-mint": {
+        "role": "primary",
+        "displayName": "외벽 민트",
+        "canonical": "#d3e3dc",
+        "cssVar": "--slab",
+        "tonalRamp": [
+          "#212b27",
+          "#384e45",
+          "#4e7363",
+          "#629981",
+          "#87ae9d",
+          "#acc4b9",
+          "#cfdbd6",
+          "#f1f4f2"
+        ]
+      },
+      "deadline-orange": {
+        "role": "secondary",
+        "displayName": "마감 주황",
+        "canonical": "#c2471a",
+        "cssVar": "--signal",
+        "tonalRamp": [
+          "#381e14",
+          "#6a321d",
+          "#a04321",
+          "#dd511e",
+          "#de7b57",
+          "#e1a58f",
+          "#e9ccc1",
+          "#f7f0ed"
+        ]
+      },
+      "near-blush": {
+        "role": "secondary",
+        "displayName": "임박 살구",
+        "canonical": "#f6e0d4",
+        "cssVar": "--near",
+        "tonalRamp": [
+          "#362217",
+          "#643a23",
+          "#97502a",
+          "#cf662c",
+          "#d58a61",
+          "#dbae95",
+          "#e6d0c4",
+          "#f6f1ee"
+        ]
+      },
+      "near-ink": {
+        "role": "secondary",
+        "displayName": "임박 숫자",
+        "canonical": "#9e3a14",
+        "cssVar": "--near-ink",
+        "tonalRamp": [
+          "#381e14",
+          "#6a321d",
+          "#a14320",
+          "#de521d",
+          "#df7c56",
+          "#e2a58e",
+          "#eaccc1",
+          "#f7f0ed"
+        ]
+      },
+      "risk-rust": {
+        "role": "tertiary",
+        "displayName": "위험 녹빛",
+        "canonical": "#b03a17",
+        "cssVar": "--hot",
+        "tonalRamp": [
+          "#381c14",
+          "#6a2f1d",
+          "#a13e20",
+          "#de4a1e",
+          "#df7657",
+          "#e1a28f",
+          "#e9cac1",
+          "#f7f0ed"
+        ]
+      },
+      "risk-rust-soft": {
+        "role": "tertiary",
+        "displayName": "위험 옅은 바탕",
+        "canonical": "#f8e1d8",
+        "cssVar": "--hot-soft",
+        "tonalRamp": [
+          "#371f16",
+          "#663421",
+          "#9b4726",
+          "#d45827",
+          "#d8805d",
+          "#dda893",
+          "#e7cdc3",
+          "#f7f0ee"
+        ]
+      },
+      "caution-ochre": {
+        "role": "tertiary",
+        "displayName": "주의 황토",
+        "canonical": "#855600",
+        "cssVar": "--warn",
+        "tonalRamp": [
+          "#3e2d0f",
+          "#755211",
+          "#b4790d",
+          "#faa201",
+          "#f3b542",
+          "#eec882",
+          "#f0ddbb",
+          "#f9f4ec"
+        ]
+      },
+      "caution-ochre-soft": {
+        "role": "tertiary",
+        "displayName": "주의 옅은 바탕",
+        "canonical": "#f5eacd",
+        "cssVar": "--warn-soft",
+        "tonalRamp": [
+          "#362d17",
+          "#655222",
+          "#987a29",
+          "#d1a32b",
+          "#d6b560",
+          "#dcc894",
+          "#e7ddc3",
+          "#f7f4ee"
+        ]
+      },
+      "pass-green": {
+        "role": "tertiary",
+        "displayName": "통과 초록",
+        "canonical": "#1f6b3d",
+        "cssVar": "--good",
+        "tonalRamp": [
+          "#193324",
+          "#285f3e",
+          "#328f57",
+          "#39c26f",
+          "#6acb91",
+          "#9ad6b2",
+          "#c7e4d2",
+          "#eff6f2"
+        ]
+      },
+      "pass-green-soft": {
+        "role": "tertiary",
+        "displayName": "통과 옅은 바탕",
+        "canonical": "#e0eee4",
+        "cssVar": "--good-soft",
+        "tonalRamp": [
+          "#1f2d23",
+          "#35523d",
+          "#487956",
+          "#59a26e",
+          "#81b590",
+          "#a8c8b1",
+          "#cdddd2",
+          "#f0f4f1"
+        ]
+      },
+      "concrete": {
+        "role": "neutral",
+        "displayName": "칠한 콘크리트",
+        "canonical": "#e3e7e5",
+        "cssVar": "--bg",
+        "tonalRamp": [
+          "#242826",
+          "#404743",
+          "#5a6761",
+          "#74877e",
+          "#94a29b",
+          "#b4bcb8",
+          "#d3d7d5",
+          "#f2f3f2"
+        ]
+      },
+      "panel-white": {
+        "role": "neutral",
+        "displayName": "패널 흰색",
+        "canonical": "#fcfdfc",
+        "cssVar": "--bg-2",
+        "tonalRamp": [
+          "#222b22",
+          "#394d39",
+          "#507150",
+          "#659765",
+          "#89ac89",
+          "#adc3ad",
+          "#d0dad0",
+          "#f1f4f1"
+        ]
+      },
+      "concrete-light": {
+        "role": "neutral",
+        "displayName": "옅은 콘크리트",
+        "canonical": "#eef1ef",
+        "cssVar": "--bg-3",
+        "tonalRamp": [
+          "#242925",
+          "#3f4842",
+          "#58695e",
+          "#728a7a",
+          "#92a398",
+          "#b3bdb6",
+          "#d3d8d4",
+          "#f2f3f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "선",
+        "canonical": "#c6cecb",
+        "cssVar": "--line",
+        "tonalRamp": [
+          "#242827",
+          "#404744",
+          "#5a6762",
+          "#748780",
+          "#94a19c",
+          "#b4bcb9",
+          "#d3d7d6",
+          "#f2f3f2"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "옅은 선",
+        "canonical": "#dce1de",
+        "cssVar": "--line-soft",
+        "tonalRamp": [
+          "#242826",
+          "#404743",
+          "#5a675f",
+          "#74877c",
+          "#94a299",
+          "#b4bcb7",
+          "#d3d7d5",
+          "#f2f3f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "먹",
+        "canonical": "#16201e",
+        "cssVar": "--text",
+        "tonalRamp": [
+          "#222b29",
+          "#3a4d49",
+          "#51706a",
+          "#67958c",
+          "#8aaba5",
+          "#aec2be",
+          "#d0dad8",
+          "#f1f3f3"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "먹 2",
+        "canonical": "#3d4946",
+        "cssVar": "--text-2",
+        "tonalRamp": [
+          "#242827",
+          "#3f4846",
+          "#596864",
+          "#738983",
+          "#93a39f",
+          "#b3bdba",
+          "#d3d7d6",
+          "#f2f3f3"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "먹 3",
+        "canonical": "#56625f",
+        "cssVar": "--text-3",
+        "tonalRamp": [
+          "#252827",
+          "#404745",
+          "#5b6663",
+          "#768682",
+          "#95a19e",
+          "#b4bbba",
+          "#d3d7d6",
+          "#f2f3f2"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "밤 외벽",
+        "canonical": "#0f1514",
+        "cssVar": "--bg (dark)",
+        "tonalRamp": [
+          "#222a29",
+          "#3b4c49",
+          "#536e6a",
+          "#69928c",
+          "#8caaa5",
+          "#afc1be",
+          "#d1dad8",
+          "#f1f3f3"
+        ]
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "밤 패널",
+        "canonical": "#161e1c",
+        "cssVar": "--bg-2 (dark)",
+        "tonalRamp": [
+          "#232a28",
+          "#3c4b47",
+          "#546d67",
+          "#6a9187",
+          "#8da8a2",
+          "#b0c0bc",
+          "#d1d9d7",
+          "#f1f3f3"
+        ]
+      },
+      "night-panel-2": {
+        "role": "neutral",
+        "displayName": "밤 옅은 패널",
+        "canonical": "#1e2826",
+        "cssVar": "--bg-3 (dark)",
+        "tonalRamp": [
+          "#232a28",
+          "#3c4b48",
+          "#556c68",
+          "#6c8f88",
+          "#8ea7a2",
+          "#b0c0bd",
+          "#d1d9d7",
+          "#f1f3f3"
+        ]
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "밤 선",
+        "canonical": "#34423e",
+        "cssVar": "--line (dark)",
+        "tonalRamp": [
+          "#232927",
+          "#3d4946",
+          "#576a65",
+          "#6f8c84",
+          "#90a59f",
+          "#b2bebb",
+          "#d2d8d6",
+          "#f1f3f3"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "밤 글자",
+        "canonical": "#e4ebe8",
+        "cssVar": "--text (dark)",
+        "tonalRamp": [
+          "#232a27",
+          "#3c4b44",
+          "#546d62",
+          "#6b9080",
+          "#8ea89d",
+          "#b0c0b9",
+          "#d1d9d6",
+          "#f1f3f2"
+        ]
+      },
+      "night-mint": {
+        "role": "primary",
+        "displayName": "밤 민트",
+        "canonical": "#7fd0b8",
+        "cssVar": "--accent (dark)",
+        "tonalRamp": [
+          "#1b312b",
+          "#2c5a4d",
+          "#3a8770",
+          "#44b795",
+          "#72c4ab",
+          "#9fd1c2",
+          "#c9e1da",
+          "#eff5f3"
+        ]
+      },
+      "night-slab": {
+        "role": "primary",
+        "displayName": "밤 외벽 칸",
+        "canonical": "#1b3730",
+        "cssVar": "--slab / --accent-soft (dark)",
+        "tonalRamp": [
+          "#1e2e2a",
+          "#32544c",
+          "#447d6f",
+          "#53a893",
+          "#7db9aa",
+          "#a6cac1",
+          "#ccdeda",
+          "#f0f4f3"
+        ]
+      },
+      "night-slab-ink": {
+        "role": "primary",
+        "displayName": "밤 외벽 숫자",
+        "canonical": "#8fe0c7",
+        "cssVar": "--slab-ink (dark)",
+        "tonalRamp": [
+          "#19342b",
+          "#27604e",
+          "#319073",
+          "#37c499",
+          "#69cdae",
+          "#9ad6c4",
+          "#c6e4db",
+          "#eff6f4"
+        ]
+      },
+      "night-bar": {
+        "role": "primary",
+        "displayName": "밤 상단 바",
+        "canonical": "#113029",
+        "cssVar": "--bar (dark)",
+        "tonalRamp": [
+          "#1b312c",
+          "#2c5b50",
+          "#398876",
+          "#42b99e",
+          "#71c5b2",
+          "#9ed2c6",
+          "#c9e2dc",
+          "#eff5f4"
+        ]
+      },
+      "night-signal": {
+        "role": "secondary",
+        "displayName": "밤 마감 주황",
+        "canonical": "#e86a33",
+        "cssVar": "--signal (dark)",
+        "tonalRamp": [
+          "#391f13",
+          "#6b341c",
+          "#a3461e",
+          "#e1571a",
+          "#e17f54",
+          "#e3a78d",
+          "#eacdc0",
+          "#f7f0ed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "numeral-l": {
+        "displayName": "외벽 숫자",
+        "purpose": "D-day 칸의 큰 숫자 하나. 560px 아래 30px. 한글(상시·마감)은 Pretendard 800, -0.04em.",
+        "cssVar": "--n-l"
+      },
+      "numeral-m": {
+        "displayName": "점수 숫자",
+        "purpose": "맞춤도, 내 가점, 가점 계산 결과.",
+        "cssVar": "--n-m"
+      },
+      "numeral-s": {
+        "displayName": "작은 숫자",
+        "purpose": "요약 줄, 코너 탭 건수.",
+        "cssVar": "--n-s"
+      },
+      "headline": {
+        "displayName": "패널 제목",
+        "purpose": "상세 패널 제목(모달 19px, 문서 24px)."
+      },
+      "title": {
+        "displayName": "단지명",
+        "purpose": "공고 행의 단지명. 560px 아래 15px."
+      },
+      "body": {
+        "displayName": "본문",
+        "purpose": "기본 글. 문서 페이지는 줄 간격 1.75."
+      },
+      "label": {
+        "displayName": "꼬리표",
+        "purpose": "필터 묶음 이름, 표 머리, 배지. 대문자·넓은 자간 없음."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 10px 28px rgb(16 24 22 / .16), 0 2px 6px rgb(16 24 22 / .08)",
+        "purpose": "상세 패널·모달 전용(밝은 모드)."
+      },
+      {
+        "name": "lift-night",
+        "value": "0 12px 32px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .3)",
+        "purpose": "상세 패널·모달 전용(밤 모드)."
+      },
+      {
+        "name": "focus-ring-input",
+        "value": "0 0 0 3px var(--accent-soft)",
+        "purpose": "입력칸 포커스 고리."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "모든 상태 변화."
+      },
+      {
+        "name": "state",
+        "value": "120ms",
+        "purpose": "색·테두리·밑줄 변화."
+      },
+      {
+        "name": "drawer-in",
+        "value": "200ms translateX(32px) + opacity",
+        "purpose": "상세 패널만 옆에서 밀려 나옴."
+      },
+      {
+        "name": "scrap-circled",
+        "value": "260ms scale(.8) → 1",
+        "purpose": "스크랩 누를 때만. reduced-motion이면 생략."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "560px"
+      },
+      {
+        "name": "stacked",
+        "value": "900px"
+      },
+      {
+        "name": "wide-row",
+        "value": "1100px"
+      },
+      {
+        "name": "max",
+        "value": "1480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "주 행동 하나. 단지 초록 면.",
+      "html": "<button class=\"ds-btn-primary\">내 조건 저장</button>",
+      "css": ".ds-btn-primary{background:var(--accent,#0f5c4e);color:var(--on-accent,#fff);padding:9px 18px;font:600 14px/1.55 \"Pretendard Variable\",Pretendard,sans-serif;border:1px solid transparent;border-radius:var(--r,4px);cursor:pointer;transition:background .12s cubic-bezier(.2,.8,.2,1)}.ds-btn-primary:hover{background:color-mix(in srgb,var(--accent,#0f5c4e) 86%,var(--text,#16201e))}.ds-btn-primary:focus-visible{outline:2px solid var(--accent,#0f5c4e);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "보조 행동. 흰 패널에 1px 선.",
+      "html": "<button class=\"ds-btn-ghost\">필터 초기화</button>",
+      "css": ".ds-btn-ghost{background:var(--bg-2,#fcfdfc);color:var(--text,#16201e);border:1px solid var(--line,#c6cecb);padding:7px 12px;font:500 13px/1.55 \"Pretendard Variable\",Pretendard,sans-serif;border-radius:var(--r,4px);cursor:pointer;transition:border-color .12s cubic-bezier(.2,.8,.2,1),background .12s cubic-bezier(.2,.8,.2,1)}.ds-btn-ghost:hover{border-color:var(--text-3,#56625f);background:var(--bg-3,#eef1ef)}.ds-btn-ghost:focus-visible{outline:2px solid var(--accent,#0f5c4e);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "필터 선택지. 고르면 초록 옅은 바탕.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-on\">접수 중</button><button class=\"ds-chip\">접수 예정</button><button class=\"ds-chip\">발표 대기</button></div>",
+      "css": ".ds-chips{display:flex;gap:5px;flex-wrap:wrap}.ds-chip{font:12.5px/1.55 \"Pretendard Variable\",Pretendard,sans-serif;padding:4px 9px;border-radius:var(--r,4px);background:var(--bg-2,#fcfdfc);border:1px solid var(--line,#c6cecb);color:var(--text-2,#3d4946);cursor:pointer;transition:border-color .12s,background .12s,color .12s}.ds-chip:hover{border-color:var(--text-3,#56625f);color:var(--text,#16201e)}.ds-chip.ds-on{background:var(--accent-soft,#dbeae4);border-color:var(--accent,#0f5c4e);color:var(--accent,#0f5c4e);font-weight:600}.ds-chip:focus-visible{outline:2px solid var(--accent,#0f5c4e);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "입력칸. 포커스 시 초록 테두리와 3px 옅은 고리.",
+      "html": "<label class=\"ds-field\"><span>월 소득 (만원)</span><input class=\"ds-input\" type=\"number\" placeholder=\"예: 420\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:5px;font:14px/1.55 \"Pretendard Variable\",Pretendard,sans-serif}.ds-field>span{font-size:12.5px;color:var(--text-2,#3d4946);font-weight:500}.ds-input{font:inherit;background:var(--bg-2,#fcfdfc);color:var(--text,#16201e);border:1px solid var(--line,#c6cecb);border-radius:var(--r,4px);padding:8px 10px;font-variant-numeric:tabular-nums}.ds-input::placeholder{color:var(--text-3,#56625f)}.ds-input:focus{outline:none;border-color:var(--accent,#0f5c4e);box-shadow:0 0 0 3px var(--accent-soft,#dbeae4)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "단지 초록 면 전체의 상단 바.",
+      "html": "<header class=\"ds-topbar\"><span class=\"ds-logo\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M6 21V4h12v17\"/><path d=\"M9.5 8h1.5M13 8h1.5M9.5 11.5h1.5M13 11.5h1.5M10.5 21v-4h3v4\"/></svg></span><div><b>서울·경기 청약 대시보드</b><p>공고 455건 · 35분 전 갱신</p></div><input class=\"ds-search\" placeholder=\"공고명·지역·유형 검색\"><button class=\"ds-bar-ghost\">내 조건 설정</button></header>",
+      "css": ".ds-topbar{display:flex;align-items:center;gap:20px;height:60px;padding:0 24px;background:var(--bar,#0f5c4e);color:var(--on-bar,#fff);font:14px/1.55 \"Pretendard Variable\",Pretendard,sans-serif}.ds-topbar b{font-size:15.5px}.ds-topbar p{margin:1px 0 0;font-size:11.5px;color:var(--on-bar-2,rgb(255 255 255/.74))}.ds-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:4px;background:rgb(255 255 255/.14)}.ds-logo svg{width:20px;height:20px}.ds-search{flex:1;height:38px;padding:0 12px;border-radius:4px;border:1px solid transparent;background:rgb(255 255 255/.13);color:inherit;font:inherit}.ds-search::placeholder{color:var(--on-bar-2,rgb(255 255 255/.74))}.ds-search:focus{outline:none;background:var(--bg-2,#fcfdfc);color:var(--text,#16201e)}.ds-bar-ghost{height:34px;padding:0 12px;border-radius:4px;background:transparent;color:inherit;border:1px solid rgb(255 255 255/.32);font:500 13px/1 inherit;cursor:pointer}.ds-bar-ghost:hover{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.6)}.ds-bar-ghost:focus-visible{outline:2px solid var(--on-bar,#fff);outline-offset:2px}"
+    },
+    {
+      "name": "Corner Tabs",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "코너 탭. 이름과 건수만, 고른 탭은 2px 초록 밑줄.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-on\">전체 <span>124</span></button><button class=\"ds-tab\">아파트 분양 <span>17</span></button><button class=\"ds-tab ds-empty\">장기전세 <span>0</span></button></nav>",
+      "css": ".ds-tabs{display:flex;gap:0 2px;border-bottom:1px solid var(--line,#c6cecb);font-family:\"Pretendard Variable\",Pretendard,sans-serif}.ds-tab{display:flex;align-items:baseline;gap:6px;background:none;border:0;color:var(--text-2,#3d4946);padding:9px 11px 10px;font-size:13.5px;cursor:pointer;box-shadow:inset 0 -2px 0 transparent;transition:color .12s,box-shadow .12s}.ds-tab span{font:600 15px/1 \"Barlow Semi Condensed\",sans-serif;color:var(--text-3,#56625f);font-variant-numeric:tabular-nums}.ds-tab:hover{color:var(--text,#16201e);box-shadow:inset 0 -2px 0 var(--line,#c6cecb)}.ds-tab.ds-on{color:var(--text,#16201e);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent,#0f5c4e)}.ds-tab.ds-on span{color:var(--accent,#0f5c4e)}.ds-tab.ds-empty{color:var(--text-3,#56625f);opacity:.6}.ds-tab:focus-visible{outline:2px solid var(--accent,#0f5c4e);outline-offset:2px}"
+    },
+    {
+      "name": "Listing Row with D-day Slab",
+      "kind": "card",
+      "refersTo": "listing-row",
+      "description": "서명 컴포넌트. 왼쪽 외벽 숫자 칸 + 본문. 상태별 칸 색.",
+      "html": "<div class=\"ds-rows\"><div class=\"ds-row ds-today\"><div class=\"ds-dday\"><b>D-0</b><span>오늘 마감</span></div><div class=\"ds-body\"><h3><i class=\"ds-mark ds-m-today\"></i>과천지식정보타운 S12블록 행복주택</h3><div class=\"ds-where\">과천시 · LH · 총 1,424세대</div><span class=\"ds-badge ds-live\">특별공급</span></div><div class=\"ds-match\"><b>67</b><span>맞춤도</span></div></div><div class=\"ds-row ds-near\"><div class=\"ds-dday\"><b>D-1</b><span>마감까지</span></div><div class=\"ds-body\"><h3><i class=\"ds-mark ds-m-live\"></i>나라키움영등포 예비입주자</h3><div class=\"ds-where\">영등포구 · 행복주택</div><span class=\"ds-badge ds-over\">소득 기준 초과</span></div><div class=\"ds-match\"><b>67</b><span>맞춤도</span></div></div><div class=\"ds-row ds-livest\"><div class=\"ds-dday\"><b>D-6</b><span>마감까지</span></div><div class=\"ds-body\"><h3><i class=\"ds-mark ds-m-live\"></i>중동역 대웅 더원</h3><div class=\"ds-where\">부천시 · 무순위</div></div><div class=\"ds-match\"><b>85</b><span>맞춤도</span></div></div><div class=\"ds-row ds-soon\"><div class=\"ds-dday\"><b>11.16</b><span>접수 시작</span></div><div class=\"ds-body\"><h3><i class=\"ds-mark\"></i>안양자이 더 포레스트</h3><div class=\"ds-where\">안양시 · 무순위</div></div><div class=\"ds-match\"><b>85</b><span>맞춤도</span></div></div><div class=\"ds-row ds-done\"><div class=\"ds-dday\"><b class=\"ds-kr\">마감</b><span>11.05 종료</span></div><div class=\"ds-body\"><h3><i class=\"ds-mark ds-m-done\"></i>이천자이 더 체</h3><div class=\"ds-where\">이천시 · 무순위</div></div><div class=\"ds-match\"><b>83</b><span>맞춤도</span></div></div></div>",
+      "css": ".ds-rows{display:flex;flex-direction:column;gap:8px;font:14px/1.55 \"Pretendard Variable\",Pretendard,sans-serif;color:var(--text,#16201e)}.ds-row{display:grid;grid-template-columns:108px minmax(0,1fr) auto;background:var(--bg-2,#fcfdfc);border:1px solid var(--line,#c6cecb);border-radius:4px;overflow:hidden;cursor:pointer;transition:border-color .12s cubic-bezier(.2,.8,.2,1)}.ds-row:hover{border-color:var(--text-3,#56625f)}.ds-dday{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:12px 8px;background:var(--slab,#d3e3dc);color:var(--slab-ink,#0f5c4e);border-right:1px solid var(--line,#c6cecb)}.ds-dday b{font:700 44px/.9 \"Barlow Semi Condensed\",sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-dday b.ds-kr{font:800 44px/1 \"Pretendard Variable\",Pretendard,sans-serif;letter-spacing:-.04em}.ds-dday span{font-size:11.5px;font-weight:600}.ds-today .ds-dday{background:var(--signal,#c2471a);color:var(--on-signal,#fff);border-right-color:var(--signal,#c2471a)}.ds-near .ds-dday{background:var(--near,#f6e0d4);color:var(--near-ink,#9e3a14)}.ds-soon .ds-dday{background:var(--bg-3,#eef1ef);color:var(--text-2,#3d4946)}.ds-done .ds-dday{background:var(--bg-3,#eef1ef);color:var(--text-3,#56625f)}.ds-done .ds-dday b{text-decoration:line-through;text-decoration-thickness:2px}.ds-body{padding:13px 14px 12px 18px;min-width:0}.ds-body h3{margin:0;font-size:16px;line-height:1.35;font-weight:700;display:flex;align-items:baseline;gap:8px}.ds-where{font-size:12.5px;color:var(--text-3,#56625f);margin:3px 0 8px}.ds-mark{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--text-3,#56625f);box-sizing:border-box}.ds-m-live{background:var(--accent,#0f5c4e);border-color:var(--accent,#0f5c4e)}.ds-m-today{background:var(--signal,#c2471a);border-color:var(--signal,#c2471a)}.ds-m-done{background:linear-gradient(135deg,transparent 42%,var(--text-3,#56625f) 42% 58%,transparent 58%)}.ds-badge{font-size:12px;line-height:1.4;padding:2px 7px;border-radius:4px}.ds-live{background:var(--accent-soft,#dbeae4);color:var(--accent,#0f5c4e);font-weight:600}.ds-over{background:var(--hot-soft,#f8e1d8);color:var(--hot,#b03a17)}.ds-match{padding:13px 16px;text-align:right}.ds-match b{display:block;font:700 24px/1 \"Barlow Semi Condensed\",sans-serif;color:var(--accent,#0f5c4e);font-variant-numeric:tabular-nums}.ds-match span{font-size:11px;color:var(--text-3,#56625f)}"
+    },
+    {
+      "name": "Scrap Star",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "스크랩. 고르면 별을 채우고 초록 원을 두른다.",
+      "html": "<button class=\"ds-star\" aria-pressed=\"false\" aria-label=\"스크랩\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z\"/></svg></button><button class=\"ds-star ds-on\" aria-pressed=\"true\" aria-label=\"스크랩 해제\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z\"/></svg></button>",
+      "css": ".ds-star{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;background:none;border:1px solid transparent;border-radius:50%;color:var(--text-3,#56625f);cursor:pointer;transition:color .12s,border-color .12s,background .12s}.ds-star svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}.ds-star:hover{color:var(--text,#16201e);background:var(--bg-3,#eef1ef)}.ds-star.ds-on{color:var(--accent,#0f5c4e);border:1.5px solid var(--accent,#0f5c4e)}.ds-star.ds-on svg{fill:currentColor}.ds-star:focus-visible{outline:2px solid var(--accent,#0f5c4e);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "아파트 동 번호",
+    "overview": "단지 입구 표지판과 외벽 동 번호의 세계다. 바탕은 차갑게 칠한 콘크리트 회색, 그 위에 흰 패널을 1px 선으로 얹고, 글자는 먹색으로 쓴다. 브랜드 색은 단지 표지의 짙은 초록 하나이고, 상단 바 전체가 그 초록으로 칠해진다. 목록을 훑는 눈이 멈출 곳은 각 공고 왼쪽의 D-day 칸 하나뿐이다. 남은 날짜를 외벽 숫자처럼 크게 칠해, 오늘·임박 마감만 주황으로 튀어나오게 한다.\n\n밀도는 높다. 공고 한 줄에 상태, 단지명, 금액·면적, 맞춤도 점수, 판정 사유가 함께 놓이고, 장식은 없다. 깊이는 그림자 대신 바탕색 세 단계와 1px 선으로 만든다. 그림자는 겹쳐 뜨는 상세 패널과 모달에만 있다. 움직임은 상태 변화 120ms와 상세 패널이 옆에서 밀려 나오는 동작 하나로 끝난다.\n\n밤 모드는 \"밤의 단지\"다. 가로등 아래 짙은 청회색 외벽에 숫자는 밝은 민트로 바뀌고, 주황은 그대로 경고를 맡는다. 이전의 색 테마·장면 그림·마스코트는 사용자 확인 아래 모두 걷어냈다.",
+    "keyCharacteristics": [
+      "차가운 콘크리트 바탕 + 흰 패널 + 먹색 글자, 베이지 없음",
+      "짙은 초록 하나가 브랜드·상단 바·선택 상태·숫자를 맡음",
+      "주황은 오늘 마감과 3일 이내 임박에만",
+      "모서리 4px 한 가지, 구조선 1px 한 가지",
+      "Barlow Semi Condensed 숫자 세 단계(44 · 24 · 15), 한글은 Pretendard",
+      "공고 행마다 왼쪽 D-day 외벽 숫자 칸",
+      "아이콘은 한 굵기의 선 SVG, 이모지 없음"
+    ],
+    "rules": [
+      {
+        "name": "The 오늘만 주황 Rule",
+        "body": "마감 주황은 오늘 마감과 3일 이내 임박에만 쓴다. 강조, 신규, 인기 같은 다른 뜻을 이 색에 싣지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The 초록 하나 Rule",
+        "body": "브랜드 색은 단지 초록 하나다. 두 번째 브랜드 색이나 섹션별 색 테마를 만들지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The 판정은 옅은 바탕 위 Rule",
+        "body": "녹빛·황토·통과 초록은 옅은 짝 바탕 위 글자로만 쓰고, 큰 면을 칠하지 않는다. 큰 면을 칠하는 색은 D-day 칸뿐이다.",
+        "section": "colors"
+      },
+      {
+        "name": "The 세 숫자 Rule",
+        "body": "큰 숫자는 44 · 24 · 15 세 크기뿐이다. 새 숫자 표시는 이 셋 중 하나에 맞춘다.",
+        "section": "typography"
+      },
+      {
+        "name": "The 고정폭 숫자 Rule",
+        "body": "금액·면적·날짜·점수가 들어가는 곳(입력칸, 표, kv 칸, 숫자 글꼴)은 모두 tabular-nums로 자릿수를 맞춘다.",
+        "section": "typography"
+      },
+      {
+        "name": "The 단어 끊지 않기 Rule",
+        "body": "한글은 keep-all로 어절 단위에서만 줄을 바꾼다.",
+        "section": "typography"
+      },
+      {
+        "name": "The 겹칠 때만 그림자 Rule",
+        "body": "그림자는 다른 판 위에 떠 있는 상세 패널·모달에만 쓴다. 목록 안의 어떤 요소도 그림자로 들어 올리지 않는다.",
+        "section": "elevation"
+      },
+      {
+        "name": "The 한 모서리 Rule",
+        "body": "4px 말고 다른 반경을 만들지 않는다. 둥글게 하고 싶으면 원(50%)이고, 그 원은 상태나 스크랩처럼 뜻이 있어야 한다.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** 공고를 한 줄 행으로 쌓고, 행마다 왼쪽에 D-day 외벽 숫자 칸을 둔다.",
+      "**Do** 큰 숫자는 Barlow Semi Condensed 44 · 24 · 15px 세 크기 중 하나로, 고정폭 숫자로 쓴다.",
+      "**Do** 모서리는 4px, 구조선은 1px로 통일하고, 2px은 상태 표시·선택 밑줄·포커스에만 쓴다.",
+      "**Do** 깊이는 콘크리트 → 흰 패널 → 옅은 콘크리트 세 바탕과 1px 선으로 만든다.",
+      "**Do** 판정 배지에는 옅은 짝 바탕 위 짙은 글자를 쓰고, 판정에는 사유를 함께 붙인다.",
+      "**Do** 새 색을 쓸 때 밤 모드 값도 함께 정한다(밤의 단지: 짙은 청회색, 민트 숫자)."
+    ],
+    "donts": [
+      "**Don't** 마감 주황을 오늘·임박 마감 말고 다른 강조에 쓰지 않는다.",
+      "**Don't** 베이지·크림 같은 따뜻한 바탕을 쓰지 않는다. 바탕은 차가운 콘크리트 회색이다.",
+      "**Don't** 회색 카드 그리드나 큰 숫자 KPI 타일로 요약하지 않는다. 요약은 한 줄이다.",
+      "**Don't** 탭·버튼·제목에 이모지를 쓰지 않는다. 아이콘은 한 굵기의 선 SVG다.",
+      "**Don't** 마스코트, 장면 그림, 색 테마 전환을 다시 들이지 않는다.",
+      "**Don't** 목록 안 요소에 그림자를 주지 않는다. 그림자는 겹쳐 뜨는 판에만.",
+      "**Don't** 4px 말고 다른 모서리 반경을 만들지 않는다."
+    ]
+  }
+}
