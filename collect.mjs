@@ -344,8 +344,11 @@ const RENT_KINDS = new Set(['LH_RENT', 'MYHOME_RENT', 'SH', 'YOUTHSAFE', 'RENT']
 const needsRent = (l) => RENT_KINDS.has(l.kind) && !l.rent && !(l.models || []).some((m) => m.monthlyManwon != null);
 
 /** 공고문 PDF 를 한 번 읽어 소득·자산 기준과 임대조건(보증금·월임대료)을 함께 뽑는다 */
+// 읽을 수 있는 첨부 — 문서뷰어 주소는 PDF 가 아니라서 빼고, 원본 주소(file)가 있으면 그것을 쓴다 (SH)
+const readableFiles = (l) => (l.attachments || []).map((f) => (f.file ? { name: f.name, url: f.file } : f)).filter((f) => !f.viewer);
+
 export async function readNoticeFromPdf(listing) {
-  const pdf = pickNoticePdf((listing.attachments || []).filter((f) => !f.viewer))
+  const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
   const cacheKey = `notice2_${listing.id}`;   // 2: 단지 위치(address)도 담는다
@@ -397,8 +400,7 @@ export async function enrichMany(key, targets, onProgress) {
 /** 모집공고 중 기준을 아직 모르는 것만 골라 공고문을 읽는다 */
 export async function readCriteriaMany(listings, onProgress) {
   const targets = listings.filter((l) => (!l.criteria || needsRent(l) || !l.gu) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
-    // 기관 문서뷰어 주소는 PDF 파일이 아니라 뷰어 화면이라 글자를 못 읽는다
-    && (pickNoticePdf((l.attachments || []).filter((f) => !f.viewer)) || l.noticePdfUrl));
+    && (pickNoticePdf(readableFiles(l)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
   let found = 0, rents = 0, places = 0, done = 0;

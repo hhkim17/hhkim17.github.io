@@ -13,4 +13,9 @@ assert.strictEqual(extractRent('모집공고 신청자격 1,000,000 50,000 950,0
 // 청년안심주택(공덕역 이서, 2026.11) — 만원 단위 「보증금 임대료」 짝
 const youth = '타입 ) 공급 호수 보증금 30% 보증금 35% 보증금 40% 보증금 임대료 보증금 임대료 보증금 임대료 청년 또는 신혼부부 37.36 (37 TYPE) 1 12,820 109 14,960 102 17,100 94 청년 또는 신혼부부 42.57 (42 TYPE) 29 14,560 124 16,990 116 19,410 107 합 계 30 - 임대보증금을';
 assert.deepStrictEqual(extractRent(youth), { depositMin: 12820, depositMax: 19410, monthlyMin: 94, monthlyMax: 124 });
+// SH 공고문 — 원 단위 짝, 천원 단위 + 계=계약금+잔금, 뒤따르는 «전환 시» 표는 보지 않는다
+assert.deepStrictEqual(extractRent('주택 호수 보증금 ( 원 ) 임대료 ( 원 ) 입주일 수락 203 호 43 ㎡ 68 ㎡ 2 룸 160,338,400 444,000 2027. 01. 21.'),
+  { depositMin: 16033.8, depositMax: 16033.8, monthlyMin: 44.4, monthlyMax: 44.4 });
+assert.deepStrictEqual(extractRent('임대보증금 ( 천원 ) 월임대료 ( 원 ) 계 계약금 잔금 신정도시마을 39 ㎡ 44,000 4,400 39,600 335,000 1 개동 임대보증금 ( 천원 ) 월 임대료 ( 원 ) 44,000 335,000 (+) 80,000 134,000'),
+  { depositMin: 4400, depositMax: 4400, monthlyMin: 33.5, monthlyMax: 33.5 });
 console.log('임대료 읽기 통과');

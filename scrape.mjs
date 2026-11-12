@@ -230,7 +230,14 @@ function shAttachments(html, seq) {
     .filter((n) => !/^\.[a-z0-9]+$/i.test(n));
   const views = [...html.matchAll(/href="([^"]*htmlConverter\.do[^"]*)"/g)]
     .map((m) => 'https://www.i-sh.co.kr' + m[1].replace(/&amp;/g, '&'));
-  return views.map((url, i) => ({ name: names[i] || `첨부 ${i + 1}`, url, viewer: true }));
+  // 원본 파일은 이노릭스 다운로드 목록(initParam.downList)에 있다 — 공고문 PDF 를 직접 읽는 데 쓴다
+  let down = [];
+  try { down = JSON.parse(html.match(/initParam\.downList\s*=\s*(\[.*?\]);/)?.[1] || '[]'); } catch { /* 목록이 없는 글 */ }
+  return views.map((url, i) => {
+    const d = down.find((x) => String(x.fileSeq) === new URL(url).searchParams.get('file_seq'));
+    const file = d ? `https://www.i-sh.co.kr/main/com/file/innoFD.do?brdId=${d.brdId}&seq=${d.seq}&fileTp=${d.fileTp}&fileSeq=${d.fileSeq}` : null;
+    return { name: d?.oriFileNm || names[i] || `첨부 ${i + 1}`, url, viewer: true, ...(file ? { file } : {}) };
+  });
 }
 
 /** 모집공고의 상세 페이지를 열어 접수기간을 채운다 (건수가 적어 부담이 크지 않다) */

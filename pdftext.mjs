@@ -32,5 +32,5 @@ export async function pdfToText(url, { maxPages = 12, timeoutMs = 45000 } = {}) 
     out += content.items.map((x) => x.str).join(' ') + ' ';
   }
   await doc.destroy();
-  return out.replace(/\s+/g, ' ');
+  return out.replace(/[\s\u0000]+/g, ' ');   // 일부 SH 공고문은 띄어쓰기 자리에 NUL 글자를 넣는다
 }

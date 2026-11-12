@@ -109,9 +109,9 @@ export function extractRent(text) {
   if (!text) return null;
   const t = String(text).replace(/\s+/g, ' ');
   const at = t.search(/임\s*대\s*조\s*건/);
-  if (at < 0) return rentPairs(t);
+  if (at < 0) return rentPairs(t) ?? wonPairs(t);
   const part = t.slice(at, at + 6000);
-  if (!/월\s*임\s*대\s*료/.test(part)) return rentPairs(t);
+  if (!/월\s*임\s*대\s*료/.test(part)) return rentPairs(t) ?? wonPairs(t);
   const nums = [...part.matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
   const deposits = [], monthlies = [];
   for (let i = 0; i + 3 < nums.length; i++) {
@@ -123,7 +123,7 @@ export function extractRent(text) {
     }
   }
   const man = (w) => Math.round(w / 1000) / 10;   // 원 → 만원(소수 한 자리)
-  if (!monthlies.length) return rentPairs(t);
+  if (!monthlies.length) return rentPairs(t) ?? wonPairs(t);
   return {
     depositMin: man(Math.min(...deposits)), depositMax: man(Math.max(...deposits)),
     monthlyMin: man(Math.min(...monthlies)), monthlyMax: man(Math.max(...monthlies)),
@@ -135,6 +135,36 @@ export function extractRent(text) {
  * 「12,820 109」처럼 만원 단위 짝이 이어진다. 합계 줄 앞까지만 본다.
  * 보증금이 월임대료의 열 배는 넘어야 짝으로 본다 — 다른 숫자를 집지 않게.
  */
+/**
+ * SH 공고문: 「(임대)보증금 (원|천원) (월)임대료 (원)」 머리 아래에 보증금·월임대료가 원 단위로 붙어 나온다.
+ * 보증금을 「계 · 계약금 · 잔금」으로 쪼갠 표는 계 = 계약금 + 잔금 이면 넷째 숫자를 월임대료로 본다.
+ * 보증금 100만원 이상, 월임대료 1만~300만원, 보증금이 월임대료의 세 배 이상인 짝만 받는다.
+ */
+function wonPairs(t) {
+  const deposits = [], monthlies = [];
+  const heads = [...t.matchAll(/보\s*증\s*금\s*(\(\s*(천\s*원|원)\s*\))?\s*(월\s*)?임\s*대\s*료/g)];
+  for (const [n, h] of heads.entries()) {
+    const k = /천/.test(h[2] || '') ? 1000 : 1;
+    const end = Math.min(h.index + 1500, heads[n + 1]?.index ?? Infinity);   // 다음 표 머리 앞까지만
+    const nums = [...t.slice(h.index, end).matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
+    for (let i = 0; i + 1 < nums.length; i++) {
+      const split = i + 3 < nums.length && nums[i] === nums[i + 1] + nums[i + 2];
+      const dep = nums[i] * k, mon = split ? nums[i + 3] : nums[i + 1];
+      if (dep >= 1000000 && mon >= 10000 && mon <= 3000000 && dep >= mon * 3) {
+        deposits.push(dep); monthlies.push(mon);
+        i += split ? 3 : 1;
+      }
+    }
+    if (monthlies.length) break;   // 첫 표만 본다 — 뒤의 «전환 시 임대조건» 표는 기본 조건이 아니다
+  }
+  if (!monthlies.length) return null;
+  const man = (w) => Math.round(w / 1000) / 10;
+  return {
+    depositMin: man(Math.min(...deposits)), depositMax: man(Math.max(...deposits)),
+    monthlyMin: man(Math.min(...monthlies)), monthlyMax: man(Math.max(...monthlies)),
+  };
+}
+
 function rentPairs(t) {
   const at = t.search(/보증금\s*임대료/);
   if (at < 0) return null;
