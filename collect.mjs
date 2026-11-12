@@ -348,7 +348,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf((listing.attachments || []).filter((f) => !f.viewer))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice_${listing.id}`;
+  const cacheKey = `notice2_${listing.id}`;   // 2: 단지 위치(address)도 담는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -357,6 +357,7 @@ export async function readNoticeFromPdf(listing) {
     const value = {
       criteria: c ? { ...c, from: `공고문 ${pdf.name}` } : null,
       rent: extractRent(text),
+      address: N.addressFrom(text),
     };
     cacheSet(cacheKey, value);
     return value;
@@ -395,18 +396,23 @@ export async function enrichMany(key, targets, onProgress) {
 
 /** 모집공고 중 기준을 아직 모르는 것만 골라 공고문을 읽는다 */
 export async function readCriteriaMany(listings, onProgress) {
-  const targets = listings.filter((l) => (!l.criteria || needsRent(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
+  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || !l.gu) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     // 기관 문서뷰어 주소는 PDF 파일이 아니라 뷰어 화면이라 글자를 못 읽는다
     && (pickNoticePdf((l.attachments || []).filter((f) => !f.viewer)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
-  let found = 0, rents = 0, done = 0;
+  let found = 0, rents = 0, places = 0, done = 0;
   await pool(targets, 3, async (l) => {
     const r = await readNoticeFromPdf(l);
     if (r?.criteria && !l.criteria) { l.criteria = r.criteria; found++; }
     if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
+    // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
+    const multi = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x)).length >= 2;
+    const g = !l.gu && !multi && N.guFromAddress(r?.address);
+    // 공고문 위치가 공고의 지역(서울·경기)과 맞을 때만 쓴다
+    if (g && (l.region === '경기' ? N.GYEONGGI_SI : N.SEOUL_GU).includes(g)) { l.gu = g; l.address ||= r.address; places++; }
     onProgress?.(++done, targets.length);
   });
-  log(`  ${found}건에서 기준, ${rents}건에서 임대료를 읽었습니다`);
+  log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${places}건에서 구·시를 읽었습니다`);
   return found;
 }

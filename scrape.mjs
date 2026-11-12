@@ -3,6 +3,7 @@
 
 import { fetchRetry } from './net.mjs';
 import { extractCriteria } from './criteria.mjs';
+import { addressFrom } from './normalize.mjs';
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
@@ -25,7 +26,7 @@ const SH_VIEW = 'https://www.i-sh.co.kr/main/lay2/program/S1T1637C1639/www/brd/m
 
 // 게시판에는 채용·입찰·설문도 섞여 있어 주택 공고만 골라낸다
 const SH_KEEP = /(모집\s*공고|입주자\s*모집|청약|공급\s*공고|당첨자|서류심사|예비\s*입주자)/;
-const SH_DROP = /(채용|인턴|입찰|설문|정보공개|계약직|인사|일자리|참여자|상담가|인큐베이팅|강사|위탁|용역|공모전|매각|사원|직원)/;
+const SH_DROP = /(희망돌보미|상가|근생시설|채용|인턴|입찰|설문|정보공개|계약직|인사|일자리|참여자|상담가|인큐베이팅|강사|위탁|용역|공모전|매각|사원|직원)/;
 
 /** 제목에서 SH 주택 유형을 읽어낸다 */
 const SH_TYPES = ['장기전세주택', '청년안심주택', '행복주택', '매입임대주택', '장기안심주택', '희망하우징',
@@ -253,14 +254,16 @@ async function fillPeriods(rows, limit) {
       // 같은 페이지에서 소득·자산 기준도 함께 읽는다 (추가 요청이 들지 않는다)
       const c = extractCriteria(text);
       if (c) r.criteria = { ...c, from: '공고 본문' };
+      r.address = addressFrom(text);
       r.attachments = shAttachments(html, r.seq);
 
-      // 본문에 기준이 없으면 첨부 공고문을 문서뷰어로 읽는다
-      if (!r.criteria && r.attachments.length) {
+      // 본문에 기준이나 단지 위치가 없으면 첨부 공고문을 문서뷰어로 읽는다
+      if ((!r.criteria || !r.address) && r.attachments.length) {
         try {
           const doc = await shNoticeText(r.seq, 1);
           if (doc) {
-            const dc = extractCriteria(doc);
+            r.address ||= addressFrom(doc);
+            const dc = r.criteria ? null : extractCriteria(doc);
             if (dc) r.criteria = { ...dc, from: `공고문 ${r.attachments[0].name}` };
             // 접수기간도 본문에서 못 찾았으면 여기서 한 번 더 본다
             if (!r.receiptStart) {

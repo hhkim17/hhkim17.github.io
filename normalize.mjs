@@ -25,6 +25,27 @@ export function toISO(v) {
   return null;
 }
 
+// 공고명에 시·구 대신 자주 쓰는 택지지구·동네 이름. 여러 시·구에 걸친 곳(위례·광교 등)은 넣지 않는다
+const PLACE_ALIAS = {
+  고덕강일: '강동구', 마곡: '강서구', 가양: '강서구', 발산: '강서구', 내곡: '서초구', 세곡: '강남구', 수서: '강남구',
+  항동: '구로구', 천왕: '구로구', 신내: '중랑구', 상봉: '중랑구', 문정: '송파구', 오금: '송파구', 거여: '송파구',
+  상암: '마포구', 공덕: '마포구', 창동: '도봉구', 쌍문: '도봉구', 수락: '노원구', 태릉: '노원구', 화랑대: '노원구',
+  화곡: '강서구', 송정역: '강서구', 개봉: '구로구', 신림: '관악구', 서울대입구: '관악구',
+  노량진: '동작구', 길동: '강동구', 연신내: '은평구', 미아: '강북구', 청량리: '동대문구',
+  종암: '성북구', 건대입구: '광진구', 강변역: '광진구', 동묘: '종로구',
+  동탄: '화성시', 봉담: '화성시', 향남: '화성시', 지축: '고양시', 삼송: '고양시', 원흥: '고양시', 향동: '고양시',
+  덕은: '고양시', 창릉: '고양시', 거모: '시흥시', 장현: '시흥시', 목감: '시흥시', 배곧: '시흥시', 은계: '시흥시',
+  운정: '파주시', 교하: '파주시', 다산: '남양주시', 별내: '남양주시', 진접: '남양주시', 왕숙: '남양주시',
+  감일: '하남시', 미사: '하남시', 교산: '하남시', 판교: '성남시', 옥정: '양주시', 회천: '양주시', 풍무: '김포시',
+  영통: '수원시', 호매실: '수원시',
+};
+
+/** 공고문 글에서 단지 위치의 시·도와 시·구만 뽑는다 — «주택위치 : 서울특별시 용산구 …», «위치서울특별시종로구…» */
+export function addressFrom(text) {
+  const m = s(text).match(/(?:위\s*치|소\s*재\s*지|대지\s*위치)\s*[:：]?\s*(서울특별시|서울시|경기도)\s*([가-힣]{1,4}[시군구])/);
+  return m ? `${m[1]} ${m[2]}` : null;
+}
+
 export function guFromAddress(addr) {
   const a = s(addr);
   const gg = a.match(/경기(?:도)?\s*([가-힣]{1,4}[시군])/);
@@ -35,12 +56,18 @@ export function guFromAddress(addr) {
   if (m && SEOUL_GU.includes(m[1])) return m[1];
   const exact = SEOUL_GU.find((g) => a.includes(g));
   if (exact) return exact;
+  // 택지지구·동네 이름만 적힌 공고 («고양지축», «화성동탄2», «고덕강일지구»)
+  const alias = Object.keys(PLACE_ALIAS).filter((k) => a.includes(k));
+  const aliasGu = [...new Set(alias.map((k) => PLACE_ALIAS[k]))];
+  if (aliasGu.length === 1) return aliasGu[0];
+  // 어간은 낱말 첫머리에서만 본다 — «화성동탄»의 '성동', «남양주»의 '양주'가 걸리지 않게
+  const atWord = (stem) => new RegExp(`(^|[^가-힣])${stem}`).test(a);
   // 청년안심주택은 «대흥역 리마크빌 마포»처럼 '구'를 뗀 지명을 쓴다.
   // 두 글자 이상 어간만 본다 ('중구'의 '중'은 아무 데나 걸린다).
-  const stem = SEOUL_GU.filter((g) => g.length >= 3 && a.includes(g.slice(0, -1)));
+  const stem = SEOUL_GU.filter((g) => g.length >= 3 && atWord(g.slice(0, -1)));
   if (stem.length) return stem.length === 1 ? stem[0] : null;   // 둘 이상 걸리면 단정하지 않는다
   // «수원당수 행복주택»처럼 시 이름만 적힌 공고. '남양주'에는 '양주'도 걸리므로 긴 쪽을 남긴다
-  const si = GYEONGGI_SI.filter((g) => a.includes(g.slice(0, -1)));
+  const si = GYEONGGI_SI.filter((g) => atWord(g.slice(0, -1)));
   const longest = si.filter((g) => !si.some((o) => o !== g && o.includes(g.slice(0, -1))));
   return longest.length === 1 ? longest[0] : null;
 }
@@ -517,8 +544,8 @@ export function normalizeSh(r) {
     kind: 'SH', kindLabel: r.type, source: 'SH',
     houseManageNo: r.seq, pblancNo: r.seq, id: `SH:${r.seq}`,
     name: r.title,
-    areaName: '서울', address: '',
-    gu: guFromAddress(r.title),
+    areaName: '서울', address: r.address || '',
+    gu: guFromAddress(r.address) || guFromAddress(r.title),
     totalUnits: null,
     noticeDate: toISO(r.date),
     // 상세 본문에서 접수기간을 찾았으면 쓰고, 못 찾았으면 지어내지 않고 비워 둔다
