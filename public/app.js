@@ -1844,6 +1844,19 @@ $('#map').addEventListener('click', (e) => {
   const g = e.target.closest('[data-gu]')?.dataset.gu;
   if (g) toggleMapGu(g);
 });
+// 마우스를 올린 구·시는 구역·건물·이름표를 함께 밝힌다
+let mapHover = '';
+$('#map').addEventListener('mouseover', (e) => {
+  const g = e.target.closest('[data-gu]')?.dataset.gu || '';
+  if (g === mapHover) return;
+  for (const n of $('#map').querySelectorAll('.hl')) n.classList.remove('hl');
+  mapHover = g;
+  if (g) for (const n of $('#map').querySelectorAll(`[data-gu="${CSS.escape(g)}"]`)) n.classList.add('hl');
+});
+$('#map').addEventListener('mouseleave', () => {
+  for (const n of $('#map').querySelectorAll('.hl')) n.classList.remove('hl');
+  mapHover = '';
+});
 $('#map').addEventListener('keydown', (e) => {
   const g = e.target.closest('.bld')?.dataset.gu;
   if (g && (e.key === 'Enter' || e.key === ' ')) {

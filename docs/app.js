@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=11edaaf1';
-import * as Std from './standards.js?v=11edaaf1';
-import * as Rank from './rank.js?v=11edaaf1';
+import * as Sync from './sync.js?v=278ae294';
+import * as Std from './standards.js?v=278ae294';
+import * as Rank from './rank.js?v=278ae294';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1843,6 +1843,19 @@ $('#calendar').addEventListener('click', (e) => {
 $('#map').addEventListener('click', (e) => {
   const g = e.target.closest('[data-gu]')?.dataset.gu;
   if (g) toggleMapGu(g);
+});
+// 마우스를 올린 구·시는 구역·건물·이름표를 함께 밝힌다
+let mapHover = '';
+$('#map').addEventListener('mouseover', (e) => {
+  const g = e.target.closest('[data-gu]')?.dataset.gu || '';
+  if (g === mapHover) return;
+  for (const n of $('#map').querySelectorAll('.hl')) n.classList.remove('hl');
+  mapHover = g;
+  if (g) for (const n of $('#map').querySelectorAll(`[data-gu="${CSS.escape(g)}"]`)) n.classList.add('hl');
+});
+$('#map').addEventListener('mouseleave', () => {
+  for (const n of $('#map').querySelectorAll('.hl')) n.classList.remove('hl');
+  mapHover = '';
 });
 $('#map').addEventListener('keydown', (e) => {
   const g = e.target.closest('.bld')?.dataset.gu;

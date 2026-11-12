@@ -199,7 +199,9 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .map-panel svg { display: block; width: 100%; height: auto; }
 .map .rg { fill: var(--bg-3); stroke: var(--line); stroke-width: 1; cursor: pointer; transition: fill .12s var(--ease); }
 .map .rg.has { fill: var(--slab); }
-.map .rg:hover { fill: color-mix(in srgb, var(--slab) 60%, var(--accent) 22%); }
+.map .rg.hl:not(.on) { fill: color-mix(in srgb, var(--accent) 20%, var(--bg-2)); stroke: var(--accent); stroke-width: 2; }
+.map .bld.hl:not(.on) rect { stroke: var(--accent); stroke-width: 3; }
+.map .lbl.hl:not(.on) { fill: var(--accent); font-size: 14px; }
 .map .rg.on { fill: color-mix(in srgb, var(--accent) 38%, var(--bg-2)); stroke: var(--accent); stroke-width: 2.5; }
 .map .seoul-area { fill: var(--bg-2); stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
 .map .bld { cursor: pointer; }
