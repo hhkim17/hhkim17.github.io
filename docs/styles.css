@@ -290,6 +290,15 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
   .ag-row span { grid-column: 2; }
 }
 
+.cal-sync { margin-top: 18px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
+.cal-sync h3 { font-size: 14px; margin-bottom: 6px; }
+.cal-sync ol { margin: 6px 0 8px; padding-left: 18px; line-height: 1.7; }
+.cal-sync .fineprint b { color: var(--text-2); }
+.cal-url { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
+.cal-url input { flex: 1 1 280px; font-size: 12.5px; background: var(--bg-3); }
+.cal-url .btnlike { padding: 0 12px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+
 /* 요약 — 타일이 아니라 한 줄 */
 .summary { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: baseline; margin: 0 0 12px; font-size: 13px; color: var(--text-3); }
 .stat { display: flex; align-items: baseline; gap: 6px; }

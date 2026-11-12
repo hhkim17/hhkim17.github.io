@@ -115,6 +115,14 @@ export async function deleteAccount() {
   await client.auth.signOut({ scope: 'local' });   // 계정이 이미 없으니 이 기기의 세션만 정리한다
 }
 
+/** 달력 구독 주소. reset 이면 새 주소를 만들고 예전 주소는 막힌다 */
+export async function calendarUrl(reset = false) {
+  if (!client || !currentUser) return null;
+  const { data, error } = await client.rpc('calendar_token', { reset });
+  if (error) throw new Error(error.message);
+  return `${SUPABASE.url}/functions/v1/calendar?t=${data}`;
+}
+
 /** 내 설정을 서버에서 가져온다 (없으면 null) */
 export async function pull() {
   if (!client || !currentUser) return null;

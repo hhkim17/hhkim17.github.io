@@ -47,3 +47,33 @@ $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- 달력 구독 주소: 사람마다 무작위 토큰 하나. 이 토큰을 아는 사람만 스크랩 일정(.ics)을 받는다.
+-- 서버 기능 supabase/functions/calendar 가 service_role 로 이 칸을 찾아 읽는다.
+alter table public.profiles add column if not exists cal_token text;
+create unique index if not exists profiles_cal_token_idx on public.profiles (cal_token) where cal_token is not null;
+
+-- 내 토큰을 돌려준다. 없거나 reset 이면 새로 만든다(예전 주소는 그 순간부터 안 열린다).
+create or replace function public.calendar_token(reset boolean default false)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare t text;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+  insert into public.profiles (id) values (auth.uid()) on conflict (id) do nothing;
+  select cal_token into t from public.profiles where id = auth.uid();
+  if t is null or reset then
+    t := replace(gen_random_uuid()::text, '-', '');
+    update public.profiles set cal_token = t where id = auth.uid();
+  end if;
+  return t;
+end;
+$$;
+
+revoke all on function public.calendar_token(boolean) from public, anon;
+grant execute on function public.calendar_token(boolean) to authenticated;

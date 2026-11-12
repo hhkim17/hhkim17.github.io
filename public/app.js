@@ -1379,6 +1379,45 @@ function calendarEvents() {
   return { ev, missing };
 }
 
+// 구글 캘린더 구독 — 주소는 누를 때 받아 오고, 화면을 다시 그려도 기억해 둔다
+let calUrl = null;
+let calMsg = '';
+function calSyncPanel() {
+  if (!Sync.enabled()) return '';
+  if (!Sync.user()) {
+    return `<section class="cal-sync"><h3>구글·애플 캘린더와 자동 연동</h3>
+      <p class="fineprint">로그인하면 이 달력을 구글·애플 캘린더에 구독할 수 있습니다. 스크랩을 바꾸면 캘린더에도 따라 바뀝니다.</p>
+      <button type="button" class="ghost small" data-cal-login>로그인</button></section>`;
+  }
+  return `<section class="cal-sync"><h3>구글·애플 캘린더와 자동 연동</h3>
+    ${calUrl ? `<div class="cal-url"><input readonly value="${esc(calUrl)}" aria-label="달력 구독 주소"><button type="button" class="primary" data-cal-copy>주소 복사</button>
+        <a class="ghost btnlike" href="${esc(calUrl.replace(/^https:/, 'webcal:'))}">애플 캘린더에 추가</a></div>
+      <p class="fineprint"><b>애플 캘린더</b> — 아이폰·아이패드·맥에서 「애플 캘린더에 추가」를 누르면 캘린더 앱이 구독할지 묻습니다. 「구독」을 누르면 끝입니다.</p>
+      <p class="fineprint"><b>구글 캘린더</b></p>
+      <ol class="fineprint">
+        <li>컴퓨터에서 <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank" rel="noopener">구글 캘린더 「URL로 추가」</a>를 엽니다. 휴대폰 앱에서는 이 메뉴가 없어 컴퓨터에서 한 번만 하면 됩니다.</li>
+        <li>복사한 주소를 붙여 넣고 「캘린더 추가」를 누릅니다. 폰의 구글 캘린더에도 같이 나옵니다.</li>
+        <li>구글이 몇 시간에서 하루에 한 번 다시 읽어 가서, 스크랩을 바꾸면 그만큼 늦게 반영됩니다.</li>
+      </ol>
+      <p class="fineprint">이 주소를 아는 사람은 내 스크랩 일정을 볼 수 있습니다. 남에게 알려졌다면 <button type="button" class="linkish" data-cal-reset>새 주소로 바꾸기</button> — 예전 주소는 바로 막힙니다.</p>`
+    : `<p class="fineprint">구독 주소를 구글 캘린더에 한 번 넣어 두면, 스크랩한 공고의 마감·서류·발표·계약 날짜가 자동으로 들어갑니다.</p>
+      <button type="button" class="primary small" data-cal-get>구독 주소 받기</button>`}
+    ${calMsg ? `<p class="msg">${esc(calMsg)}</p>` : ''}
+  </section>`;
+}
+
+async function getCalUrl(reset) {
+  calMsg = '';
+  try {
+    await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, email: alertEmail });   // 지금 스크랩이 서버에 있어야 달력에 나온다
+    calUrl = await Sync.calendarUrl(reset);
+    if (reset) calMsg = '새 주소를 만들었습니다. 구글 캘린더에 넣어 둔 예전 주소는 지우고 이 주소로 다시 추가하세요.';
+  } catch (e) {
+    calMsg = `주소를 만들지 못했습니다: ${e.message}`;
+  }
+  renderCalendar();
+}
+
 function renderCalendar() {
   const box = $('#calendar');
   box.hidden = view !== 'calendar';
@@ -1428,6 +1467,7 @@ function renderCalendar() {
       <p class="cal-legend"><i class="due"></i>마감 <i class="paper"></i>서류 <i class="result"></i>발표 <i class="contract"></i>계약 <i class="start"></i>시작</p>
     </div>
     <div class="cal-grid" role="grid" aria-label="${y}년 ${m}월 스크랩 일정">${WEEK.map((w) => `<div class="cal-w">${w}</div>`).join('')}${cells}</div>
+    ${calSyncPanel()}
     <section class="agenda"><h3>다가오는 일정 <span class="hint">스크랩 ${scraps.size - missing}건</span></h3>
       ${agenda || '<p class="fineprint">앞으로 남은 일정이 없습니다.</p>'}
       ${missing ? `<p class="fineprint">스크랩 중 ${missing}건은 공고 목록에서 사라져 일정을 알 수 없습니다.</p>` : ''}
@@ -1758,6 +1798,15 @@ $('#calendar').addEventListener('click', (e) => {
       calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
     renderCalendar();
+    return;
+  }
+  if (e.target.closest('[data-cal-get]')) { getCalUrl(false); return; }
+  if (e.target.closest('[data-cal-reset]')) { if (confirm('새 주소로 바꾸면 지금 구글 캘린더에 넣어 둔 주소는 더 이상 갱신되지 않습니다. 바꿀까요?')) getCalUrl(true); return; }
+  if (e.target.closest('[data-cal-login]')) { $('#btnAuth').click(); return; }
+  const copy = e.target.closest('[data-cal-copy]');
+  if (copy) {
+    const input = $('#calendar .cal-url input');
+    navigator.clipboard.writeText(input.value).then(() => { copy.textContent = '복사했습니다'; }, () => { input.select(); copy.textContent = '선택됨 — 복사하세요'; });
     return;
   }
   const id = e.target.closest('[data-open]')?.dataset.open;
