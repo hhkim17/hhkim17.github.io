@@ -1595,11 +1595,23 @@ async function renderMap() {
       const on = filters.gu.includes(r.name);
       return `<path class="rg${s ? ' has' : ''}${on ? ' on' : ''}" d="${r.d}" data-gu="${esc(r.name)}"><title>${esc(r.name)} · ${s ? `${s.n}건${s.today ? ` (오늘 마감 ${s.today})` : ''}` : '공고 없음'}</title></path>`;
     }).join('');
+    // 판상형 아파트 한 동 — 옥탑, 층마다 창 세 칸, 1층 출입구. 공고가 많을수록 높고 층이 많다
+    const apartment = (w, h) => {
+      const floors = Math.max(3, Math.round(h / 7));
+      const cw = (w - 6) / 3, step = (h - 9) / (floors - 1);
+      let win = '';
+      for (let i = 0; i < floors - 1; i++) {
+        for (let j = 0; j < 3; j++) win += `<rect class="wn" x="${(-w / 2 + 3 + j * cw).toFixed(1)}" y="${(-h + 4 + i * step).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="2.4"/>`;
+      }
+      return `<rect class="rf" x="${(-w * 0.18).toFixed(1)}" y="${-h - 3}" width="${(w * 0.36).toFixed(1)}" height="4" rx="1"/>`
+        + `<rect class="bd" x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>${win}`
+        + `<rect class="dr" x="-2.5" y="-5" width="5" height="5"/>`;
+    };
     // 건물끼리 겹치면 조금씩 밀어 내고, 이름은 비어 있는 쪽(아래·오른쪽·왼쪽·위)에 놓는다
     const ms = regs.filter((r) => stats[r.name]).map((r) => {
       const s = stats[r.name];
       const h = Math.round(14 + 30 * Math.sqrt(s.n / max));
-      return { r, s, x: r.c[0], y: r.c[1], h, w: Math.round(h * 0.62) };
+      return { r, s, x: r.c[0], y: r.c[1], h, w: Math.round(h * 0.66) };
     });
     const box = (m) => ({ x1: m.x - m.w / 2 - 2, x2: m.x + m.w / 2 + 2, y1: m.y - m.h - 2, y2: m.y + 2 });
     const hit = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
@@ -1634,8 +1646,7 @@ async function renderMap() {
       const { r, s, w, h } = m;
       const cls = s.today ? 'today' : s.near ? 'near' : '';
       return `<g class="bld ${cls}${filters.gu.includes(r.name) ? ' on' : ''}" transform="translate(${Math.round(m.x)} ${Math.round(m.y)})" data-gu="${esc(r.name)}" role="button" tabindex="0" aria-pressed="${filters.gu.includes(r.name)}" aria-label="${esc(r.name)} 공고 ${s.n}건${s.today ? `, 오늘 마감 ${s.today}건` : ''}">
-        <g class="b"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>
-        <path class="win" d="M${-w * 0.2} ${-h + 4}V-3M${w * 0.2} ${-h + 4}V-3"/></g></g>`;
+        <g class="b">${apartment(w, h)}</g></g>`;
     }).join('');
     const seoulInGg = shape.seoulOutline ? `<path class="seoul-area" d="${shape.seoulOutline}"><title>서울 — 왼쪽 지도에서 구별로 봅니다</title></path>` : '';
     return `<section class="map-panel">
