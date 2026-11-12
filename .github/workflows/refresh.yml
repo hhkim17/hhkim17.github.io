@@ -30,6 +30,7 @@ jobs:
     # 스텝 자신의 env는 그 스텝의 if 조건에서 읽히지 않으므로 job 레벨에 둔다
     env:
       MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v5
 
@@ -94,9 +95,21 @@ jobs:
           node send.mjs
 
       - name: 변경분 커밋
+        id: commit
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # 정기 갱신은 공고 내용이 실제로 바뀐 때만 올린다 (갱신 시각만 바뀐 건 올리지 않는다).
+          # Cloudflare 무료 배포 횟수를 아끼려는 것이다. 코드를 고친 push·손 실행은 늘 올린다.
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f /tmp/prev.json ] && node -e '
+            const fs = require("fs");
+            const pick = (f) => { const d = JSON.parse(fs.readFileSync(f, "utf8")); return JSON.stringify([d.listings, d.errors, d.sources, d.standards]); };
+            process.exit(pick("/tmp/prev.json") === pick("docs/data/listings.json") ? 0 : 1);'; then
+            echo "공고 내용이 그대로입니다 — 올리지 않습니다."
+            git checkout -- docs
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
           git add docs
           if git diff --cached --quiet; then
             echo "바뀐 공고가 없습니다."
@@ -131,3 +144,13 @@ jobs:
           done
           echo "::warning::데이터는 빌드했지만 푸시하지 못했습니다. 다음 실행에서 반영됩니다."
           exit 0
+
+      # 사이트는 Cloudflare Pages(nadocheongyak.pages.dev)로 내보낸다. 토큰이 없으면 건너뛴다.
+      - name: Cloudflare Pages 배포
+        if: env.CF_TOKEN != '' && steps.commit.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.151.3 pages project create nadocheongyak --production-branch=main 2>/dev/null || true
+          npx --yes wrangler@4.151.3 pages deploy docs --project-name=nadocheongyak --branch=main --commit-dirty=true
