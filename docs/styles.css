@@ -232,6 +232,64 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .map .bld:focus-visible rect { stroke: var(--text); stroke-width: 2.5; }
 .map-note { margin: 8px 2px 0; }
 
+/* 내 달력 — 스크랩한 공고의 날짜만. 필터와 목록은 잠시 숨긴다 */
+.content[data-view="calendar"] :is(#cards, #empty, .summary, #corners, .corner-desc) { display: none !important; }
+.content[data-view="calendar"] .viewbar { justify-content: flex-end; }
+.calendar { --due: var(--signal); --paper: var(--warn); --result: var(--accent); --contract: var(--text-2); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.cal-nav { display: flex; align-items: center; gap: 6px; }
+.cal-nav h3 { font: 700 var(--n-m)/1 var(--num); min-width: 128px; text-align: center; font-variant-numeric: tabular-nums; }
+.cal-nav .ghost.small { height: 30px; display: inline-grid; place-items: center; }
+.cal-nav .ic { width: 15px; height: 15px; }
+.cal-legend { margin: 0; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
+.cal-legend i, .ag-row i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: var(--due); }
+.cal-legend i.paper, .ag-row.paper i { background: var(--paper); }
+.cal-legend i.result, .ag-row.result i { background: var(--result); }
+.cal-legend i.contract, .ag-row.contract i { background: var(--contract); }
+.cal-legend i.start, .ag-row.start i { background: none; border: 1.5px solid var(--text-3); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.cal-w { padding: 7px 8px; font-size: 12px; font-weight: 600; color: var(--text-3); border-bottom: 1px solid var(--line); }
+.cal-w:first-child { color: var(--hot); }
+.cal-cell { min-height: 104px; padding: 6px; border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal-cell:nth-child(7n + 1) { border-left: 0; }
+.cal-cell:nth-child(-n + 14) { border-top: 0; }
+.cal-cell.pad { background: var(--bg-3); }
+.cal-cell.past { background: color-mix(in srgb, var(--bg-3) 55%, transparent); }
+.cal-cell.past .cal-ev { opacity: .6; }
+.cal-d { font: 600 var(--n-s)/1 var(--num); color: var(--text-2); margin: 1px 2px 3px; font-variant-numeric: tabular-nums; }
+.cal-cell.sun .cal-d { color: var(--hot); }
+.cal-cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-cell.today .cal-d { color: var(--accent); }
+.cal-ev {
+  display: block; width: 100%; text-align: left; background: var(--bg-3); border: 0; border-radius: 3px; padding: 2px 5px;
+  font-size: 11.5px; line-height: 1.45; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal;
+}
+.cal-ev span { font-weight: 700; color: var(--due); }
+.cal-ev.paper span { color: var(--paper); } .cal-ev.result span { color: var(--result); } .cal-ev.contract span { color: var(--contract); } .cal-ev.start span { color: var(--text-3); }
+.cal-ev.due { background: color-mix(in srgb, var(--signal) 12%, var(--bg-2)); }
+.cal-ev:hover { outline: 1px solid var(--text-3); }
+.cal-more { font-size: 11.5px; color: var(--text-3); padding-left: 4px; }
+.agenda { margin-top: 18px; }
+.agenda > h3 { font-size: 14px; margin-bottom: 6px; display: flex; gap: 8px; align-items: baseline; }
+.agenda h4 { margin: 14px 0 6px; font: 700 var(--n-s)/1.2 var(--num); display: flex; gap: 8px; align-items: baseline; }
+.ag-row {
+  display: grid; grid-template-columns: 12px 116px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%;
+  text-align: left; background: var(--bg-2); border: 1px solid var(--line); padding: 9px 12px; margin-top: -1px; border-radius: 0;
+}
+.ag-row:hover { background: var(--bg-3); }
+.ag-row b { font-size: 13px; }
+.ag-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-2); }
+.cal-empty { background: var(--bg-2); border: 1px dashed var(--line); border-radius: var(--r); padding: 48px 20px; text-align: center; }
+.cal-empty p { margin: 4px 0; }
+@media (max-width: 700px) {
+  .cal-cell { min-height: 54px; padding: 4px 3px; }
+  .cal-ev { font-size: 0; padding: 0; height: 6px; border-radius: 3px; background: var(--due); }
+  .cal-ev.paper { background: var(--paper); } .cal-ev.result { background: var(--result); } .cal-ev.contract { background: var(--contract); } .cal-ev.start { background: var(--line); }
+  .cal-ev.due { background: var(--due); }
+  .ag-row { grid-template-columns: 12px minmax(0, 1fr); }
+  .ag-row span { grid-column: 2; }
+}
+
 /* 요약 — 타일이 아니라 한 줄 */
 .summary { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: baseline; margin: 0 0 12px; font-size: 13px; color: var(--text-3); }
 .stat { display: flex; align-items: baseline; gap: 6px; }

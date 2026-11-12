@@ -235,6 +235,17 @@ function windows(l) {
   return w.filter((x) => x.from).sort((a, b) => a.from.localeCompare(b.from));
 }
 
+/** 공고 하나의 일정 — 상세 패널의 타임라인과 내 달력이 같이 쓴다 */
+function scheduleOf(l) {
+  return [
+    ...(l.noticeDate ? [{ lbl: '모집공고', from: l.noticeDate, to: l.noticeDate }] : []),
+    ...windows(l).map((x) => ({ lbl: x.label, from: x.from, to: x.to })),
+    ...(l.docStart ? [{ lbl: '서류 제출', from: l.docStart, to: l.docEnd || l.docStart }] : []),
+    ...(l.resultDate ? [{ lbl: '당첨자 발표', from: l.resultDate, to: l.resultDate }] : []),
+    ...(l.contractStart ? [{ lbl: '계약', from: l.contractStart, to: l.contractEnd || l.contractStart }] : []),
+  ].sort((a, b) => a.from.localeCompare(b.from));
+}
+
 function statusOf(l) {
   if (isDocsNotice(l)) return { key: 'docs', label: '서류심사 대상자 발표', until: l.noticeDate, d: null };
   const w = windows(l);
@@ -292,6 +303,7 @@ function toggleScrap(id) {
   const on = !scraps.has(id);
   on ? scraps.add(id) : scraps.delete(id);
   saveScraps(); schedulePush();
+  if (view === 'calendar') renderCalendar();
 
   // 스크랩 탭에서는 목록 자체가 달라져야 하니 다시 그린다
   if (filters.corner === 'scrap') { renderAll(); return; }
@@ -861,12 +873,7 @@ function drawerHTML(l, a) {
   const w = windows(l);
   const budgetManwon = profile.budgetEok * 10000;
 
-  const tl = [
-    ...(l.noticeDate ? [{ lbl: '모집공고', from: l.noticeDate, to: l.noticeDate }] : []),
-    ...w.map((x) => ({ lbl: x.label, from: x.from, to: x.to })),
-    ...(l.resultDate ? [{ lbl: '당첨자 발표', from: l.resultDate, to: l.resultDate }] : []),
-    ...(l.contractStart ? [{ lbl: '계약', from: l.contractStart, to: l.contractEnd || l.contractStart }] : []),
-  ];
+  const tl = scheduleOf(l);
 
   const models = (l.models || []).slice().sort((x, y) => (x.exclusiveArea ?? 0) - (y.exclusiveArea ?? 0));
   const hasSpecial = models.some((m) => m.specialUnits > 0);
@@ -1333,17 +1340,98 @@ function renderSources(sources) {
   }).join('');
 }
 
-function renderAll() { renderMeCard(); renderCorners(); renderFilters(); renderCards(); renderMap(); }
+function renderAll() { renderMeCard(); renderCorners(); renderFilters(); renderCards(); renderMap(); renderCalendar(); }
 
 // ── 지도 ─────────────────────────────────────────────────────────────
 // 공고에 좌표가 없어 구·시 단위로 모은다. 공고가 많은 곳일수록 건물이 크다.
-let view = (() => { try { return localStorage.getItem('cheongyak.view') === 'map' ? 'map' : 'list'; } catch { return 'list'; } })();
+let view = (() => { try { const v = localStorage.getItem('cheongyak.view'); return ['map', 'calendar'].includes(v) ? v : 'list'; } catch { return 'list'; } })();
 let SHAPES = null;
 let shapesLoading = null;
 const regionOfGu = (g) => (GYEONGGI_SI.includes(g) ? '경기' : '서울');
 
 function paintViewSeg() {
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  $('.content').dataset.view = view;
+}
+
+// ── 내 달력 — 스크랩한 공고의 마감·서류·발표·계약 날짜만 ─────────────
+let calMonth = TODAY.slice(0, 7);   // 'YYYY-MM'
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 스크랩한 공고의 일정을 날짜별 항목으로 편다. 기간은 시작과 마감 두 날로 나눈다 */
+function calendarEvents() {
+  const ev = [];
+  let missing = 0;
+  for (const id of scraps) {
+    const l = listings.find((x) => x.id === id);
+    if (!l) { missing++; continue; }
+    for (const t of scheduleOf(l)) {
+      if (t.lbl === '모집공고') continue;
+      const kind = t.lbl === '당첨자 발표' ? 'result' : t.lbl === '서류 제출' ? 'paper' : t.lbl === '계약' ? 'contract' : 'due';
+      if (t.from === t.to) ev.push({ date: t.from, kind, text: t.lbl, l });
+      else {
+        ev.push({ date: t.from, kind: 'start', text: `${t.lbl} 시작`, l });
+        ev.push({ date: t.to, kind, text: kind === 'contract' ? '계약 끝' : `${t.lbl} 마감`, l });
+      }
+    }
+  }
+  ev.sort((a, b) => a.date.localeCompare(b.date) || a.l.name.localeCompare(b.l.name));
+  return { ev, missing };
+}
+
+function renderCalendar() {
+  const box = $('#calendar');
+  box.hidden = view !== 'calendar';
+  if (view !== 'calendar') return;
+  const { ev, missing } = calendarEvents();
+  if (!scraps.size) {
+    box.innerHTML = `<div class="cal-empty"><p>아직 스크랩한 공고가 없습니다.</p>
+      <p class="fineprint">공고의 별을 누르면 그 공고의 접수 마감·서류 제출·당첨자 발표·계약 날짜가 이 달력에 모입니다.</p></div>`;
+    return;
+  }
+  const byDate = {};
+  for (const e of ev) (byDate[e.date] ??= []).push(e);
+
+  const [y, m] = calMonth.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const days = new Date(y, m, 0).getDate();
+  const iso = (d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const chip = (e) => `<button type="button" class="cal-ev ${e.kind}" data-open="${esc(e.l.id)}" title="${esc(e.l.name)} · ${esc(e.text)}"><span>${esc(e.text)}</span> ${esc(e.l.name)}</button>`;
+  let cells = '';
+  for (let i = 0; i < first.getDay(); i++) cells += '<div class="cal-cell pad"></div>';
+  for (let d = 1; d <= days; d++) {
+    const date = iso(d);
+    const list = byDate[date] || [];
+    const wd = (first.getDay() + d - 1) % 7;
+    cells += `<div class="cal-cell${date === TODAY ? ' today' : ''}${date < TODAY ? ' past' : ''}${wd === 0 ? ' sun' : ''}">
+      <span class="cal-d">${d}</span>${list.slice(0, 3).map(chip).join('')}${list.length > 3 ? `<span class="cal-more">+${list.length - 3}</span>` : ''}</div>`;
+  }
+  for (let i = (first.getDay() + days) % 7; i && i < 7; i++) cells += '<div class="cal-cell pad"></div>';
+
+  // 오늘부터 다가오는 일정 — 휴대폰에서는 이 목록이 주된 보기다
+  const upcoming = ev.filter((e) => e.date >= TODAY).slice(0, 40);
+  let lastDate = '';
+  const agenda = upcoming.map((e) => {
+    const head = e.date !== lastDate ? `<h4>${Number(e.date.slice(5, 7))}.${Number(e.date.slice(8))} (${WEEK[new Date(e.date + 'T00:00').getDay()]})<span class="hint">${e.date === TODAY ? '오늘' : `D-${dayDiff(e.date)}`}</span></h4>` : '';
+    lastDate = e.date;
+    return `${head}<button type="button" class="ag-row ${e.kind}" data-open="${esc(e.l.id)}"><i aria-hidden="true"></i><b>${esc(e.text)}</b><span>${esc(e.l.name)}</span></button>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="cal-head">
+      <div class="cal-nav">
+        <button type="button" class="ghost small" data-cal="-1" aria-label="이전 달">${svgIc('<path d="M15 5l-7 7 7 7"/>')}</button>
+        <h3>${y}년 ${m}월</h3>
+        <button type="button" class="ghost small" data-cal="1" aria-label="다음 달">${svgIc('<path d="M9 5l7 7-7 7"/>')}</button>
+        <button type="button" class="ghost small" data-cal="0">이번 달</button>
+      </div>
+      <p class="cal-legend"><i class="due"></i>마감 <i class="paper"></i>서류 <i class="result"></i>발표 <i class="contract"></i>계약 <i class="start"></i>시작</p>
+    </div>
+    <div class="cal-grid" role="grid" aria-label="${y}년 ${m}월 스크랩 일정">${WEEK.map((w) => `<div class="cal-w">${w}</div>`).join('')}${cells}</div>
+    <section class="agenda"><h3>다가오는 일정 <span class="hint">스크랩 ${scraps.size - missing}건</span></h3>
+      ${agenda || '<p class="fineprint">앞으로 남은 일정이 없습니다.</p>'}
+      ${missing ? `<p class="fineprint">스크랩 중 ${missing}건은 공고 목록에서 사라져 일정을 알 수 없습니다.</p>` : ''}
+    </section>`;
 }
 
 async function renderMap() {
@@ -1655,9 +1743,26 @@ for (const b of document.querySelectorAll('[data-view]')) {
     try { localStorage.setItem('cheongyak.view', view); } catch { /* 이 브라우저만의 설정이라 못 남겨도 그만 */ }
     paintViewSeg();
     renderMap();
+    renderCalendar();
   };
 }
 paintViewSeg();
+$('#calendar').addEventListener('click', (e) => {
+  const nav = e.target.closest('[data-cal]');
+  if (nav) {
+    const step = Number(nav.dataset.cal);
+    if (!step) calMonth = TODAY.slice(0, 7);
+    else {
+      const [y, m] = calMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + step, 1);
+      calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    renderCalendar();
+    return;
+  }
+  const id = e.target.closest('[data-open]')?.dataset.open;
+  if (id) openDrawer(id);
+});
 $('#map').addEventListener('click', (e) => {
   const g = e.target.closest('[data-gu]')?.dataset.gu;
   if (g) toggleMapGu(g);
