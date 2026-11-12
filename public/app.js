@@ -98,7 +98,7 @@ const householdSize = () => Math.max(1, Number(profile.householdCount) || (Numbe
 const myAgeYears = () => (profile.birthYm ? Math.floor(yearsBetween(`${profile.birthYm}-01`) ?? 0) : null);
 
 // 임대 공고는 분양가가 아니라 보증금·월세로 읽어야 한다
-const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG'];
+const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG', 'YOUTHSAFE'];   // 청년안심주택(민간임대)도 임대다
 const isRental = (l) => RENTAL_KINDS.includes(l.kind);
 
 // 코너 판정은 서버가 붙여 주는 corner를 그대로 쓰고, 없을 때만 kind로 되짚는다

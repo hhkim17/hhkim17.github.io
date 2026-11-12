@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=a1743060';
-import * as Std from './standards.js?v=a1743060';
-import * as Rank from './rank.js?v=a1743060';
+import * as Sync from './sync.js?v=6b4153dd';
+import * as Std from './standards.js?v=6b4153dd';
+import * as Rank from './rank.js?v=6b4153dd';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -98,7 +98,7 @@ const householdSize = () => Math.max(1, Number(profile.householdCount) || (Numbe
 const myAgeYears = () => (profile.birthYm ? Math.floor(yearsBetween(`${profile.birthYm}-01`) ?? 0) : null);
 
 // 임대 공고는 분양가가 아니라 보증금·월세로 읽어야 한다
-const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG'];
+const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG', 'YOUTHSAFE'];   // 청년안심주택(민간임대)도 임대다
 const isRental = (l) => RENTAL_KINDS.includes(l.kind);
 
 // 코너 판정은 서버가 붙여 주는 corner를 그대로 쓰고, 없을 때만 kind로 되짚는다
