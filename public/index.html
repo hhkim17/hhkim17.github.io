@@ -268,79 +268,116 @@
 <!-- 내 조건 -->
 <div id="profileModal" class="modal" hidden>
   <div class="modal-scrim" data-close></div>
-  <div class="modal-panel">
-    <h2>내 조건 설정</h2>
-    <p class="lead small">여기 입력한 값으로 가점을 계산하고, 각 공고의 분양가·면적·특별공급 배정·과거 커트라인과 맞춰 맞춤 점수를 매깁니다.</p>
+  <div class="modal-panel profile-panel" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <h2 id="profileTitle">내 조건 설정</h2>
+    <p class="lead small">아는 것만 채워도 됩니다. 비워 둔 칸은 판정에 쓰지 않고, 공고마다 「공고문 확인」으로 남깁니다.
+      입력한 값은 이 브라우저(로그인하면 계정)에만 저장됩니다.</p>
 
     <fieldset>
-      <legend>청약 가점 (84점 만점)</legend>
+      <legend>나와 우리 집</legend>
+      <p class="why">나이·혼인·자녀로 청년·신혼부부·다자녀 자격과 무주택 기간을 계산합니다.</p>
       <div class="grid3">
-        <label class="field"><span>생년월</span><input id="pBirth" type="month"></label>
-        <label class="field"><span>청약통장 가입연월</span><input id="pAccountYm" type="month"></label>
-        <label class="field"><span>부양가족 수 <span class="hint">가점용 · 본인 제외</span></span><input id="pFamily" type="number" min="0" max="10" step="1" value="0">
-          <span class="fineprint" style="display:block;margin-top:5px">배우자·자녀·부모님만 셉니다.
-            <b>형제자매는 들어가지 않습니다.</b> 부모님은 <b>본인이 세대주</b>이고 3년 이상 같은 등본에 있어야 인정됩니다.</span></label>
+        <label class="field"><span>태어난 해와 달</span><input id="pBirth" type="month"></label>
+        <label class="field"><span>사는 곳</span><select id="pResidence"><option value="서울">서울</option><option value="경기">경기</option><option value="other">그 외</option></select>
+          <span class="hint">주민등록상 주소. 같은 지역 공고에서 우선합니다</span></label>
+        <label class="field"><span>혼인신고일 <span class="hint">미혼이면 비워 두세요</span></span><input id="pMarriage" type="date"></label>
       </div>
-      <div class="grid3" style="margin-top:10px">
-        <label class="field"><span>혼인신고일 <span class="hint">(선택)</span></span><input id="pMarriage" type="date"></label>
-        <div class="field" style="grid-column: span 2">
-          <span>집을 소유한 적이 있나요? <span class="hint">무주택 기간 기산에 쓰입니다</span></span>
-          <div class="chips" id="pOwnedBefore" style="margin-top:6px">
-            <button type="button" class="chip" data-owned="no">없음</button>
-            <button type="button" class="chip" data-owned="yes">있음 · 지금은 무주택</button>
-          </div>
-          <label id="pNoHouseWrap" hidden style="display:block;margin-top:8px">
-            <span class="hint">그 집을 판 날 (무주택이 된 날)</span>
-            <input id="pNoHouseSince" type="date" style="margin-top:4px">
-          </label>
-          <p id="pOwnedNote" class="fineprint" style="margin-top:6px"></p>
+      <div class="grid3" style="margin-top:12px">
+        <label class="field"><span>함께 등본에 있는 사람 수 <span class="hint">나 포함</span></span>
+          <input id="pHousehold" type="number" min="1" max="12" step="1" placeholder="혼자 살면 1"></label>
+        <label class="field"><span>미성년 자녀 수 <span class="hint">태아 포함</span></span>
+          <input id="pChildren" type="number" min="0" max="10" step="1" placeholder="없으면 0"></label>
+        <label class="field"><span>그중 2023.3.28 이후 태어난 아이 <span class="hint">태아 포함</span></span>
+          <input id="pNewborn" type="number" min="0" max="6" step="1" placeholder="없으면 0"></label>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <span>내가 세대주인가요? <span class="hint">등본 맨 위에 내 이름이 있으면 세대주</span></span>
+        <div class="chips yn" id="pHead" data-field="householdHead">
+          <button type="button" class="chip" data-v="yes">예</button>
+          <button type="button" class="chip" data-v="no">아니요 (부모님 등이 세대주)</button>
         </div>
+        <p class="fineprint">투기과열지구·조정대상지역 공고는 세대주만 1순위로 넣을 수 있습니다.</p>
       </div>
-      <div class="grid3" style="margin-top:10px">
-        <label class="field"><span>납입 횟수 <span class="hint">국민주택 순위</span></span><input id="pPayments" type="number" min="0" max="600" step="1" placeholder="예: 36"></label>
-        <label class="field"><span>예치금 (만원) <span class="hint">민영주택 순위</span></span><input id="pDeposit" type="number" min="0" step="100" placeholder="예: 1500"></label>
-        <p class="fineprint" style="align-self:end;padding-bottom:9px;margin:0">가입기간 요건은 공고의 <b>규제지역 여부</b>로 갈리며,
-          공고 자료에서 자동으로 읽습니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>집을 가진 적</legend>
+      <p class="why">국민주택·공공임대·특별공급은 등본에 있는 사람이 모두 무주택이어야 하고, 가점의 무주택 기간도 여기서 정해집니다.</p>
+      <div class="field">
+        <span>나나 배우자가 집을 가진 적이 있나요?</span>
+        <div class="chips" id="pOwnedBefore">
+          <button type="button" class="chip" data-owned="no">없음</button>
+          <button type="button" class="chip" data-owned="yes">있음 · 지금은 팔았음</button>
+        </div>
+        <label id="pNoHouseWrap" hidden style="display:block;margin-top:8px">
+          <span class="hint">그 집을 판 날 (무주택이 된 날)</span>
+          <input id="pNoHouseSince" type="date" style="margin-top:4px">
+        </label>
+        <p id="pOwnedNote" class="fineprint"></p>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <span>등본에 있는 다른 사람(부모님 등) 중 지금 집을 가진 사람이 있나요?</span>
+        <div class="chips yn" id="pHomeInHh" data-field="homeInHousehold">
+          <button type="button" class="chip" data-v="no">없음</button>
+          <button type="button" class="chip" data-v="yes">있음</button>
+        </div>
+        <p class="fineprint">있으면 국민주택·공공임대·특별공급은 신청할 수 없습니다. 민영주택 일반공급은 넣을 수 있습니다.</p>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <span>최근 5년 안에 나나 등본의 가족이 청약에 당첨된 적이 있나요?</span>
+        <div class="chips yn" id="pWon" data-field="wonRecently">
+          <button type="button" class="chip" data-v="no">없음</button>
+          <button type="button" class="chip" data-v="yes">있음</button>
+        </div>
+        <p class="fineprint">있으면 투기과열지구·조정대상지역 공고는 1순위가 될 수 없습니다.</p>
+      </div>
+      <details class="help">
+        <summary>부모님이 집이 있으면 어떻게 되나요?</summary>
+        <ul>
+          <li><b>가점의 무주택 기간</b>은 나와 배우자만 봅니다. 만 30세(그 전에 혼인했다면 혼인신고일)부터 셉니다.
+            그래서 만 30세 미만 미혼이면 아직 0점이고, 혼인신고를 하면 그날부터 쌓입니다.</li>
+          <li><b>같은 등본에 있는 부모님이 집을 가졌으면</b> 국민주택·공공임대·특별공급은 신청할 수 없습니다.
+            부모님이 만 60세 이상이면 민영주택 가점 계산에서는 무주택으로 봐 주지만, 공공임대·노부모부양 특별공급에서는 유주택입니다.</li>
+          <li>세대를 분리해 따로 등본을 만들면 부모님 집은 내 조건에 들어가지 않습니다.</li>
+        </ul>
+      </details>
+    </fieldset>
+
+    <fieldset>
+      <legend>청약통장과 가점</legend>
+      <p class="why">순위와 가점(84점 만점)을 계산합니다. 은행 앱의 청약통장 화면에 다 나와 있습니다.</p>
+      <div class="grid3">
+        <label class="field"><span>청약통장 만든 달</span><input id="pAccountYm" type="month"></label>
+        <label class="field"><span>돈을 넣은 횟수 <span class="hint">국민주택 순위</span></span><input id="pPayments" type="number" min="0" max="600" step="1" placeholder="예: 36">
+          <span class="hint">은행 앱의 「납입 회차」</span></label>
+        <label class="field"><span>통장에 든 돈 (만원) <span class="hint">민영주택 순위</span></span><input id="pDeposit" type="number" min="0" step="10" placeholder="예: 300">
+          <span class="hint">은행 앱의 「잔액」(예치금)</span></label>
+      </div>
+      <div class="grid3" style="margin-top:12px">
+        <label class="field"><span>부양가족 수 <span class="hint">나 빼고</span></span><input id="pFamily" type="number" min="0" max="10" step="1" value="0">
+          <span id="pFamilyHint" class="hint"></span></label>
+        <p class="fineprint" style="grid-column: span 2; margin: 22px 0 0">배우자·자녀는 같은 등본에 있으면 셉니다. 부모님은 <b>내가 세대주</b>이고 3년 이상 같은 등본에 있어야 들어가며, <b>형제자매는 들어가지 않습니다.</b></p>
       </div>
       <div id="scoreOut" class="score-out"></div>
       <details class="help">
         <summary>순위는 어떻게 갈리나요?</summary>
         <ul>
-          <li><b>국민주택</b>(공공분양·국민임대·장기전세 등)은 <b>납입 횟수</b>로 갈립니다 —
-            1순위는 가입 2년 이상이면서 <b>24회 이상</b>, 2순위는 6개월 이상이면서 6회 이상입니다.</li>
-          <li><b>민영주택</b>은 면적별 <b>예치금</b>으로 갈리며, 공고가 아니라 <b>내가 사는 곳</b> 기준입니다.
-            서울 거주는 85㎡ 이하 <b>300만원</b>, 102㎡ 이하 600만원, 135㎡ 이하 1,000만원, 그 초과 1,500만원,
-            경기 거주는 85㎡ 이하 <b>200만원</b>, 102㎡ 이하 300만원, 135㎡ 이하 400만원, 그 초과 500만원입니다.
-            가입기간은 <b>투기과열지구·조정대상지역이면 2년</b>, 그 밖의 수도권은 1년입니다.
-            가입기간은 내가 사는 곳이 아니라 <b>그 공고가 어디에 있는지</b>로 갈리며, 공고 자료에서 자동으로 읽습니다.</li>
-          <li><b>무순위·오피스텔·행복주택</b>은 순위를 따지지 않습니다 — 추첨이거나 계층 심사입니다.</li>
+          <li><b>국민주택</b>(공공분양·국민임대·장기전세 등)은 <b>돈을 넣은 횟수</b>로 갈립니다.
+            1순위는 통장을 만든 지 2년 이상이면서 <b>24회 이상</b>, 2순위는 6개월 이상이면서 6회 이상입니다.</li>
+          <li><b>민영주택</b>은 <b>통장에 든 돈</b>으로 갈리고, 공고가 아니라 <b>내가 사는 곳</b> 기준입니다.
+            서울 85㎡ 이하 <b>300만원</b>(102㎡ 이하 600만원, 135㎡ 이하 1,000만원, 그 초과 1,500만원),
+            경기 85㎡ 이하 <b>200만원</b>(300만원, 400만원, 500만원)입니다.</li>
+          <li>통장 기간은 공고가 <b>투기과열지구·조정대상지역</b>에 있으면 2년, 그 밖의 수도권은 1년 필요합니다. 공고 자료에서 자동으로 읽습니다.</li>
+          <li><b>무순위·오피스텔·행복주택</b>은 순위가 없습니다. 추첨이거나 계층 심사입니다.</li>
         </ul>
-      </details>
-      <details class="help">
-        <summary>무주택 기간은 어떻게 계산되나요? — 부모님이 집이 있는 경우</summary>
-        <ul>
-          <li><b>집을 소유한 적이 없어도 가점이 붙지는 않습니다.</b> 가점은 무주택 <b>기간</b>에 주는 것이라, <b>만 30세 미만 미혼</b>이면 아직 기간이 시작되지 않아 <b>0점</b>입니다. 다만 <b>혼인신고를 하면 그날부터 즉시</b> 쌓이기 시작합니다.</p><p>무주택 기간은 <b>본인과 배우자</b>만 봅니다. <b>만 30세가 되는 날</b>부터 세고, 30세 전에 혼인했다면 <b>혼인신고일</b>부터 셉니다.</li>
-          <li>부모님(직계존속)이 집이 있어도 <b>만 60세 이상</b>이면 그 집은 없는 것으로 봅니다. 그러니 <b>부모님이 60세 되신 시점을 적는 게 아니라</b>, 본인 만 30세(또는 혼인신고일)부터 그대로 세면 됩니다.</li>
-          <li>다만 <b>노부모부양 특별공급</b>과 <b>LH·SH 등 공공임대</b>에서는 60세 이상 직계존속의 집도 <b>유주택으로 봅니다.</b> 이 코너의 공고는 부모님 주택 소유 여부를 따로 확인하세요.</li>
-          <li>본인·배우자가 집을 소유한 적이 있으면 <b>판 뒤 무주택이 된 날</b>부터 다시 셉니다 — 위 칸에 그 날짜를 넣으세요.</li>
-        </ul>
-        <p>정확한 판정은 <a href="https://www.applyhome.co.kr/ap/apa/selectSbscrptPnttCalculationView.do" target="_blank" rel="noopener">청약홈 가점 계산기</a>와 모집공고문을 확인하세요.</p>
+        <p>정확한 가점은 <a href="https://www.applyhome.co.kr/ap/apa/selectSbscrptPnttCalculationView.do" target="_blank" rel="noopener">청약홈 가점 계산기</a>에서 확인하세요.</p>
       </details>
     </fieldset>
 
     <fieldset>
-      <legend>소득 · 자산 <span class="hint">(공공임대·공공분양 자격 계산용)</span></legend>
-      <div class="grid2" style="max-width:520px">
-        <label class="field">
-          <span>세대원 수 <span class="hint">본인 포함 · 등본상 인원</span></span>
-          <input id="pHousehold" type="number" min="1" max="12" step="1" placeholder="예: 부모님과 살면 3">
-        </label>
-        <label class="field">
-          <span>출산자녀 수 <span class="hint">2023.3.28 이후 출생 · 태아 포함</span></span>
-          <input id="pNewborn" type="number" min="0" max="6" step="1" placeholder="없으면 0">
-        </label>
-      </div>
-      <div class="incomekind" style="margin-top:14px">
+      <legend>소득 · 자산</legend>
+      <p class="why">행복주택·국민임대·청년안심주택처럼 소득 기준이 있는 공고에서 신청할 수 있는지 봅니다. 분양만 보신다면 건너뛰어도 됩니다.</p>
+      <div class="incomekind">
         <p class="colhead">내 소득은 어떤 소득인가요? <span class="hint">확인하는 곳이 다릅니다</span></p>
         <div class="chips" id="pIncomeKind">
           <button type="button" class="chip" data-kind="work">근로소득 <span class="hint">직장인</span></button>
@@ -352,23 +389,22 @@
 
       <div class="grid2" style="margin-top:12px">
         <div>
-          <p class="colhead">세대 기준 <span class="hint">세대원 합산</span></p>
-          <label class="field"><span>월평균소득 (만원)</span><input id="pIncome" type="number" min="0" step="10" placeholder="세전, 세대원 합산"></label>
-          <label class="field" style="margin-top:8px"><span>총자산 (만원)</span><input id="pAsset" type="number" min="0" step="100" placeholder="부채 뺀 금액"></label>
+          <p class="colhead">우리 집 전체 <span class="hint">등본 사람 모두 합산</span></p>
+          <label class="field"><span>한 달 소득 (만원, 세전)</span><input id="pIncome" type="number" min="0" step="10" placeholder="예: 450"></label>
+          <label class="field" style="margin-top:8px"><span>총자산 (만원) <span class="hint">빚 뺀 금액</span></span><input id="pAsset" type="number" min="0" step="100" placeholder="예: 8000"></label>
         </div>
         <div>
-          <p class="colhead">본인 기준 <span class="hint">청년 계층에 씁니다</span></p>
-          <label class="field"><span>월평균소득 (만원)</span><input id="pSolo" type="number" min="0" step="10" placeholder="본인 소득만"></label>
-          <label class="field" style="margin-top:8px"><span>총자산 (만원)</span><input id="pSoloAsset" type="number" min="0" step="100" placeholder="본인 자산만"></label>
+          <p class="colhead">나 혼자 <span class="hint">청년 공고에 씁니다</span></p>
+          <label class="field"><span>한 달 소득 (만원, 세전)</span><input id="pSolo" type="number" min="0" step="10" placeholder="예: 280"></label>
+          <label class="field" style="margin-top:8px"><span>총자산 (만원)</span><input id="pSoloAsset" type="number" min="0" step="100" placeholder="예: 3000"></label>
         </div>
       </div>
       <div class="grid3" style="margin-top:10px">
-        <label class="field"><span>자동차가액 (만원) <span class="hint">가장 비싼 차 1대</span></span><input id="pCar" type="number" min="0" step="100" placeholder="없으면 0"></label>
-        <label class="field"><span>부동산 가액 (만원) <span class="hint">선택</span></span><input id="pRealEstate" type="number" min="0" step="100" placeholder="공공분양 판정용"></label>
-        <label class="toggle" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pDual"> 맞벌이 <span class="hint">신혼부부</span></label>
+        <label class="field"><span>가장 비싼 차 한 대 (만원)</span><input id="pCar" type="number" min="0" step="100" placeholder="없으면 0"></label>
+        <label class="field"><span>부동산 가액 (만원) <span class="hint">공시가격</span></span><input id="pRealEstate" type="number" min="0" step="100" placeholder="없으면 0"></label>
+        <label class="toggle" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pDual"> 맞벌이 부부</label>
       </div>
       <div id="incomeOut" class="score-out"></div>
-      <p class="fineprint">비워 둔 칸은 그 기준으로 판정하지 않습니다. 청년이라면 <b>본인 기준</b>만 채워도 행복주택·청년안심주택이 계산됩니다.</p>
 
       <details class="help">
         <summary>유형별 기준 (2026년 · 기관 공식 안내에서 확인한 값)</summary>
@@ -389,78 +425,52 @@
       </details>
 
       <details class="help">
-        <summary>내 소득·자산은 어디서 확인하나요?</summary>
+        <summary>소득·자산은 어디서 확인하나요?</summary>
         <ul>
-          <li><b>소득</b> — <b>근로소득이냐 사업소득이냐에 따라 확인하는 곳이 다릅니다.</b>
-            위 「내 소득은 어떤 소득인가요?」에서 고르면 그때그때 알려 줍니다.
-            <ul>
-              <li><b>직장인</b> — <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험</a>
-                「보험료 조회 › <b>직장보험료 조회</b>」의 <b>보수월액</b>. 공고문 [별표3]은
-                <b>상시근로자</b> 소득을 조회할 때 건강보험공단 자료를 1순위로 본다고 적고 있습니다.</li>
-              <li><b>프리랜서·개인사업자</b> — <a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스</a>
-                「민원증명 › <b>소득금액증명</b>」의 <b>사업소득금액을 12로 나눕니다</b>.
-                3.3% 떼고 입금된 총액이 아니라 <b>필요경비를 뺀 금액</b>이라, 통장 기준보다 대개 낮게 잡힙니다.
-                건강보험 보수월액은 쓰이지 않습니다 — 공고문이 프리랜서를 <b>기타사업소득</b>으로 분류하고
-                공적자료를 <b>국세청 종합소득</b>으로 지정하고 있습니다.
-                이 자료는 5월 종합소득세 신고 때 연 1회만 갱신돼 <b>전년도 소득</b>이 기준이 됩니다.</li>
-              <li><b>「보수외소득월액」 탭은 급여가 아닙니다</b> — 이자·배당·임대처럼 급여 <b>외</b> 소득에 붙는
-                보험료 화면이라, 월급이나 프리랜서 수입을 여기서 찾으면 안 됩니다.</li>
-            </ul></li>
-          <li><b>금융자산·부채</b> — <a href="https://fine.fss.or.kr" target="_blank" rel="noopener">금융감독원 파인</a>의
-            「내 계좌 한눈에」·「내 대출 한눈에」. <b>총자산은 부채를 뺀 금액</b>입니다.</li>
-          <li><b>부동산</b> — <a href="https://www.realtyprice.kr" target="_blank" rel="noopener">부동산공시가격 알리미</a>.
-            시세가 아니라 <b>공시가격</b> 기준입니다.</li>
-          <li><b>자동차</b> — <a href="https://www.kidi.or.kr" target="_blank" rel="noopener">보험개발원</a> 차량기준가액.
-            중고차 시세가 아니라 <b>보건복지부가 정한 기준가액</b>입니다.
-            <b>한도(4,542만원)는 세대 합산이 아니라 차 한 대씩 봅니다</b> —
-            LH 안내가 「신청자 및 세대원 <b>각각의</b> 자동차를 기준으로 하되, 동일 세대 내 지분 공유 차량은 지분을 합산」이라
-            적고 있습니다. 그래서 위 칸에는 <b>세대에서 가장 비싼 차 한 대</b>의 가액을 넣으면 됩니다.
-            다만 <b>총자산</b>을 구할 때는 세대가 보유한 <b>모든 차량 가액의 합계</b>를 더해야 합니다.</li>
-          <li><b>한 번에 진단</b> — <a href="https://www.myhome.go.kr" target="_blank" rel="noopener">마이홈포털</a> 「주거복지 자가진단」.</li>
+          <li><b>직장인</b> — <a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험</a> 「보험료 조회 › 직장보험료 조회」의 <b>보수월액</b>.</li>
+          <li><b>프리랜서·개인사업자</b> — <a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스</a> 「민원증명 › 소득금액증명」의 <b>사업소득금액 ÷ 12</b>.
+            통장에 들어온 돈이 아니라 필요경비를 뺀 금액이고, 5월 신고 때 한 번 바뀌는 전년도 소득입니다.</li>
+          <li><b>금융자산·빚</b> — <a href="https://fine.fss.or.kr" target="_blank" rel="noopener">금융감독원 파인</a> 「내 계좌 한눈에」·「내 대출 한눈에」. 총자산은 빚을 뺀 금액입니다.</li>
+          <li><b>부동산</b> — <a href="https://www.realtyprice.kr" target="_blank" rel="noopener">부동산공시가격 알리미</a>의 공시가격(시세 아님).</li>
+          <li><b>자동차</b> — <a href="https://www.kidi.or.kr" target="_blank" rel="noopener">보험개발원</a> 차량기준가액. 한도는 차 한 대씩 보니 가장 비싼 차 하나만 넣으세요. 총자산에는 모든 차 가액을 더합니다.</li>
+          <li><b>한 번에</b> — <a href="https://www.myhome.go.kr" target="_blank" rel="noopener">마이홈포털</a> 「주거복지 자가진단」.</li>
         </ul>
-        <p><b>세대원 소득은 각자 본인만 조회할 수 있습니다.</b> 배우자 소득은 배우자가 직접 확인해 알려 줘야 합니다.
-          여기 숫자는 참고용이고, 실제 판정은 공사가 사회보장정보시스템으로 조회한 값으로 합니다.</p>
+        <p>배우자 소득은 배우자 본인만 조회할 수 있습니다. 여기 숫자는 참고용이고, 실제 판정은 공사가 사회보장정보시스템으로 조회한 값으로 합니다.</p>
       </details>
     </fieldset>
 
     <fieldset>
-      <legend>예산 · 면적</legend>
+      <legend>원하는 집</legend>
+      <p class="why">예산과 면적이 맞는 공고를 위로 올립니다.</p>
       <div class="grid3">
         <label class="field"><span>최대 분양가 (억원)</span><input id="pBudget" type="number" min="0" step="0.5" value="9"></label>
-        <label class="field"><span>선호 전용 최소 (㎡)</span><input id="pAreaMin" type="number" min="0" step="1" value="49"></label>
-        <label class="field"><span>선호 전용 최대 (㎡)</span><input id="pAreaMax" type="number" min="0" step="1" value="99"></label>
+        <label class="field"><span>전용면적 최소 (㎡)</span><input id="pAreaMin" type="number" min="0" step="1" value="49"></label>
+        <label class="field"><span>전용면적 최대 (㎡)</span><input id="pAreaMax" type="number" min="0" step="1" value="99"></label>
       </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>해당하는 특별공급</legend>
-      <div id="pSpecial" class="chips"></div>
-      <details class="help">
-        <summary>내가 어디에 해당하는지 어떻게 아나요?</summary>
-        <ul>
-          <li><b>신혼부부</b> — 혼인신고일부터 <b>7년 이내</b>. <b>신생아</b>는 공고일 기준 2년 이내 출생한 자녀가 있는 경우입니다.</li>
-          <li><b>생애최초</b> — 세대원 전원이 <b>한 번도 집을 산 적이 없어야</b> 합니다. 무주택 기간과 별개로 '소유 이력 자체'를 봅니다.</li>
-          <li><b>다자녀</b> — 미성년 자녀 <b>2명 이상</b>(태아 포함)으로 완화됐습니다.</li>
-          <li><b>노부모부양</b> — 만 65세 이상 직계존속을 <b>3년 이상 계속</b> 모신 경우. 이때는 부모님 주택이 <b>유주택으로 잡힙니다.</b></li>
-          <li><b>청년</b> — 대체로 만 19~39세 무주택자. 유형마다 나이 범위가 조금씩 다릅니다.</li>
-        </ul>
-        <p><a href="https://www.applyhome.co.kr/co/coa/selectMainView.do" target="_blank" rel="noopener">청약홈 「청약자격확인」 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/></svg></a>
-          에서 인증서로 로그인하면 <b>세대구성원·무주택 여부·청약통장 순위</b>를 실제 값으로 조회할 수 있습니다.
-          위 요약은 일반 기준이고, 공고마다 예외가 있으니 모집공고문을 확인하세요.</p>
-      </details>
-    </fieldset>
-
-    <fieldset>
-      <legend>관심 구·시 <span class="hint">(비워두면 전체)</span></legend>
+      <p class="fineprint">59㎡는 흔히 말하는 24평, 84㎡는 34평 안팎입니다.</p>
+      <p class="colhead" style="margin-top:14px">관심 구·시 <span class="hint">비워 두면 전체</span></p>
       <div id="pGu" class="chips scroll"></div>
     </fieldset>
 
     <fieldset>
-      <legend>거주 요건</legend>
-      <label class="field"><span>사는 곳 <span class="hint">그 지역 공고는 해당지역, 다른 지역 공고는 기타지역 커트라인과 비교합니다. 경기는 같은 시·군이어야 해당지역이니 공고문을 확인하세요. 예치금은 서울·경기 기준만 있습니다</span></span><select id="pResidence"><option value="서울">서울</option><option value="경기">경기</option><option value="other">그 외</option></select></label>
+      <legend>특별공급</legend>
+      <p class="why">해당하면 일반공급보다 경쟁이 훨씬 덜합니다. 위에 입력한 내용으로 해당할 만한 것을 골라 드립니다.</p>
+      <div id="pSpecialHint" class="special-hint" hidden></div>
+      <div id="pSpecial" class="chips"></div>
+      <details class="help">
+        <summary>내가 어디에 해당하는지 어떻게 아나요?</summary>
+        <ul>
+          <li><b>신혼부부</b> — 혼인신고일부터 <b>7년 이내</b>. <b>신생아</b>는 공고일 기준 2년 이내에 태어난 아이(태아 포함)가 있는 경우입니다.</li>
+          <li><b>생애최초</b> — 등본의 모든 사람이 <b>한 번도 집을 가진 적이 없어야</b> 하고, 소득세를 5년 이상 낸 적이 있어야 합니다.</li>
+          <li><b>다자녀</b> — 미성년 자녀 <b>2명 이상</b>(태아 포함).</li>
+          <li><b>노부모부양</b> — 만 65세 이상 부모님을 <b>3년 이상</b> 같은 등본에 모신 세대주.</li>
+          <li><b>청년</b> — 대체로 만 19~39세 무주택자. 유형마다 나이 범위가 조금 다릅니다.</li>
+        </ul>
+        <p><a href="https://www.applyhome.co.kr/co/coa/selectMainView.do" target="_blank" rel="noopener">청약홈 「청약자격확인」</a>에서 인증서로 로그인하면 세대구성원·무주택 여부·통장 순위를 실제 값으로 볼 수 있습니다.</p>
+      </details>
     </fieldset>
 
-    <div class="modal-actions">
+    <div class="modal-actions sticky-actions">
       <button id="pSave" class="primary">저장</button>
       <button class="ghost" data-close>닫기</button>
     </div>

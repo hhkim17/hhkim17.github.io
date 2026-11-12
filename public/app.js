@@ -269,7 +269,8 @@ function statusOf(l) {
 
 // ── 프로필 ───────────────────────────────────────────────────────────
 const DEFAULT_PROFILE = {
-  birthYm: '', marriageDate: '', noHouseSince: '', accountYm: '', family: 0, householdCount: null, newbornCount: 0,
+  birthYm: '', marriageDate: '', noHouseSince: '', accountYm: '', family: 0, householdCount: null, newbornCount: 0, children: null,
+  householdHead: null, homeInHousehold: null, wonRecently: null,   // 'yes' | 'no' | null(모름)
   payments: null, depositManwon: null,
   incomeManwon: null, soloIncomeManwon: null, assetManwon: null, soloAssetManwon: null,
   realEstateManwon: null, carManwon: null, dualIncome: false,
@@ -347,7 +348,7 @@ function analyze(l) {
   const affordable = priced.filter((m) => priceOf(m) <= budgetManwon);
   const inArea = models.filter((m) => m.exclusiveArea != null && m.exclusiveArea >= profile.areaMin && m.exclusiveArea <= profile.areaMax);
 
-  const eligibleSpecial = SPECIAL_TYPES.filter((t) =>
+  const eligibleSpecial = profile.homeInHousehold === 'yes' ? [] : SPECIAL_TYPES.filter((t) =>
     profile.special.includes(t.key) && models.some((m) => (m.special?.[t.field] || 0) > 0));
 
   const st = statusOf(l);
@@ -362,9 +363,14 @@ function analyze(l) {
     payments: profile.payments,
     depositManwon: profile.depositManwon,
     residence: profile.residence,
+    householdHead: profile.householdHead,
+    wonRecently: profile.wonRecently,
   }, rankArea);
   const reasons = [];
   let score = 0;
+  if (needsHomelessHousehold(l) && profile.homeInHousehold === 'yes') {
+    reasons.push({ t: '등본에 집 가진 사람이 있어 신청 불가', neg: true });
+  }
 
   // 예산 (20) — 자격이 1차 관문이므로 비중을 낮춘다
   if (!priced.length) { score += 7; reasons.push({ t: rental ? '임대조건 공고문 확인' : '분양가 미공개' }); }
@@ -634,8 +640,13 @@ function passesStatus(a) {
  * 소득·자산 초과, 순위 3순위, 청년 유형인데 나이가 넘은 경우를 본다.
  * 판정할 수 없는 것은 '가능'으로 남겨 둔다 — 놓치는 편이 더 나쁘다.
  */
+/** 등본의 모든 사람이 무주택이어야 하는 공고 — 국민주택·공공분양·공공임대 (민영 일반공급과 HUG 든든전세는 아니다) */
+const needsHomelessHousehold = (l) =>
+  (isRental(l) && l.kind !== 'HUG') || Rank.rankKindOf(l) === 'public' || l.kind === 'LH_SALE' || l.kind === 'MYHOME_SALE';
+
 function clearlyIneligible(l, a) {
   if (a.income?.verdict === 'over') return true;
+  if (profile.homeInHousehold === 'yes' && needsHomelessHousehold(l)) return true;
   const age = myAgeYears();
   const youthOnly = /청년|대학생/.test(`${l.kindLabel ?? ''} ${l.name ?? ''}`);
   if (youthOnly && age != null && age > 39) return true;
@@ -1046,6 +1057,7 @@ function openProfile() {
   setVal('#pFamily', profile.family);
   setVal('#pHousehold', profile.householdCount ?? '');
   setVal('#pNewborn', profile.newbornCount ?? '');
+  setVal('#pChildren', profile.children ?? '');
   setVal('#pPayments', profile.payments ?? '');
   setVal('#pDeposit', profile.depositManwon ?? '');
   setVal('#pIncome', profile.incomeManwon ?? '');
@@ -1063,6 +1075,8 @@ function openProfile() {
     renderProfileChips();
     renderIncomeSrc();
     renderOwnedBefore();
+    renderYN();
+    updateHints();
     updateScoreOut();
     updateIncomeOut();
   } catch (e) {
@@ -1071,9 +1085,61 @@ function openProfile() {
   $('#profileModal').hidden = false;
 }
 
+// 예·아니요 칩 — 같은 걸 다시 누르면 '모름'으로 돌아간다
+function renderYN() {
+  for (const row of document.querySelectorAll('#profileModal .chips.yn')) {
+    for (const b of row.querySelectorAll('.chip')) b.classList.toggle('on', profile[row.dataset.field] === b.dataset.v);
+  }
+}
+for (const row of document.querySelectorAll('#profileModal .chips.yn')) {
+  row.onclick = (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const f = row.dataset.field;
+    profile[f] = profile[f] === b.dataset.v ? null : b.dataset.v;
+    renderYN(); updateHints();
+  };
+}
+
+/** 입력한 사실로 부양가족 수와 특별공급을 짐작해 알려 준다 — 고르는 건 사용자 몫 */
+function updateHints() {
+  const p = formFromModal();
+  const married = !!p.marriageDate;
+  const kids = p.children ?? 0;
+  const fam = $('#pFamilyHint');
+  if (fam) fam.textContent = (married || kids) ? `배우자${married ? ' 1' : ' 0'} + 자녀 ${kids} = 최소 ${(married ? 1 : 0) + kids}명` : '';
+
+  const box = $('#pSpecialHint');
+  if (!box) return;
+  if (profile.homeInHousehold === 'yes') {
+    box.hidden = false;
+    box.innerHTML = '<b>등본에 집 가진 사람이 있으면 특별공급은 신청할 수 없습니다.</b>';
+    return;
+  }
+  const age = p.birthYm ? Math.floor(yearsBetween(`${p.birthYm}-01`) ?? 0) : null;
+  const yearsMarried = married ? yearsBetween(p.marriageDate) : null;
+  const sug = [];
+  if (yearsMarried != null && yearsMarried <= 7) sug.push('newlywed');
+  if ((p.newbornCount ?? 0) > 0) sug.push('newborn');
+  if (kids >= 2) sug.push('multichild');
+  if (age != null && age >= 19 && age <= 39) sug.push('youth');
+  if (profile.ownedBefore === false && profile.homeInHousehold === 'no') sug.push('firstLife');
+  const todo = sug.filter((k) => !profile.special.includes(k));
+  if (!sug.length) { box.hidden = true; return; }
+  const name = (k) => SPECIAL_TYPES.find((t) => t.key === k)?.label;
+  box.hidden = false;
+  box.innerHTML = `입력한 내용으로 보면 <b>${sug.map(name).join(' · ')}</b>에 해당할 수 있어요.`
+    + (todo.length ? ` <button type="button" class="ghost small" data-special-apply>추천대로 고르기</button>` : ' 모두 골라 두었습니다.')
+    + (sug.includes('firstLife') ? '<br><span class="hint">생애최초는 소득세를 5년 이상 낸 적이 있어야 합니다.</span>' : '');
+  box.querySelector('[data-special-apply]')?.addEventListener('click', () => {
+    for (const k of todo) if (!profile.special.includes(k)) profile.special.push(k);
+    renderProfileChips(); updateHints();
+  });
+}
+
 // 칩만 다시 그린다 — 입력 중인 숫자 필드 값을 건드리지 않기 위해
 function renderProfileChips() {
-  chipRow($('#pSpecial'), SPECIAL_TYPES, profile.special, (k) => { toggle(profile.special, k); renderProfileChips(); });
+  chipRow($('#pSpecial'), SPECIAL_TYPES, profile.special, (k) => { toggle(profile.special, k); renderProfileChips(); updateHints(); });
   chipRow($('#pGu'), [...SEOUL_GU, ...GYEONGGI_SI].map((g) => ({ key: g, label: g })), profile.gu, (k) => { toggle(profile.gu, k); renderProfileChips(); });
 }
 
@@ -1086,6 +1152,7 @@ function formFromModal() {
     family: +valOf('#pFamily') || 0,
     householdCount: valOf('#pHousehold') === '' ? null : Number(valOf('#pHousehold')),
     newbornCount: valOf('#pNewborn') === '' ? 0 : Number(valOf('#pNewborn')),
+    children: valOf('#pChildren') === '' ? null : Number(valOf('#pChildren')),
     payments: valOf('#pPayments') === '' ? null : Number(valOf('#pPayments')),
     depositManwon: valOf('#pDeposit') === '' ? null : Number(valOf('#pDeposit')),
   };
@@ -1761,6 +1828,7 @@ if ($('#pOwnedBefore')) $('#pOwnedBefore').onclick = (e) => {
   if (!profile.ownedBefore) setVal('#pNoHouseSince', '');   // 소유한 적 없으면 날짜는 지운다
   renderOwnedBefore();
   updateScoreOut();
+  updateHints();
 };
 
 if ($('#pIncomeKind')) $('#pIncomeKind').onclick = (e) => {
@@ -1911,6 +1979,7 @@ $('#fReset').onclick = () => {
   renderAll();
 };
 
+for (const id of ['pBirth', 'pMarriage', 'pChildren', 'pNewborn']) on('#' + id, 'input', updateHints);
 for (const id of ['pBirth', 'pMarriage', 'pNoHouseSince', 'pAccountYm', 'pFamily']) {
   on('#' + id, 'input', updateScoreOut);
   on('#' + id, 'input', renderOwnedBefore);

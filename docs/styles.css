@@ -530,6 +530,15 @@ legend { font-size: 13px; font-weight: 700; color: var(--text); padding: 0 8px 0
 .score-out b { font: 700 var(--n-m)/1 var(--num); color: var(--accent); font-variant-numeric: tabular-nums; }
 .score-out .sub { display: block; margin-top: 4px; font-size: 12px; color: var(--text-3); }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 22px; }
+/* 내 조건 창 — 칸마다 왜 묻는지 한 줄, 저장 버튼은 늘 아래에 */
+.profile-panel { padding-bottom: 0; }
+.profile-panel .why { margin: -4px 0 12px; font-size: 12.5px; color: var(--text-3); }
+.profile-panel .field > .hint { margin-top: 2px; }
+.profile-panel .field .fineprint { margin: 6px 0 0; }
+.special-hint { margin: 0 0 10px; padding: 10px 12px; background: var(--accent-soft); border-radius: var(--r); font-size: 13px; color: var(--text); line-height: 1.6; }
+.special-hint .ghost.small { margin-left: 6px; }
+.sticky-actions { position: sticky; bottom: 0; margin: 22px -28px 0; padding: 12px 28px; background: var(--bg-2); border-top: 1px solid var(--line); }
+@media (max-width: 560px) { .sticky-actions { margin: 22px -18px 0; padding: 12px 18px; } }
 .colhead { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
 
 /* 도움말 */

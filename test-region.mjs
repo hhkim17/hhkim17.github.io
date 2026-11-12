@@ -20,4 +20,13 @@ assert.equal(depositFor(120, '서울'), 1000);
 const apt = { kind: 'APT', kindLabel: '민영', flags: {} };
 assert.equal(judgeRank(apt, { accountYears: 2, depositManwon: 200, residence: '경기' }, 84).rank, 1);
 assert.equal(judgeRank(apt, { accountYears: 2, depositManwon: 200, residence: '서울' }, 84).rank, 2);
+// 규제지역은 세대주가 아니거나 5년 안에 당첨된 세대면 1순위가 막힌다
+const reg = { kind: 'APT', kindLabel: '민영', flags: { speculative: true } };
+const full = { accountYears: 3, depositManwon: 300, residence: '서울' };
+assert.equal(judgeRank(reg, full, 84).rank, 1);
+assert.equal(judgeRank(reg, { ...full, householdHead: 'no' }, 84).rank, 2);
+assert.equal(judgeRank(reg, { ...full, wonRecently: 'yes' }, 84).rank, 2);
+assert.equal(judgeRank(apt, { ...full, householdHead: 'no' }, 84).rank, 1);   // 규제지역이 아니면 상관없다
+const pubReg = { kind: 'APT', kindLabel: '국민', flags: { regulated: true } };
+assert.equal(judgeRank(pubReg, { accountYears: 3, payments: 30, householdHead: 'no' }, 59).rank, 2);
 console.log('지역 판정 통과');
