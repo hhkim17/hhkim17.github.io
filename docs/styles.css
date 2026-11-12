@@ -146,6 +146,8 @@ a.brand { color: inherit; text-decoration: none; }
 .logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r); background: rgb(255 255 255 / .14); color: var(--on-bar); }
 .logo svg { width: 20px; height: 20px; }
 .topbar h1 { font-size: 15.5px; white-space: nowrap; }
+.topbar .logo-word { font: 700 27px/1 "Gaegu", var(--sans); letter-spacing: 0; }
+.topbar .logo-word .nado { color: #a9e2cf; }
 .status { margin: 1px 0 0; font-size: 11.5px; color: var(--on-bar-2); white-space: nowrap; }
 .searchbar { flex: 1; max-width: 560px; display: flex; gap: 6px; align-items: center; }
 .searchbar input { height: 38px; padding: 0 12px; background: rgb(255 255 255 / .13); border-color: transparent; color: var(--on-bar); }

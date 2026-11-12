@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=337f2628';
-import * as Std from './standards.js?v=337f2628';
-import * as Rank from './rank.js?v=337f2628';
+import * as Sync from './sync.js?v=91ced0df';
+import * as Std from './standards.js?v=91ced0df';
+import * as Rank from './rank.js?v=91ced0df';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1271,7 +1271,7 @@ async function load(refresh = false) {
   const stale = ageMin > 720 ? ' · 갱신이 밀리고 있습니다' : '';
   const auto = STATIC ? '' : (data.autoRefreshMinutes ? ` · ${data.autoRefreshMinutes}분마다 자동 갱신` : '');
   const when = t.toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
-  $('#status').textContent = `서울·경기 공고 ${listings.length}건 · ${ago} 갱신${stale}${auto}`;
+  $('#status').textContent = `공고 ${listings.length}건 · ${ago} 갱신${stale}${auto}`;
   $('#status').title = STATIC
     ? `${when} 기준\n예약 실행은 30분 간격으로 걸어 두었지만, GitHub 사정으로 실제로는 보통 2~5시간에 한 번 돕니다.`
     : `${when} 기준`;
