@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Gaegu:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=99f50b66">
+<link rel="stylesheet" href="styles.css?v=9d3f1621">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%230f5c4e'/><path d='M9 26V9h14v17M13 13h2M17 13h2M13 17h2M17 17h2M14 26v-4h4v4' fill='none' stroke='white' stroke-width='2'/></svg>">
 </head>
 <body>
@@ -148,6 +148,11 @@
     <section class="content">
       <nav id="corners" class="corners"></nav>
       <p id="cornerDesc" class="corner-desc"></p>
+      <div id="stage" class="stage">
+        <h2>어떤 공고를 찾으세요?</h2>
+        <p>지역·진행 상태·대상 필터와 위의 공고 종류를 고르세요. 고를 때마다 아래 숫자가 바뀝니다.</p>
+        <button type="button" id="stageGo" class="primary">공고 <b id="stageN">0</b>건 보기</button>
+      </div>
       <div id="banner" class="banner" hidden></div>
       <details id="sources" class="sources" hidden>
         <summary></summary>
@@ -502,6 +507,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=99f50b66"></script>
+<script type="module" src="app.js?v=9d3f1621"></script>
 </body>
 </html>

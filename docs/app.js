@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=99f50b66';
-import * as Std from './standards.js?v=99f50b66';
-import * as Rank from './rank.js?v=99f50b66';
-import * as Watch from './watch.js?v=99f50b66';
+import * as Sync from './sync.js?v=9d3f1621';
+import * as Std from './standards.js?v=9d3f1621';
+import * as Rank from './rank.js?v=9d3f1621';
+import * as Watch from './watch.js?v=9d3f1621';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -786,8 +786,15 @@ function visible() {
     });
 }
 
+// 시작 화면의 지역 버튼(?r=)으로 들어오면 필터부터 고르게 하고, 「N건 보기」(?go=1)를 눌러야 목록을 그린다
+const isStaged = () => { const q = new URLSearchParams(location.search); return view === 'list' && q.has('r') && !q.has('go'); };
+
 function renderCards() {
   const rows = visible();
+  const staged = isStaged();
+  $('.content').dataset.stage = staged ? 'setup' : 'results';
+  $('#stageN').textContent = rows.length;
+  if (staged) return;
   const cards = $('#cards'); cards.innerHTML = '';
   $('#empty').hidden = rows.length > 0;
   if (!rows.length) $('#empty').textContent = listings.length ? '조건에 맞는 공고가 없습니다. 필터를 넓혀 보세요.' : '공고를 불러오는 중입니다…';
@@ -1719,6 +1726,7 @@ function applyRoute() {
   if (r) { filters.region = [r]; filters.gu = filters.gu.filter((g) => regionOfGu(g) === r); }
   const v = q.get('v') === 'map' ? 'map' : r ? 'list' : null;   // 지역 버튼은 목록으로, 공고지도는 지도로
   if (v) { view = v; paintViewSeg(); }
+  if (isStaged()) { $('.rail').classList.add('open'); $('#railToggle').setAttribute('aria-expanded', 'true'); }
 }
 function showApp() {
   $('#setup').hidden = true;
@@ -2053,6 +2061,13 @@ $('#map').addEventListener('keydown', (e) => {
     $(`#map .bld[data-gu="${CSS.escape(g)}"]`)?.focus();   // 다시 그려도 키보드 위치를 잃지 않게
   }
 });
+
+$('#stageGo').onclick = () => {
+  const q = new URLSearchParams(location.search);
+  q.set('go', '1');
+  history.pushState(null, '', `?${q}${location.hash}`);   // 뒤로 가기는 필터 고르기로 돌아간다
+  renderCards(); window.scrollTo(0, 0);
+};
 
 $('#railToggle').onclick = () => {
   const open = $('.rail').classList.toggle('open');
