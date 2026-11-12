@@ -824,7 +824,7 @@ function cardOf(l, a) {
       <div class="kv">
         <div><span>${a.rental ? '보증금' : '분양가'}</span><b>${a.minPrice != null ? `${eok(a.minPrice)}${a.maxPrice !== a.minPrice ? ` ~ ${eok(a.maxPrice)}` : ''}` : '공고문 참조'}</b></div>
         <div><span>${a.rental ? '월임대료' : '평당가'}</span><b>${a.rental
-          ? (a.minMonthly != null ? `${num(a.minMonthly)}만원${a.maxMonthly !== a.minMonthly ? ` ~ ${num(a.maxMonthly)}` : ''}` : '—')
+          ? (a.minMonthly != null ? `${num(a.minMonthly)}${a.maxMonthly !== a.minMonthly ? `~${num(a.maxMonthly)}` : ''}만원` : '공고문 참조')
           : (a.pyeong ? `${num(a.pyeong)}만원` : '—')}</b></div>
         <div><span>전용면적</span><b>${a.minArea != null ? `${a.minArea} ~ ${a.maxArea}㎡` : '—'}</b></div>
         ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}</b></div>` : ''}

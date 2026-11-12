@@ -1,7 +1,7 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=8c381741';
-import * as Std from './standards.js?v=8c381741';
-import * as Rank from './rank.js?v=8c381741';
+import * as Sync from './sync.js?v=7f468495';
+import * as Std from './standards.js?v=7f468495';
+import * as Rank from './rank.js?v=7f468495';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -824,7 +824,7 @@ function cardOf(l, a) {
       <div class="kv">
         <div><span>${a.rental ? '보증금' : '분양가'}</span><b>${a.minPrice != null ? `${eok(a.minPrice)}${a.maxPrice !== a.minPrice ? ` ~ ${eok(a.maxPrice)}` : ''}` : '공고문 참조'}</b></div>
         <div><span>${a.rental ? '월임대료' : '평당가'}</span><b>${a.rental
-          ? (a.minMonthly != null ? `${num(a.minMonthly)}만원${a.maxMonthly !== a.minMonthly ? ` ~ ${num(a.maxMonthly)}` : ''}` : '—')
+          ? (a.minMonthly != null ? `${num(a.minMonthly)}${a.maxMonthly !== a.minMonthly ? `~${num(a.maxMonthly)}` : ''}만원` : '공고문 참조')
           : (a.pyeong ? `${num(a.pyeong)}만원` : '—')}</b></div>
         <div><span>전용면적</span><b>${a.minArea != null ? `${a.minArea} ~ ${a.maxArea}㎡` : '—'}</b></div>
         ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}</b></div>` : ''}
