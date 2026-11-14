@@ -536,7 +536,8 @@ function cutlineFor(l) {
 function renderMeCard() {
   const box = $('#meCard');
   if (!profile.birthYm) {
-    box.innerHTML = `<p class="me-empty">아래 <b>내 조건</b>을 넣으면 공고마다 맞춤도와 자격을 계산합니다.</p>`;
+    const guest = Sync.enabled() && !Sync.user();
+    box.innerHTML = `<p class="me-empty">${guest ? '로그인하고 ' : ''}아래 <b>내 조건</b>을 넣으면 공고마다 맞춤도와 자격을 계산합니다.</p>`;
     return;
   }
   const s = totalScore(profile);
@@ -1764,6 +1765,7 @@ let alertEmail = localStorage.getItem('cheongyak.alertEmail') || '';
 let syncTimer = null;
 
 function renderAuth(u) {
+  renderMeCard();
   $('#btnAuth').textContent = u ? Sync.displayName().split('@')[0] : '로그인';
   $('#authedBox').hidden = !u;
   $('#anonBox').hidden = !!u;
@@ -1904,7 +1906,24 @@ if ($('#btnRecollect')) $('#btnRecollect').onclick = () => {
   $('#reloadMsg').textContent = 'GitHub 작업 페이지에서 Run workflow 를 누르면 3~5분 뒤 반영됩니다.';
 };
 
-if ($('#btnProfile')) $('#btnProfile').onclick = openProfile;
+// «내 맞춤» 메뉴(내 조건·내 달력·메일 알림)는 로그인부터. 카카오·메일 로그인은 페이지를 다시 열기 때문에
+// 누른 메뉴를 sessionStorage 에 적어 두고, 로그인되어 돌아오면 이어서 연다.
+function needLogin(what) {
+  if (!Sync.enabled() || Sync.user()) return false;
+  try { sessionStorage.setItem('cheongyak.afterLogin', what); } catch { /* 못 남겨도 로그인 창은 연다 */ }
+  openAuth();
+  return true;
+}
+function resumeAfterLogin() {
+  let what = null;
+  try { what = sessionStorage.getItem('cheongyak.afterLogin'); sessionStorage.removeItem('cheongyak.afterLogin'); } catch { return; }
+  if (!what) return;
+  $('#authModal').hidden = true;
+  if (what === 'profile') openProfile();
+  else if (what === 'mail') openMail();
+  else if (what === 'calendar' && view !== 'calendar') $('.me-menu [data-view="calendar"]')?.click();
+}
+if ($('#btnProfile')) $('#btnProfile').onclick = () => needLogin('profile') || openProfile();
 
 if ($('#pOwnedBefore')) $('#pOwnedBefore').onclick = (e) => {
   const b = e.target.closest('.chip');
@@ -1924,7 +1943,7 @@ if ($('#pIncomeKind')) $('#pIncomeKind').onclick = (e) => {
   profile.incomeKind = b.dataset.kind;
   renderIncomeSrc();
 };
-$('#btnMail').onclick = openMail;
+$('#btnMail').onclick = () => needLogin('mail') || openMail();
 $('#btnAuth').onclick = openAuth;
 
 $('#btnMagic').onclick = async () => {
@@ -2006,6 +2025,7 @@ $('#fSearchClear').onclick = () => { $('#fSearch').value = ''; filters.q = ''; $
 
 for (const b of document.querySelectorAll('[data-view]')) {
   b.onclick = () => {
+    if (b.dataset.view === 'calendar' && view !== 'calendar' && needLogin('calendar')) return;
     view = view === b.dataset.view ? 'list' : b.dataset.view;   // 한 번 더 누르면 목록으로 돌아간다
     try { localStorage.setItem('cheongyak.view', view); } catch { /* 이 브라우저만의 설정이라 못 남겨도 그만 */ }
     paintViewSeg();
@@ -2195,7 +2215,7 @@ document.addEventListener('keydown', (e) => {
 (async () => {
   Sync.initAuth(async (u) => {
     renderAuth(u);
-    if (u) { try { await pullAndApply(); } catch (e) { console.warn(e.message); } }
+    if (u) { try { await pullAndApply(); } catch (e) { console.warn(e.message); } resumeAfterLogin(); }
   });
 
   if (STATIC) {
