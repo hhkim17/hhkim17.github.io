@@ -171,7 +171,6 @@ a.brand { color: inherit; text-decoration: none; }
   .topbar-actions { width: 100%; margin: 0; }
   .topbar-actions button { flex: 1 1 0; min-width: 0; padding: 0 8px; }
   .topbar-actions .icon-btn { flex: 0 0 38px; }
-  .wide-only { display: none; }   /* 휴대폰에서는 «내 조건»만 — 아이콘 셋과 버튼 셋이 한 줄에 들어가게 */
 }
 
 /* ── 레이아웃 ──────────────────────────────── */
@@ -218,7 +217,24 @@ a.brand { color: inherit; text-decoration: none; }
 
 /* 내 가점 — 한 줄 요약. 조건이 없으면 넣으라는 안내만 */
 .me-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin-bottom: 14px; }
-.me-empty { margin: 0 0 10px; font-size: 13px; color: var(--text-2); }
+.me-empty { margin: 0; font-size: 13px; color: var(--text-2); }
+/* 내 맞춤 메뉴 — 가점 카드 아래. 나에 관한 것(조건·달력·메일)은 여기에 모은다 */
+.me-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.me-menu button {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 2px 8px;
+  background: var(--bg-3); border-color: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.me-menu button:hover { background: var(--accent-soft); color: var(--accent); }
+.me-menu button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.me-menu .ic { width: 20px; height: 20px; }
+/* 지도는 지역 고르기와 한 묶음 — 지역 칩 바로 아래 */
+.map-link {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; padding: 7px 10px;
+  background: transparent; border: 1px dashed var(--line); color: var(--text-2); font-size: 13px; font-weight: 600;
+}
+.map-link:hover { border-style: solid; border-color: var(--accent); color: var(--accent); }
+.map-link[aria-pressed="true"] { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); }
+.map-link .ic { width: 17px; height: 17px; }
 .me-line { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--text-2); }
 .me-line b { font: 700 var(--n-m)/1 var(--num); color: var(--accent); font-variant-numeric: tabular-nums; }
 .me-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -313,7 +329,7 @@ a.brand { color: inherit; text-decoration: none; }
 .layout[data-stage="setup"] .chips { gap: 6px; }
 .layout[data-stage="setup"] .chips.scroll { max-height: none; overflow: visible; }
 .layout[data-stage="setup"] .chip { font-size: 13.5px; padding: 7px 12px; }
-.layout[data-stage="setup"] #fRegion.seg { max-width: 300px; }
+.layout[data-stage="setup"] #fRegion.seg, .layout[data-stage="setup"] .map-link { max-width: 300px; }
 .layout[data-stage="setup"] #fRegion.seg .chip { padding: 8px 0; }
 .layout[data-stage="setup"] .rail-body > .toggle { padding: 6px 0 6px calc(var(--lab) + 20px); font-size: 13.5px; position: relative; }
 .layout[data-stage="setup"] .rail-body > .toggle:first-of-type { padding-top: 20px; }

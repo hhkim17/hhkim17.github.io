@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=2dac0ca7';
-import * as Std from './standards.js?v=2dac0ca7';
-import * as Rank from './rank.js?v=2dac0ca7';
-import * as Watch from './watch.js?v=2dac0ca7';
+import * as Sync from './sync.js?v=2f93b502';
+import * as Std from './standards.js?v=2f93b502';
+import * as Rank from './rank.js?v=2f93b502';
+import * as Watch from './watch.js?v=2f93b502';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -534,9 +534,7 @@ function cutlineFor(l) {
 function renderMeCard() {
   const box = $('#meCard');
   if (!profile.birthYm) {
-    box.innerHTML = `<p class="me-empty">내 조건을 넣으면 공고마다 맞춤도와 자격을 계산합니다.</p>
-      <button type="button" class="ghost small" data-open-profile>내 조건 설정</button>`;
-    box.querySelector('[data-open-profile]').onclick = openProfile;
+    box.innerHTML = `<p class="me-empty">아래 <b>내 조건</b>을 넣으면 공고마다 맞춤도와 자격을 계산합니다.</p>`;
     return;
   }
   const s = totalScore(profile);
