@@ -692,7 +692,15 @@ function clearlyIneligible(l, a) {
 const isRecruit = (l) => !l.noticeKind || l.noticeKind === '모집';
 // 서류심사 대상자 발표는 진행 상태 칩으로 따로 고르므로 이 토글과 무관하게 통과시킨다
 const visibleKind = (l) => filters.showAnnouncements || isRecruit(l) || isDocsNotice(l);
-const passesTarget = (l) => !filters.target.length || TARGETS.some((t) => filters.target.includes(t.key) && offersTarget(l, t));
+// «대상»은 «나는 청년이다»처럼 고른다. 그 계층 전용·우대 공고와 누구나 넣는 공고는 남기고,
+// 다른 계층만 받는 공고(청년이면 «신혼·신생아 매입임대», «다자녀 전세임대», «신혼희망타운» 등)만 뺀다.
+const OTHER_ONLY = [...TARGETS.map((t) => t.re), /고령자|어르신/];
+const passesTarget = (l) => {
+  if (!filters.target.length) return true;
+  if (TARGETS.some((t) => filters.target.includes(t.key) && offersTarget(l, t))) return true;
+  const text = `${l.name ?? ''} ${l.kindLabel ?? ''} ${l.subType ?? ''}`;
+  return !OTHER_ONLY.some((re) => re.test(text));
+};
 
 /** 검색은 공고명·자치구·유형·주소·시행사를 한꺼번에 본다 */
 const haystack = (l) =>
