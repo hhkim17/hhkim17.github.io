@@ -1,5 +1,6 @@
 // 스크랩한 공고의 일정을 달력 구독 파일(.ics)로 내준다.
-// 구글 캘린더에 이 주소를 「URL로 추가」하면 구글이 몇 시간마다 다시 읽어 간다.
+// 구글 캘린더에 이 주소를 「URL로 추가」하면 구글이 몇 시간마다 다시 읽어 간다(구글이 정하며 앞당길 수 없다).
+// 이 파일은 요청 때마다 profiles.scraps 를 새로 읽어 만들므로, 늦어지는 건 달력 앱이 다시 읽는 간격뿐이다.
 //   GET /functions/v1/calendar?t=<32자리 토큰>
 // Supabase 대시보드 → Edge Functions 에 이 파일 그대로 올리고, JWT 검증은 끈다(구글은 로그인 헤더를 못 보낸다).
 // 토큰은 profiles.cal_token 이고, 사이트의 「내 달력」에서 만들고 바꾼다.
@@ -63,7 +64,7 @@ export function buildIcs(listings, scrapIds, now = new Date()) {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//seoul-gyeonggi-cheongyak//calendar//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'X-WR-CALNAME:청약 스크랩 일정', 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H',
+    'X-WR-CALNAME:청약 스크랩 일정', 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT15M', 'X-PUBLISHED-TTL:PT15M',   // 달력 앱에 «15분마다 다시 읽어 달라»는 힌트
   ];
   for (const id of scrapIds) {
     const l = byId.get(id);
@@ -110,7 +111,7 @@ async function handle(req) {
     headers: {
       'content-type': 'text/calendar; charset=utf-8',
       'content-disposition': 'inline; filename="cheongyak.ics"',
-      'cache-control': 'private, max-age=900',
+      'cache-control': 'no-cache',   // 스크랩을 바꾸면 다음 요청에 바로 반영되게 — 중간 캐시가 붙들지 않게
     },
   });
 }
