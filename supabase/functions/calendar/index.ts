@@ -23,6 +23,7 @@ function windows(l) {
 export function eventsOf(l) {
   const items = [
     ...windows(l).map((x) => ({ lbl: x.label, from: x.from, to: x.to })),
+    ...(l.docsResultDate ? [{ lbl: '서류심사 대상자 발표', from: l.docsResultDate, to: l.docsResultDate }] : []),
     ...(l.docStart ? [{ lbl: '서류 제출', from: l.docStart, to: l.docEnd || l.docStart }] : []),
     ...(l.resultDate ? [{ lbl: '당첨자 발표', from: l.resultDate, to: l.resultDate }] : []),
     ...(l.contractStart ? [{ lbl: '계약', from: l.contractStart, to: l.contractEnd || l.contractStart }] : []),

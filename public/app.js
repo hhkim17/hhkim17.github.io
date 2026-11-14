@@ -241,6 +241,7 @@ function scheduleOf(l) {
   return [
     ...(l.noticeDate ? [{ lbl: '모집공고', from: l.noticeDate, to: l.noticeDate }] : []),
     ...windows(l).map((x) => ({ lbl: x.label, from: x.from, to: x.to })),
+    ...(l.docsResultDate ? [{ lbl: '서류심사 대상자 발표', from: l.docsResultDate, to: l.docsResultDate }] : []),
     ...(l.docStart ? [{ lbl: '서류 제출', from: l.docStart, to: l.docEnd || l.docStart }] : []),
     ...(l.resultDate ? [{ lbl: '당첨자 발표', from: l.resultDate, to: l.resultDate }] : []),
     ...(l.contractStart ? [{ lbl: '계약', from: l.contractStart, to: l.contractEnd || l.contractStart }] : []),
@@ -254,6 +255,7 @@ function statusOf(l) {
   if (open) return { key: 'live', label: /접수$/.test(open.label) ? `${open.label} 중` : `${open.label} 접수 중`, until: open.to, d: dayDiff(open.to) };
   const next = w.find((x) => x.from > TODAY);
   if (next) return { key: 'soon', label: `${next.label} 예정`, until: next.from, d: dayDiff(next.from) };
+  if (l.docsResultDate && l.docsResultDate >= TODAY) return { key: 'result', label: '서류심사 대상자 발표 대기', until: l.docsResultDate, d: dayDiff(l.docsResultDate) };
   if (l.resultDate && l.resultDate >= TODAY) return { key: 'result', label: '당첨자 발표 대기', until: l.resultDate, d: dayDiff(l.resultDate) };
   // 기간이 아예 없는 상시·수시 모집만 여기 온다. 회차 일정이 있으면 위에서 갈린다.
   if (!w.length && l.alwaysOpen) return { key: 'live', label: '상시 모집 · 선착순 마감', until: null, d: null };
@@ -1510,7 +1512,7 @@ function calendarEvents() {
     if (!l) { missing++; continue; }
     for (const t of scheduleOf(l)) {
       if (t.lbl === '모집공고') continue;
-      const kind = t.lbl === '당첨자 발표' ? 'result' : t.lbl === '서류 제출' ? 'paper' : t.lbl === '계약' ? 'contract' : 'due';
+      const kind = /발표$/.test(t.lbl) ? 'result' : t.lbl === '서류 제출' ? 'paper' : t.lbl === '계약' ? 'contract' : 'due';
       if (t.from === t.to) ev.push({ date: t.from, kind, text: t.lbl, l });
       else {
         ev.push({ date: t.from, kind: 'start', text: `${t.lbl} 시작`, l });

@@ -323,10 +323,24 @@ const SOCO_VIEW = 'https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?menuNo=4
  */
 export function youthSafeSchedule(html) {
   const text = strip(String(html || ''));
-  const seg = text.match(/청약\s?신청[^■]{0,160}/);
-  if (!seg) return null;
-  const t = seg[0];
+  const item = (label) => { const seg = text.match(new RegExp(`${label}[^■]{0,160}`)); return seg ? rangeIn(seg[0]) : null; };
+  const apply = item('청약\\s?신청');
+  if (!apply) return null;
+  // 같은 [공급일정]의 뒷줄들 — «추후 개별 연락»처럼 날짜가 없으면 비워 둔다
+  const docs = item('서류\\s?심사\\s?대상자\\s?발표');
+  const result = item('당첨자\\s?발표');
+  const paper = item('서류\\s?(?:사본\\s?)?제출');
+  const contract = item('계약\\s?체결');
+  return {
+    ...apply,
+    docsResultDate: docs?.from ?? null, resultDate: result?.from ?? null,
+    docStart: paper?.from ?? null, docEnd: paper?.to ?? null,
+    contractStart: contract?.from ?? null, contractEnd: contract?.to ?? null,
+  };
+}
 
+/** «‘26. 09. 30. (수) 09:00 ~ 10. 05. (월) 23:00» 같은 한 줄에서 시작·끝 날짜. 끝은 연도를 생략하기도 한다 */
+function rangeIn(t) {
   const m = t.match(/['‘’ʼ]?\s*(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/);
   if (!m) return null;
   const y = 2000 + Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
@@ -374,6 +388,9 @@ export async function scrapeYouthSafe({ pages = 3 } = {}) {
         noticeDate: r.optn1 || null,          // 공고일
         receiptStart: sched?.from || r.optn4 || null,
         receiptEnd: sched?.to || null,
+        docsResultDate: sched?.docsResultDate || null, resultDate: sched?.resultDate || null,
+        docStart: sched?.docStart || null, docEnd: sched?.docEnd || null,
+        contractStart: sched?.contractStart || null, contractEnd: sched?.contractEnd || null,
         operator: strip(String(r.optn3 || '')), // 사업주체
         url: SOCO_VIEW + r.boardId,
         // 첫 첨부가 대개 모집공고문 PDF 다 — 이름은 목록에 없어 화면에는 싣지 않고 임대료 읽기에만 쓴다
