@@ -356,7 +356,9 @@ a.brand { color: inherit; text-decoration: none; }
 .content[data-view="calendar"] .viewbar { justify-content: flex-end; }
 .calendar { --due: var(--signal); --paper: var(--warn); --result: var(--accent); --contract: var(--text-2); }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 10px; }
-.cal-nav { display: flex; align-items: center; gap: 6px; }
+.cal-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cal-nav button { white-space: nowrap; }   /* 좁은 화면에서 «이번 달»이 두 줄로 꺾여 상자 밖으로 나가지 않게 — 버튼째 다음 줄로 */
+@media (max-width: 560px) { .cal-nav h3 { min-width: 0; flex: 1; } }
 .cal-nav h3 { font: 700 var(--n-m)/1 var(--num); min-width: 128px; text-align: center; font-variant-numeric: tabular-nums; }
 .cal-nav .ghost.small { height: 30px; display: inline-grid; place-items: center; }
 .cal-nav .ic { width: 15px; height: 15px; }
