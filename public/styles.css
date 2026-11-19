@@ -2,17 +2,17 @@
    선은 1px 한 가지, 모서리는 4px 한 가지, 큰 숫자는 세 크기(44 · 24 · 15)만 쓴다. */
 :root {
   color-scheme: light only;
-  --bg: #e3e7e5; --bg-2: #fcfdfc; --bg-3: #eef1ef;
-  --line: #c6cecb; --line-soft: #dce1de;
+  --bg: #e3e8e3; --bg-2: #fcfdfc; --bg-3: #eef2ee;
+  --line: #c6d0c7; --line-soft: #dbe2dc;
   --text: #16201e; --text-1: var(--text); --text-2: #3d4946; --text-3: #56625f;
-  --accent: #0f5c4e; --accent-soft: #dbeae4; --on-accent: #fff;
+  --accent: #1e4d2b; --accent-soft: #e0ebe2; --on-accent: #fff;
   --good: #1f6b3d; --good-soft: #e0eee4;
   --warn: #855600; --warn-soft: #f5eacd;
-  --hot: #b03a17; --hot-soft: #f8e1d8;
-  --signal: #c2471a; --on-signal: #fff;
-  --slab: #d3e3dc; --slab-ink: #0f5c4e;
-  --near: #f6e0d4; --near-ink: #9e3a14;
-  --bar: #0f5c4e; --on-bar: #fff; --on-bar-2: rgb(255 255 255 / .74);
+  --hot: #a8231c; --hot-soft: #f6dedb;
+  --signal: #b3261e; --on-signal: #fff;
+  --slab: #d3e3d6; --slab-ink: #163a20;
+  --near: #f5dad7; --near-ink: #8c1d18;
+  --bar: #163a20; --on-bar: #fff; --on-bar-2: rgb(255 255 255 / .74);
   --scrim: rgb(16 24 22 / .38);
   --lift: 0 10px 28px rgb(16 24 22 / .16), 0 2px 6px rgb(16 24 22 / .08);
   --r: 4px;
@@ -151,7 +151,7 @@ a.brand { color: inherit; text-decoration: none; }
 .logo svg { width: 20px; height: 20px; }
 .topbar h1 { font-size: 15.5px; white-space: nowrap; }
 .topbar .logo-word { font: 700 27px/1 "Gaegu", var(--sans); letter-spacing: 0; }
-.topbar .logo-word .nado { color: #a9e2cf; }
+.topbar .logo-word .nado { color: #b5d9bd; }
 .status { margin: 1px 0 0; font-size: 11.5px; color: var(--on-bar-2); white-space: nowrap; }
 .searchbar { flex: 1; max-width: 560px; display: flex; gap: 6px; align-items: center; }
 .searchbar input { height: 38px; padding: 0 12px; background: rgb(255 255 255 / .13); border-color: transparent; color: var(--on-bar); }
