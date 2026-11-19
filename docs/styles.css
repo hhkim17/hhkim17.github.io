@@ -204,6 +204,9 @@ a.brand { color: inherit; text-decoration: none; }
 #fRegion.seg .chip.on + .chip.on { border-left-color: color-mix(in srgb, var(--on-accent) 55%, var(--accent)); }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .chips.scroll { max-height: 172px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+/* 휴대폰은 필터를 펼쳐서 보므로 구·시 칩을 상자 안에 가두지 않는다 — 아래에 더 있는지 안 보였다 */
+@media (max-width: 900px) { .chips.scroll { max-height: none; overflow: visible; } }
+.score-out:empty, .src-guide:empty { display: none; }
 .chip {
   font-size: 12.5px; padding: 4px 9px; border-radius: var(--r);
   background: var(--bg-2); border: 1px solid var(--line); color: var(--text-2);
@@ -565,7 +568,21 @@ th { color: var(--text-3); font-weight: 600; font-size: 12px; border-bottom-colo
 th:first-child, td:first-child { text-align: left; }
 tr.fit td { background: var(--good-soft); }
 tr.over td:nth-child(n+4) { color: var(--text-3); }
-.tablewrap { overflow-x: auto; }
+.tablewrap {
+  overflow-x: auto;
+  /* 옆으로 더 있으면 그쪽 가장자리에 그림자 — 끝까지 넘기면 사라진다 (휴대폰에서 «내 예산» 칸이 숨어 있던 문제) */
+  background:
+    linear-gradient(to right, var(--bg-2) 30%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--bg-2) 30%, transparent) right / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .16), transparent) right / 12px 100% no-repeat scroll;
+}
+@media (max-width: 560px) {
+  .drawer-panel { padding: 20px 16px 36px; }
+  .tablewrap table { font-size: 12px; }
+  .tablewrap :is(th, td) { padding: 7px 4px; }
+  .tablewrap td:first-child { white-space: normal; word-break: keep-all; min-width: 5.5em; }   /* 긴 주택형 이름은 줄바꿈 */
+}
 
 .timeline { display: flex; flex-direction: column; }
 .tl { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: start; padding: 7px 0; position: relative; }
