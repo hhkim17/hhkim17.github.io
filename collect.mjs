@@ -180,6 +180,7 @@ export async function collectListings(key) {
   const listings = [...byTitle.values()]
     .filter((l) => {
       const lh = isMyhome(l.kind) && lhOf(l);
+      if (lh) (lh.mergedIds ||= []).push(l.id);   // 상태 점검이 '사라진 공고'로 세지 않게
       // 마이홈은 단지마다 한 줄이다 — 단지가 하나뿐일 때만 그 세대수가 공고 전체 세대수다
       if (lh && [...seen.values()].filter((x) => isMyhome(x.kind) && plain(x) === plain(l)).length === 1) lh.totalUnits ??= l.totalUnits;
       return !lh;

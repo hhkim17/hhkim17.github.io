@@ -55,8 +55,10 @@ export function assess(prev, next) {
   const issues = [];
   const add = (level, text) => issues.push({ level, text });
 
-  const before = prev?.listings ?? [];
   const after = next.listings ?? [];
+  // 다른 공고에 합쳐진 것(마이홈이 다시 실은 LH 공고)은 사라진 게 아니다
+  const merged = new Set(after.flatMap((l) => l.mergedIds || []));
+  const before = (prev?.listings ?? []).filter((l) => !merged.has(l.id));
 
   // ── 1. 출처별 생사 ────────────────────────────────────────────────
   // 마감으로 사라진 건 고장이 아니므로, 아직 살아 있어야 할 공고만 센다

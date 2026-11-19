@@ -16,6 +16,11 @@ assert.deepStrictEqual(assess(prev(mixed), { listings: others }).carryKinds, ['R
 const closed = [...others, ...Array(14).fill(row('HUG', PAST))];
 assert.deepStrictEqual(assess(prev(closed), { listings: others }).carryKinds, []);
 
+// LH 공고에 합쳐진 마이홈 공고는 사라진 게 아니다
+const mh = Array.from({ length: 6 }, (_, i) => ({ id: `MH${i}`, kind: 'MYHOME_SALE', receiptEnd: FUTURE }));
+const lhRow = { kind: 'LH_SALE', receiptEnd: FUTURE, mergedIds: mh.map((r) => r.id) };
+assert.deepStrictEqual(assess(prev([...others, ...mh]), { listings: [...others, lhRow] }).carryKinds, []);
+
 // 원래 몇 건 안 되던 종류는 0이어도 고장이 아니다
 const small = [...others, row('RENT', FUTURE), row('RENT', FUTURE)];
 assert.deepStrictEqual(assess(prev(small), { listings: others }).carryKinds, []);

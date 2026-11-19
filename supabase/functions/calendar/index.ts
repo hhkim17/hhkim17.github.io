@@ -78,7 +78,7 @@ export function buildIcs(listings, scrapIds, now = new Date()) {
         `DTSTART;VALUE=DATE:${ymd(e.date)}`,
         `DTEND;VALUE=DATE:${ymd(nextDay(e.date))}`,
         fold(`SUMMARY:${escText(`${e.text} · ${l.name}`)}`),
-        fold(`DESCRIPTION:${escText(`${[l.gu, l.kindLabel].filter(Boolean).join(' · ')}\n자세히 보기: ${link}`)}`),
+        fold(`DESCRIPTION:${escText(`${[l.gus?.join("·") || l.gu, l.kindLabel].filter(Boolean).join(' · ')}\n자세히 보기: ${link}`)}`),
         fold(`URL:${link}`),
         'TRANSP:TRANSPARENT',
         'END:VEVENT',
