@@ -254,8 +254,13 @@ a.brand { color: inherit; text-decoration: none; }
 .corner-tab .n { font: 600 var(--n-s)/1 var(--num); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .corner-tab.on .n { color: var(--accent); }
 .corner-tab.empty { color: var(--text-3); opacity: .6; }
+/* 휴대폰: 옆으로 넘기는 탭은 오른쪽에 뭐가 더 있는지 안 보인다 — 칩으로 줄바꿈해 전부 보이게, 0건 종류는 감춘다 */
 @media (max-width: 900px) {
-  .corners { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 10px; padding: 0 12px; }
+  .corners { gap: 6px; border-bottom: 0; }
+  .corner-tab { padding: 6px 10px; font-size: 13px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); box-shadow: none; }
+  .corner-tab:hover { box-shadow: none; }
+  .corner-tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); box-shadow: none; }
+  .corner-tab.empty:not(.on) { display: none; }
 }
 .corner-desc { margin: 0 0 14px; font-size: 12.5px; color: var(--text-3); }
 
