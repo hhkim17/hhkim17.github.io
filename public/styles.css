@@ -8,10 +8,10 @@
   --accent: #1e4d2b; --accent-soft: #e0ebe2; --on-accent: #fff;
   --good: #1f6b3d; --good-soft: #e0eee4;
   --warn: #855600; --warn-soft: #f5eacd;
-  --hot: #9c3b33; --hot-soft: #f4e3e0;
-  --signal: #a8443a; --on-signal: #fff;
+  --hot: #a22f27; --hot-soft: #f5e0dd;
+  --signal: #ae3529; --on-signal: #fff;
   --slab: #d3e3d6; --slab-ink: #163a20;
-  --near: #f3e0dc; --near-ink: #873229;
+  --near: #f4ddd9; --near-ink: #8a2820;
   --bar: #163a20; --on-bar: #fff; --on-bar-2: rgb(255 255 255 / .74);
   --scrim: rgb(16 24 22 / .38);
   --lift: 0 10px 28px rgb(16 24 22 / .16), 0 2px 6px rgb(16 24 22 / .08);
