@@ -309,7 +309,6 @@ a.brand { color: inherit; text-decoration: none; }
 .layout[data-stage="setup"] :is(.viewbar, #cards, #empty, #map, #calendar, #sources, .corner-desc) { display: none !important; }
 .layout[data-stage="setup"] .stage { display: block; margin: 18px 0 22px; }
 .stage h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 6px; }
-.stage p { color: var(--text-2); font-size: 14.5px; }
 
 /* 한 장의 양식: 왼쪽 칸 이름, 오른쪽 칸 선택지. 공고 종류(본문)와 나머지(왼쪽 바)를 한 카드처럼 잇는다 */
 .layout[data-stage="setup"] .corners {
