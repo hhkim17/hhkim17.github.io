@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=12573126';
-import * as Std from './standards.js?v=12573126';
-import * as Rank from './rank.js?v=12573126';
-import * as Watch from './watch.js?v=12573126';
+import * as Sync from './sync.js?v=c1913d66';
+import * as Std from './standards.js?v=c1913d66';
+import * as Rank from './rank.js?v=c1913d66';
+import * as Watch from './watch.js?v=c1913d66';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1717,7 +1717,8 @@ async function renderMap() {
       ${panel('gyeonggi', '경기', SHAPES.gyeonggi)}
     </div>
     <p class="fineprint map-note">구·시를 누르면 아래 목록이 그곳 공고로 좁혀집니다. 다시 누르면 풀립니다.
-      ${noGu ? `서울 전역·경기남부처럼 여러 구·시에서 모집하거나 공고에 위치가 없는 ${noGu}건은 지도에 없고 목록에만 있습니다.` : ''}
+      여러 구·시에 단지가 있는 공고는 그곳마다 하나씩 셉니다.
+      ${noGu ? `전세임대처럼 정해진 단지가 없거나 위치를 알 수 없는 ${noGu}건은 지도에 없고 목록에만 있습니다.` : ''}
       경계: 통계청 SGIS(2018), 공공누리 제1유형.</p>`;
 }
 
