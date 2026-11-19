@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=1be9118e';
-import * as Std from './standards.js?v=1be9118e';
-import * as Rank from './rank.js?v=1be9118e';
-import * as Watch from './watch.js?v=1be9118e';
+import * as Sync from './sync.js?v=ead75b9b';
+import * as Std from './standards.js?v=ead75b9b';
+import * as Rank from './rank.js?v=ead75b9b';
+import * as Watch from './watch.js?v=ead75b9b';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
