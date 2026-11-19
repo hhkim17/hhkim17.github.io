@@ -31,7 +31,7 @@ export function makeMatcher(watch, gyeonggiSi) {
     // 자치구를 알 수 없는 공고(게시판 수집분 등)는 지역 필터로 걸러내지 않는다.
     // 구·시는 같은 지역 안에서만 좁힌다 — 강남구를 고른 채 경기를 켜도 경기 공고가 와야 한다
     const gusHere = gus.filter((g) => (gyeonggiSi.includes(g) ? '경기' : '서울') === (l.region || '서울'));
-    if (gusHere.length && l.gu && !gusHere.includes(l.gu)) return false;
+    if (gusHere.length && l.gu && !(l.gus?.length ? l.gus : [l.gu]).some((g) => gusHere.includes(g))) return false;
 
     const models = l.models || [];
     const rental = RENTAL.has(l.kind);

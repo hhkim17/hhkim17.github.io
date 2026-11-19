@@ -99,6 +99,9 @@ const householdSize = () => Math.max(1, Number(profile.householdCount) || (Numbe
 const myAgeYears = () => (profile.birthYm ? Math.floor(yearsBetween(`${profile.birthYm}-01`) ?? 0) : null);
 
 // 임대 공고는 분양가가 아니라 보증금·월세로 읽어야 한다
+// 여러 단지를 한 번에 모집하는 공고는 단지가 있는 구·시를 모두 가진다
+const gusOf = (l) => (l.gus?.length ? l.gus : l.gu ? [l.gu] : []);
+const guLabel = (l) => (l.gus?.length > 1 ? l.gus.join('·') : l.gu);
 const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG', 'YOUTHSAFE'];   // 청년안심주택(민간임대)도 임대다
 const isRental = (l) => RENTAL_KINDS.includes(l.kind);
 
@@ -403,7 +406,7 @@ function analyze(l) {
 
   // 지역 (15)
   if (!profile.gu.length) score += 9;
-  else if (l.gu && profile.gu.includes(l.gu)) { score += 15; reasons.push({ t: `관심 자치구 · ${l.gu}` }); }
+  else if (gusOf(l).some((g) => profile.gu.includes(g))) { score += 15; reasons.push({ t: `관심 자치구 · ${gusOf(l).filter((g) => profile.gu.includes(g)).join('·')}` }); }
 
   // 자격 / 당첨 가능성 (40) — 신청할 수 있는지가 가장 중요하다
   if (eligibleSpecial.length) {
@@ -500,7 +503,7 @@ const RESIDENCY_YEARS_SPECULATIVE = 2;
 function residencyOf(l) {
   const region = l.region || '서울';
   if (profile.residence !== region) return { ok: false, why: '다른 지역 공고' };
-  if (region === '경기' && profile.residenceCity && l.gu && profile.residenceCity !== l.gu) return { ok: false, why: `${profile.residenceCity} 거주 · 다른 시·군 공고` };
+  if (region === '경기' && profile.residenceCity && l.gu && !gusOf(l).includes(profile.residenceCity)) return { ok: false, why: `${profile.residenceCity} 거주 · 다른 시·군 공고` };
   if (l.flags?.speculative && profile.movedInYm) {
     const yrs = yearsBetween(`${profile.movedInYm}-01`) ?? 0;
     if (yrs < RESIDENCY_YEARS_SPECULATIVE) return { ok: false, short: true, why: `투기과열지구는 거주 ${RESIDENCY_YEARS_SPECULATIVE}년 이상만 해당지역 · 지금 ${Math.floor(yrs)}년 ${Math.floor((yrs % 1) * 12)}개월` };
@@ -615,7 +618,7 @@ function renderFilters() {
     renderAll();
   });
   const shown = (filters.region.length === 1 ? (filters.region[0] === '경기' ? GYEONGGI_SI : SEOUL_GU) : [...SEOUL_GU, ...GYEONGGI_SI]);
-  const gus = shown.filter((g) => listings.some((l) => l.gu === g)).map((g) => ({ key: g, label: g }));
+  const gus = shown.filter((g) => listings.some((l) => gusOf(l).includes(g))).map((g) => ({ key: g, label: g }));
   chipRow($('#fGu'), gus, filters.gu, (k) => { toggle(filters.gu, k); renderAll(); });
   // 자치구가 안 적힌 공고(대부분 SH 게시판 글)는 자치구를 고르면 조용히 빠진다.
   // 몇 건이 빠지는지 알려 주지 않으면 목록이 비어 보이는 이유를 알 수 없다.
@@ -656,7 +659,7 @@ function passesArea(l) {
   const region = l.region || '서울';
   if (!filters.region.includes(region)) return false;
   const gus = filters.gu.filter((g) => (GYEONGGI_SI.includes(g) ? '경기' : '서울') === region);
-  return !gus.length || gus.includes(l.gu);
+  return !gus.length || gusOf(l).some((g) => gus.includes(g));
 }
 
 function passesStatus(a) {
@@ -705,7 +708,7 @@ const passesTarget = (l) => {
 
 /** 검색은 공고명·자치구·유형·주소·시행사를 한꺼번에 본다 */
 const haystack = (l) =>
-  `${l.name} ${l.gu ?? ''} ${l.kindLabel ?? ''} ${l.subType ?? ''} ${l.address ?? ''} ${l.developer ?? ''} ${l.builder ?? ''}`.toLowerCase();
+  `${l.name} ${gusOf(l).join(' ')} ${l.kindLabel ?? ''} ${l.subType ?? ''} ${l.address ?? ''} ${l.developer ?? ''} ${l.builder ?? ''}`.toLowerCase();
 const matchesQuery = (l) => {
   const q = filters.q.trim().toLowerCase();
   if (!q) return true;
@@ -868,7 +871,7 @@ function cardOf(l, a) {
     <div class="card-head">
       <div class="ttl">
         <h3><i class="mark ${mark}" aria-hidden="true"></i><button type="button" class="card-open">${esc(l.name)}</button></h3>
-        <div class="where">${esc(l.gu || l.areaName || '서울')} · ${esc(l.subType || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
+        <div class="where">${esc(guLabel(l) || l.areaName || '서울')} · ${esc(l.subType || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
         <div class="badges">
       ${phase ? `<span class="badge ${st.key === 'live' ? 'live' : 'soon'}">${esc(phase)}</span>` : ''}
       <span class="badge tag">${esc(l.kindLabel)}</span>
@@ -1008,7 +1011,7 @@ function drawerHTML(l, a) {
     <button class="star${scraps.has(l.id) ? ' on' : ''}" title="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}" aria-pressed="${scraps.has(l.id)}" data-scrap="${esc(l.id)}" aria-label="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}">${ICON.star}</button>
     <button class="share" title="이 공고 링크 복사" aria-label="이 공고 링크 복사" data-share="${esc(l.id)}">${ICON.link}</button>
   </h2>
-  <p class="lead small">${esc(l.address || '')}</p>
+  <p class="lead small">${esc(l.gus?.length > 1 ? `${l.gus.join(' · ')} — ${l.gus.length}개 구·시에 단지가 있습니다` : l.address || '')}</p>
   <div class="badges" style="margin-top:10px">
     <span class="badge ${a.status.key === 'live' ? 'live' : (a.status.key === 'soon' || a.status.key === 'notice' || a.status.key === 'docs') ? 'soon' : 'done'}">${esc(a.status.label)}</span>
     <span class="badge tag">${esc(l.kindLabel)}${l.subType ? ' · ' + esc(l.subType) : ''}</span>
@@ -1631,10 +1634,12 @@ async function renderMap() {
   let noGu = 0;
   for (const { l, a } of rows) {
     if (!l.gu) { noGu++; continue; }
-    const s = (stats[l.gu] ??= { n: 0, today: 0, near: 0 });
-    s.n++;
-    if (a.status.key === 'live' && a.status.d === 0) s.today++;
-    else if (a.status.key === 'live' && a.status.d != null && a.status.d <= 3) s.near++;
+    for (const g of gusOf(l)) {
+      const s = (stats[g] ??= { n: 0, today: 0, near: 0 });
+      s.n++;
+      if (a.status.key === 'live' && a.status.d === 0) s.today++;
+      else if (a.status.key === 'live' && a.status.d != null && a.status.d <= 3) s.near++;
+    }
   }
   const max = Math.max(1, ...Object.values(stats).map((s) => s.n));
 

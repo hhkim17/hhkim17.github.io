@@ -85,7 +85,7 @@ const card = (l) => {
   const priceOf = (m) => (rental ? (m.depositManwon ?? m.priceManwon) : m.priceManwon);
   const prices = (l.models || []).map(priceOf).filter((v) => v != null);
   const areas = (l.models || []).map((m) => m.exclusiveArea).filter((a) => a != null);
-  const line = [l.gu, l.kindLabel, l.totalUnits ? `${l.totalUnits.toLocaleString('ko-KR')}세대` : null].filter(Boolean).join(' · ');
+  const line = [l.gus?.join('·') || l.gu, l.kindLabel, l.totalUnits ? `${l.totalUnits.toLocaleString('ko-KR')}세대` : null].filter(Boolean).join(' · ');
   const money = prices.length
     ? `${rental ? '보증금' : '분양가'} ${eok(Math.min(...prices))}${Math.max(...prices) !== Math.min(...prices) ? ` ~ ${eok(Math.max(...prices))}` : ''}`
     : '금액은 공고문 참조';
@@ -115,7 +115,7 @@ function buildText(hits) {
       const priceOf = (m) => (rental ? (m.depositManwon ?? m.priceManwon) : m.priceManwon);
       const prices = (l.models || []).map(priceOf).filter((v) => v != null);
       lines.push(`  · ${l.name}`);
-      lines.push(`    ${[l.gu, l.kindLabel].filter(Boolean).join(' / ')}` +
+      lines.push(`    ${[l.gus?.join('·') || l.gu, l.kindLabel].filter(Boolean).join(' / ')}` +
         (prices.length ? ` / ${rental ? '보증금' : '분양가'} ${eok(Math.min(...prices))}~` : '') +
         (l.receiptStart ? ` / 접수 ${l.receiptStart}` : ' / 일정은 공고문 확인'));
       if (l.noticeUrl) lines.push(`    ${l.noticeUrl}`);

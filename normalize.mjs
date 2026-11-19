@@ -46,6 +46,18 @@ export function addressFrom(text) {
   return m ? `${m[1]} ${m[2]}` : null;
 }
 
+/** 공고문 속 단지 주소에서 구·시를 모두 모은다 — 여러 단지를 한 공고로 모집할 때.
+ *  우편번호가 붙었거나 접수처·본부·사무실로 소개된 주소는 단지가 아니라서 뺀다. */
+const OFFICE_BEFORE = /접수|우편|오시는/, OFFICE_AFTER = /공사|본부|본사|센터|조합|사무실/;
+export function gusFrom(text) {
+  const t = s(text), out = [];
+  for (const m of t.matchAll(/(?<!\d{5}\s*)(?:서울(?:특별)?시?|경기도?)\s*([가-힣]{1,4}[시군구])\s+[가-힣0-9]/g)) {
+    const office = OFFICE_BEFORE.test(t.slice(Math.max(0, m.index - 20), m.index)) || OFFICE_AFTER.test(t.slice(m.index, m.index + 50));
+    if ((SEOUL_GU.includes(m[1]) || GYEONGGI_SI.includes(m[1])) && !out.includes(m[1]) && !office) out.push(m[1]);
+  }
+  return out;
+}
+
 export function guFromAddress(addr) {
   const a = s(addr);
   const gg = a.match(/경기(?:도)?\s*([가-힣]{1,4}[시군])/);

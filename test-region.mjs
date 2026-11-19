@@ -1,6 +1,6 @@
 // 지역 판정과 예치금 자가 점검: node test-region.mjs
 import assert from 'node:assert/strict';
-import { guFromAddress, regionOf, addressFrom } from './normalize.mjs';
+import { guFromAddress, regionOf, addressFrom, gusFrom } from './normalize.mjs';
 import { depositFor, judgeRank } from './rank.mjs';
 
 assert.equal(guFromAddress('경기도 수원시 장안구 정자동'), '수원시');
@@ -37,4 +37,7 @@ assert.equal(judgeRank(reg, { ...full, wonRecently: 'yes' }, 84).rank, 2);
 assert.equal(judgeRank(apt, { ...full, householdHead: 'no' }, 84).rank, 1);   // 규제지역이 아니면 상관없다
 const pubReg = { kind: 'APT', kindLabel: '국민', flags: { regulated: true } };
 assert.equal(judgeRank(pubReg, { accountYears: 3, payments: 30, householdHead: 'no' }, 59).rank, 2);
+// 여러 단지 공고: 단지 주소는 모두, 사옥·접수처 주소는 뺀다
+assert.deepEqual(gusFrom('중랑구 양원S1 92 서울 중랑구 망우동 양원역로 92 동작구 대방 서울 동작구 여의대방로 44길 금천구 독산 서울 금천구 한내로 69-15'), ['중랑구', '동작구', '금천구']);
+assert.deepEqual(gusFrom('주소 : 서울특별시 은평구 통일로 943 06336 서울특별시 강남구 개포로 621 우편접수처 : 서울시 영등포구 영등포로 143 주소 경기도 성남시 분당구 성남대로 LH 경기남부지역본부'), ['은평구']);
 console.log('지역 판정 통과');

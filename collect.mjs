@@ -172,7 +172,17 @@ export async function collectListings(key) {
     if (!prev || (l.noticeDate || '') > (prev.noticeDate || '')) byTitle.set(k, l);
   }
 
+  // 마이홈포털은 LH 공고를 다시 싣는다 — LH 에서 직접 받은 것이 있으면 그쪽만 남긴다
+  const plain = (l) => String(l.name).replace(/\[?\s*정정\s*공고\s*\]?/g, '').replace(/\s+/g, '');
+  const lhRows = [...byTitle.values()].filter((l) => isLh(l.kind));
+  const lhOf = (l) => lhRows.find((x) => plain(x) === plain(l) || (x.panId && String(l.noticeUrl).includes(`panId=${x.panId}`)));
+
   const listings = [...byTitle.values()]
+    .filter((l) => {
+      const lh = isMyhome(l.kind) && lhOf(l);
+      if (lh) lh.totalUnits ??= l.totalUnits;
+      return !lh;
+    })
     .map((l) => {
       const region = N.regionOf(l);
       // 공고명에서 짐작한 구·시가 지역과 어긋나면 비워 둔다 (필터에서 엉뚱한 곳에 잡히지 않게)
@@ -345,13 +355,16 @@ const needsRent = (l) => RENT_KINDS.has(l.kind) && !l.rent && !(l.models || []).
 
 /** 공고문 PDF 를 한 번 읽어 소득·자산 기준과 임대조건(보증금·월임대료)을 함께 뽑는다 */
 // 읽을 수 있는 첨부 — 문서뷰어 주소는 PDF 가 아니라서 빼고, 원본 주소(file)가 있으면 그것을 쓴다 (SH)
+// 공고명에 구·시가 없는 공공 공고(«2026년 서울특별시 영구임대주택…»)는 여러 단지를 한꺼번에 모집한다
+const WIDE_KINDS = new Set(['LH_RENT', 'LH_SALE', 'MYHOME_RENT', 'MYHOME_SALE', 'SH']);
+const isWide = (l) => WIDE_KINDS.has(l.kind) && !N.guFromAddress(l.name);
 const readableFiles = (l) => (l.attachments || []).map((f) => (f.file ? { name: f.name, url: f.file } : f)).filter((f) => !f.viewer);
 
 export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice2_${listing.id}`;   // 2: 단지 위치(address)도 담는다
+  const cacheKey = `notice3_${listing.id}`;   // 3: 여러 단지의 구·시(gus)도 담는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -361,6 +374,7 @@ export async function readNoticeFromPdf(listing) {
       criteria: c ? { ...c, from: `공고문 ${pdf.name}` } : null,
       rent: extractRent(text),
       address: N.addressFrom(text),
+      gus: N.gusFrom(text),
     };
     cacheSet(cacheKey, value);
     return value;
@@ -399,7 +413,7 @@ export async function enrichMany(key, targets, onProgress) {
 
 /** 모집공고 중 기준을 아직 모르는 것만 골라 공고문을 읽는다 */
 export async function readCriteriaMany(listings, onProgress) {
-  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || !l.gu) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
+  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || !l.gu || isWide(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     && (pickNoticePdf(readableFiles(l)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
@@ -409,10 +423,14 @@ export async function readCriteriaMany(listings, onProgress) {
     if (r?.criteria && !l.criteria) { l.criteria = r.criteria; found++; }
     if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
     // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
-    const multi = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x)).length >= 2;
+    const inName = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x));
+    const multi = inName.length >= 2;
+    const own = l.region === '경기' ? N.GYEONGGI_SI : N.SEOUL_GU;   // 공고문 위치가 공고의 지역(서울·경기)과 맞을 때만 쓴다
     const g = !l.gu && !multi && N.guFromAddress(r?.address);
-    // 공고문 위치가 공고의 지역(서울·경기)과 맞을 때만 쓴다
-    if (g && (l.region === '경기' ? N.GYEONGGI_SI : N.SEOUL_GU).includes(g)) { l.gu = g; l.address ||= r.address; places++; }
+    if (g && own.includes(g)) { l.gu = g; l.address ||= r.address; places++; }
+    // 여러 단지 공고는 단지가 있는 구·시를 모두 단다 (지도·구 필터·알림이 이것을 본다)
+    const gus = (multi ? inName : isWide(l) ? r?.gus || [] : []).filter((x) => own.includes(x));
+    if (gus.length >= 2) { l.gus = gus; l.gu ||= gus[0]; places++; }
     onProgress?.(++done, targets.length);
   });
   log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${places}건에서 구·시를 읽었습니다`);
