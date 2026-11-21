@@ -353,7 +353,7 @@ export async function enrich(key, listing, { withCmpet }) {
  * 공고문이 최종 근거이므로, 유형별 일반 기준보다 이쪽이 정확하다.
  */
 // 임대인데 주택형별 월임대료가 없는 공고 — LH 는 API 가 금액 대신 '공고문 참조'를 준다
-const RENT_KINDS = new Set(['LH_RENT', 'MYHOME_RENT', 'SH', 'YOUTHSAFE', 'RENT']);
+const RENT_KINDS = new Set(['LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'YOUTHSAFE', 'RENT']);   // LH_WELFARE: 매입임대
 const needsRent = (l) => RENT_KINDS.has(l.kind) && !l.rent && !(l.models || []).some((m) => m.monthlyManwon != null);
 
 /** 공고문 PDF 를 한 번 읽어 소득·자산 기준과 임대조건(보증금·월임대료)을 함께 뽑는다 */
