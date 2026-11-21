@@ -99,6 +99,19 @@ await readCriteriaMany(data.listings, (done, total) => {
   if (done % 5 === 0 || done === total) log(`  공고문 ${done}/${total}`);
 });
 
+// 공고문 서버(LH 등)가 잠시 막히면 이번에 못 읽는다 — 같은 공고는 직전에 읽어 둔 값을 이어 쓴다.
+// 공고문은 바뀌지 않으므로 직전 값이 그대로 맞다. (예: 11.21 LH 47건이 fetch failed 로 월세가 사라졌다)
+const prevById = new Map((prev?.listings ?? []).map((l) => [l.id, l]));
+let kept = 0;
+for (const l of data.listings) {
+  const p = prevById.get(l.id);
+  if (!p) continue;
+  let hit = false;
+  for (const k of ['rent', 'criteria', 'gus', 'address', 'gu']) if (l[k] == null && p[k] != null) { l[k] = p[k]; hit = true; }
+  if (hit) kept++;
+}
+if (kept) log(`  공고문 값 ${kept}건은 직전 자료에서 이어 썼습니다`);
+
 // 상류가 죽어 새로 못 받은 출처를 직전 값으로 채운다 (이미 보강된 것들이라 그대로 둔다)
 if (carried.length) {
   const have = new Set(data.listings.map((l) => l.id));

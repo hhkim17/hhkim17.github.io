@@ -3,7 +3,8 @@
 import { api } from './api.mjs';
 import * as LH from './lh.mjs';
 import { myhome } from './myhome.mjs';
-import { isTransient } from './net.mjs';
+import { isTransient, fetchRetry } from './net.mjs';
+import { xlsxRows, rentFromRows } from './xlsx.mjs';
 import { extractCriteria, extractRent } from './criteria.mjs';
 import { pdfToText, pickNoticePdf } from './pdftext.mjs';
 import { scrapeSh, scrapeHug, scrapeYouthSafe, scrapeIncomeStandard, scrapeMedianIncome } from './scrape.mjs';
@@ -362,11 +363,24 @@ const WIDE_KINDS = new Set(['LH_RENT', 'LH_SALE', 'MYHOME_RENT', 'MYHOME_SALE', 
 const isWide = (l) => WIDE_KINDS.has(l.kind) && !N.guFromAddress(l.name);
 const readableFiles = (l) => (l.attachments || []).map((f) => (f.file ? { name: f.name, url: f.file } : f)).filter((f) => !f.viewer);
 
+// LH 매입임대는 주택별 보증금·월임대료를 공고문이 아니라 첨부 엑셀(«공급대상주택목록»)에 싣는다
+async function rentFromXlsx(listing) {
+  const x = readableFiles(listing).find((f) => /\.xlsx$/i.test(f.name || '') && /주택\s*(목록|내역)|공급\s*대상/.test(f.name));
+  if (!x) return null;
+  try {
+    const res = await fetchRetry(x.url, { timeoutMs: 30000, retries: 2 });
+    return rentFromRows(xlsxRows(Buffer.from(await res.arrayBuffer())));
+  } catch (e) {
+    log(`  주택목록 엑셀 읽기 실패(${listing.name.slice(0, 20)}): ${e.message}`);
+    return null;
+  }
+}
+
 export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice3_${listing.id}`;   // 3: 여러 단지의 구·시(gus)도 담는다
+  const cacheKey = `notice4_${listing.id}`;   // 4: 주택목록 엑셀의 임대조건도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -374,7 +388,7 @@ export async function readNoticeFromPdf(listing) {
     const c = extractCriteria(text);
     const value = {
       criteria: c ? { ...c, from: `공고문 ${pdf.name}` } : null,
-      rent: extractRent(text),
+      rent: extractRent(text) ?? await rentFromXlsx(listing),
       address: N.addressFrom(text),
       gus: N.gusFrom(text),
     };

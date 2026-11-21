@@ -18,4 +18,24 @@ assert.deepStrictEqual(extractRent('주택 호수 보증금 ( 원 ) 임대료 ( 
   { depositMin: 16033.8, depositMax: 16033.8, monthlyMin: 44.4, monthlyMax: 44.4 });
 assert.deepStrictEqual(extractRent('임대보증금 ( 천원 ) 월임대료 ( 원 ) 계 계약금 잔금 신정도시마을 39 ㎡ 44,000 4,400 39,600 335,000 1 개동 임대보증금 ( 천원 ) 월 임대료 ( 원 ) 44,000 335,000 (+) 80,000 134,000'),
   { depositMin: 4400, depositMax: 4400, monthlyMin: 33.5, monthlyMax: 33.5 });
+// LH 행복주택 — «보증금 천원 ( )» 꼴 단위, «(+)…» 최대전환 조건은 건너뛴다
+assert.deepStrictEqual(extractRent('임대보증금 천원 ( ) 월 임대료 원 ( ) 계 계약금 잔금 임 대 보 증 금 천원 ( ) 월 임대료 원 ( ) 서울 삼전 26 신혼부부 9 0 10 26.21 84,400 4,220 80,180 351,660 (+)42,000 126,400 141,660 10~14 (-)70,000 14,400 555,820'),
+  { depositMin: 8440, depositMax: 8440, monthlyMin: 35.2, monthlyMax: 35.2 });
+// 청년안심주택 — «보증금액 임대료»·«보증금 옵션 임대료» (원), 뒤의 소득 기준표(«단위 : 원»)는 읽지 않는다
+assert.deepStrictEqual(extractRent('공급 유형 보증금액 임대료 일반공급 청년 18.88m2 803 호 1 84,000,000 339,800 합 계 2 소득 ( 단위 : 원 ) 1 순위 100% 3,813,363 5,866,270 11,192,382 (579,278 원)'),
+  { depositMin: 8400, depositMax: 8400, monthlyMin: 34, monthlyMax: 34 });
+assert.deepStrictEqual(extractRent('호수 보증금 옵션 임대료 청년 특별 공급 1506 호 17.94 ㎡ 1 35,200,000 보증금 40% 278,430'),
+  { depositMin: 3520, depositMax: 3520, monthlyMin: 27.8, monthlyMax: 27.8 });
+// 만원 단위에 소수 한 자리 월임대료
+assert.deepStrictEqual(extractRent('공급 호수 보증금 40% 보증금 임대료 청년 일반 17.75m2 (510 호 ) 1 5,300 42.6 합 계 2'),
+  { depositMin: 5300, depositMax: 5300, monthlyMin: 42.6, monthlyMax: 42.6 });
+// LH 매입임대 주택목록 엑셀 — 수급자·그 외 두 묶음의 보증금·월임대료(원)를 모두 본다
+const { rentFromRows } = await import('./xlsx.mjs');
+assert.deepStrictEqual(rentFromRows([
+  ['순번', '주택정보', '', '임대조건'],
+  ['', '주소', '임대보증금(원)', '월임대료(원)', '임대보증금(원)', '월임대료(원)'],
+  ['1', '경기도 의정부시', '17380000', '301720', '17380000', '416020'],
+  ['', '주소', '임대보증금(원)', '월임대료(원)', '임대보증금(원)', '월임대료(원)'],
+  ['2', '경기도 고양시', '9702000', '358880', '9702000', '488660'],
+]), { depositMin: 970.2, depositMax: 1738, monthlyMin: 30.2, monthlyMax: 48.9 });
 console.log('임대료 읽기 통과');

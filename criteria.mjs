@@ -142,11 +142,15 @@ export function extractRent(text) {
  */
 function wonPairs(t) {
   const deposits = [], monthlies = [];
-  const heads = [...t.matchAll(/보\s*증\s*금\s*(\(\s*(천\s*원|원)\s*\))?\s*(월\s*)?임\s*대\s*료/g)];
+  // 단위는 «보증금(천원)» 또는 «보증금 천원 ( )» 꼴로 붙는다 (LH 행복주택). «보증금액»도 같다 (청년안심주택)
+  const heads = [...t.matchAll(/보\s*증\s*금\s*액?\s*(?:옵\s*션\s*)?(?:\(\s*(천\s*원|원)\s*\)|(천\s*원|원)\s*\(\s*\))?\s*(월\s*)?임\s*대\s*료/g)];
   for (const [n, h] of heads.entries()) {
-    const k = /천/.test(h[2] || '') ? 1000 : 1;
+    const k = /천/.test(h[1] || h[2] || '') ? 1000 : 1;
     const end = Math.min(h.index + 1500, heads[n + 1]?.index ?? Infinity);   // 다음 표 머리 앞까지만
-    const nums = [...t.slice(h.index, end).matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
+    // «(+)42,000 126,400 141,660» 은 최대전환시 조건(증감액·보증금·월임대료) — 기본 조건이 아니라 지운다
+    // 다음 표(«( 단위 : 원 )» 소득 기준표 등)의 숫자를 보증금·월임대료로 읽지 않게 거기서 자른다
+    const seg = t.slice(h.index, end).split(/단\s*위\s*[:：]/)[0].replace(/\([+-]\)\s*[\d,]+\s+[\d,]+\s+[\d,]+/g, ' ');
+    const nums = [...seg.matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
     for (let i = 0; i + 1 < nums.length; i++) {
       const split = i + 3 < nums.length && nums[i] === nums[i + 1] + nums[i + 2];
       const dep = nums[i] * k, mon = split ? nums[i + 3] : nums[i + 1];
@@ -170,7 +174,8 @@ function rentPairs(t) {
   if (at < 0) return null;
   const seg = t.slice(at, at + 2500).split(/합\s*계/)[0];
   const deposits = [], monthlies = [];
-  for (const m of seg.matchAll(/(\d{1,3}(?:,\d{3})+)\s+(\d{1,3})(?![\d,.])/g)) {
+  // 월임대료는 «42.6»처럼 소수 한 자리로 적기도 한다 (청년안심주택, 단위 만원)
+  for (const m of seg.matchAll(/(\d{1,3}(?:,\d{3})+)\s+(\d{1,3}(?:\.\d)?)(?![\d,.])/g)) {
     const dep = Number(m[1].replace(/,/g, '')), mon = Number(m[2]);
     if (dep >= 500 && dep <= 200000 && mon >= 5 && dep >= mon * 10) { deposits.push(dep); monthlies.push(mon); }
   }
