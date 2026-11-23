@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=d4ba5e68';
-import * as Std from './standards.js?v=d4ba5e68';
-import * as Rank from './rank.js?v=d4ba5e68';
-import * as Watch from './watch.js?v=d4ba5e68';
+import * as Sync from './sync.js?v=4c2058f2';
+import * as Std from './standards.js?v=4c2058f2';
+import * as Rank from './rank.js?v=4c2058f2';
+import * as Watch from './watch.js?v=4c2058f2';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -120,7 +120,8 @@ function incomeCheck(l) {
   const has = profile.incomeManwon != null || profile.soloIncomeManwon != null;
   if (!has) return { verdict: 'unknown' };
   return Std.evaluate(l, {
-    householdIncome: profile.incomeManwon != null ? profile.incomeManwon * 10000 : null,
+    // 우리 집 전체에는 나도 들어 있다 — 전체를 0으로 두고 나 혼자만 넣어도 세대 소득이 0%가 되지 않게
+    householdIncome: profile.incomeManwon != null ? Math.max(profile.incomeManwon, profile.soloIncomeManwon ?? 0) * 10000 : null,
     soloIncome: profile.soloIncomeManwon != null ? profile.soloIncomeManwon * 10000 : null,
     householdAsset: profile.assetManwon,
     soloAsset: profile.soloAssetManwon,
@@ -1801,7 +1802,8 @@ function renderAuth(u) {
   $('#btnAuth').textContent = u ? Sync.displayName().split('@')[0] : '로그인';
   $('#authedBox').hidden = !u;
   $('#anonBox').hidden = !!u;
-  if (u) $('#authEmail').textContent = Sync.displayName() + (u.email ? '' : ' (카카오 · 이메일 없음)');
+  $('#authTitle').textContent = u ? '내 계정' : '로그인';
+  if (u) $('#authEmail').textContent = Sync.displayName() + (u.email ? '' : ' (카카오)');
 }
 
 /** 로컬 변경을 서버에 반영 — 잦은 저장을 모아서 한 번에 보낸다 */
