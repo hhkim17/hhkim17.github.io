@@ -272,7 +272,13 @@ async function fillPeriods(rows, limit) {
             r.address ||= addressFrom(doc);
             const dc = r.criteria ? null : extractCriteria(doc);
             if (dc) r.criteria = { ...dc, from: `공고문 ${r.attachments[0].name}` };
-            // 날짜는 여기서 읽지 않는다 — 뷰어 글자는 숫자가 빠져(«2026. 11. 23.» → «1. 23.») 엉뚱한 일정이 된다
+            // 접수기간도 본문에서 못 찾았으면 여기서 한 번 더 본다.
+            // 뷰어 글자는 숫자가 빠지기도 해(«2026. 11. 23.» → «1. 23.») 빌드의 sanitize 가 동떨어진 날짜를 지운다
+            if (!r.receiptStart) {
+              const dp = extractPeriod(doc);
+              if (dp?.from) { r.receiptStart = dp.from; r.receiptEnd = dp.to; }
+              if (dp?.resultDate && !r.resultDate) r.resultDate = dp.resultDate;
+            }
           }
         } catch { /* 뷰어가 없는 첨부도 있다 */ }
       }
