@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=88f19c3c';
-import * as Std from './standards.js?v=88f19c3c';
-import * as Rank from './rank.js?v=88f19c3c';
-import * as Watch from './watch.js?v=88f19c3c';
+import * as Sync from './sync.js?v=2594e6aa';
+import * as Std from './standards.js?v=2594e6aa';
+import * as Rank from './rank.js?v=2594e6aa';
+import * as Watch from './watch.js?v=2594e6aa';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1784,7 +1784,7 @@ document.addEventListener('click', (e) => {
   if (onLanding()) { filters = defaultFilters(); }
   applyRoute(); showApp(); renderAll(); window.scrollTo(0, 0);
 });
-// 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 맨 아래 «첫 화면» 링크)
+// 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 위쪽 바·맨 아래 «첫 화면» 링크)
 $('#brandLink').addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();

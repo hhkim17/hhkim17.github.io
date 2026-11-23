@@ -1784,7 +1784,7 @@ document.addEventListener('click', (e) => {
   if (onLanding()) { filters = defaultFilters(); }
   applyRoute(); showApp(); renderAll(); window.scrollTo(0, 0);
 });
-// 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 맨 아래 «첫 화면» 링크)
+// 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 위쪽 바·맨 아래 «첫 화면» 링크)
 $('#brandLink').addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
