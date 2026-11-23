@@ -1,6 +1,6 @@
 // 자가 점검: node test-health.mjs
 import assert from 'node:assert';
-import { assess } from './health.mjs';
+import { assess, sanitize } from './health.mjs';
 import { lhNotices } from './lh.mjs';
 
 const row = (kind, receiptEnd) => ({ kind, receiptEnd });
@@ -32,5 +32,13 @@ globalThis.fetch = async () => { calls++; throw new Error('boom'); };   // 재�
 await assert.rejects(lhNotices('k', { cnpCd: '11' }), /boom/);
 assert.strictEqual(calls, 3);
 globalThis.fetch = realFetch;
+
+// 이상값은 지운다: 공고보다 몇 해 앞선 발표일, 접수 전 발표, 터무니없는 월임대료
+const odd = { noticeDate: '2026-11-19', receiptStart: '2026-11-30', resultDate: '2019-09-27', docsResultDate: '2026-11-20',
+  contractEnd: '2029-04-30', rent: { depositMin: 612, depositMax: 29341, monthlyMin: 1.1, monthlyMax: 28 } };
+assert.deepStrictEqual(sanitize(odd).length, 3);
+assert.strictEqual(odd.resultDate, null); assert.strictEqual(odd.docsResultDate, null); assert.strictEqual(odd.rent, null);
+assert.strictEqual(odd.contractEnd, '2029-04-30');   // 예비입주자 계약은 몇 해 이어질 수 있다
+assert.deepStrictEqual(sanitize({ noticeDate: '2026-11-19', receiptStart: '2026-11-30', rent: { depositMin: 648.8, depositMax: 2149, monthlyMin: 5.5, monthlyMax: 6.8 } }), []);
 
 console.log('ok');

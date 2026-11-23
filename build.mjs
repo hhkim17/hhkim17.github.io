@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { getServiceKey } from './store.mjs';
 import { collectListings, enrichMany, readCriteriaMany, isClosed, sourceStatus, log, state } from './collect.mjs';
 import { CORNERS } from './normalize.mjs';
-import { assess, carryable, inspect, markSources } from './health.mjs';
+import { assess, carryable, inspect, markSources, sanitize } from './health.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -111,6 +111,12 @@ for (const l of data.listings) {
   if (hit) kept++;
 }
 if (kept) log(`  공고문 값 ${kept}건은 직전 자료에서 이어 썼습니다`);
+
+// 읽어 낸 값의 상식 검사 — 틀린 날짜·금액은 지워 「공고문 확인」으로 둔다
+for (const l of data.listings) {
+  const fixed = sanitize(l);
+  if (fixed.length) log(`  이상값 지움(${l.name.slice(0, 20)}): ${fixed.join(', ')}`);
+}
 
 // 상류가 죽어 새로 못 받은 출처를 직전 값으로 채운다 (이미 보강된 것들이라 그대로 둔다)
 if (carried.length) {

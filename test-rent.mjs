@@ -29,6 +29,9 @@ assert.deepStrictEqual(extractRent('호수 보증금 옵션 임대료 청년 특
 // 만원 단위에 소수 한 자리 월임대료
 assert.deepStrictEqual(extractRent('공급 호수 보증금 40% 보증금 임대료 청년 일반 17.75m2 (510 호 ) 1 5,300 42.6 합 계 2'),
   { depositMin: 5300, depositMax: 5300, monthlyMin: 42.6, monthlyMax: 42.6 });
+// LH 행복주택(수원당수) — «+ 8,000» 꼴 전환 조건, 계약금 병합으로 «계 잔금 월임대료»만 있는 줄
+assert.deepStrictEqual(extractRent('임대보증금 ( 천원 ) 월임대료 ( 원 ) 임대보증금 ( 천원 ) 월임대료 ( 원 ) 계 계약금 잔금 수원당수 1 단지 14A 23,460 1,000 22,460 103,610 + 8,000 31,460 63,610 - 17,000 6,460 153,190 청년 ( 소득 有 ) 24,840 23,840 109,710 + 9,000 33,840 64,710 - 18,000 6,840 162,210'),
+  { depositMin: 2346, depositMax: 2484, monthlyMin: 10.4, monthlyMax: 11 });
 // LH 매입임대 주택목록 엑셀 — 수급자·그 외 두 묶음의 보증금·월임대료(원)를 모두 본다
 const { rentFromRows } = await import('./xlsx.mjs');
 assert.deepStrictEqual(rentFromRows([

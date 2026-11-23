@@ -149,14 +149,16 @@ function wonPairs(t) {
     const end = Math.min(h.index + 1500, heads[n + 1]?.index ?? Infinity);   // 다음 표 머리 앞까지만
     // «(+)42,000 126,400 141,660» 은 최대전환시 조건(증감액·보증금·월임대료) — 기본 조건이 아니라 지운다
     // 다음 표(«( 단위 : 원 )» 소득 기준표 등)의 숫자를 보증금·월임대료로 읽지 않게 거기서 자른다
-    const seg = t.slice(h.index, end).split(/단\s*위\s*[:：]/)[0].replace(/\([+-]\)\s*[\d,]+\s+[\d,]+\s+[\d,]+/g, ' ');
+    const seg = t.slice(h.index, end).split(/단\s*위\s*[:：]/)[0].replace(/(?:\([+-]\)|[+-])\s*[\d,]+\s+[\d,]+\s+[\d,]+/g, ' ');   // «(+)» 대신 «+»만 쓰기도 한다
     const nums = [...seg.matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => Number(m[0].replace(/,/g, '')));
     for (let i = 0; i + 1 < nums.length; i++) {
       const split = i + 3 < nums.length && nums[i] === nums[i + 1] + nums[i + 2];
-      const dep = nums[i] * k, mon = split ? nums[i + 3] : nums[i + 1];
+      // 계약금 칸이 병합돼 «계 잔금 월임대료»만 남은 줄 (잔금이 계보다 조금 작다)
+      const merged = !split && i + 2 < nums.length && nums[i + 1] < nums[i] && nums[i] - nums[i + 1] <= nums[i] * 0.2;
+      const dep = nums[i] * k, mon = split ? nums[i + 3] : merged ? nums[i + 2] : nums[i + 1];
       if (dep >= 1000000 && mon >= 10000 && mon <= 3000000 && dep >= mon * 3) {
         deposits.push(dep); monthlies.push(mon);
-        i += split ? 3 : 1;
+        i += split ? 3 : merged ? 2 : 1;
       }
     }
     if (monthlies.length) break;   // 첫 표만 본다 — 뒤의 «전환 시 임대조건» 표는 기본 조건이 아니다

@@ -205,3 +205,30 @@ export function markSources(sources, listings, carryKinds = []) {
     return { ...s, state: 'ok', count: n };
   });
 }
+
+const DATE_KEYS = ['receiptStart', 'receiptEnd', 'specialStart', 'specialEnd', 'rank1Start', 'rank1End', 'docsResultDate',
+  'resultDate', 'docStart', 'docEnd', 'contractStart', 'contractEnd'];
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
+
+/**
+ * 공고문·게시판에서 읽어 낸 값 중 말이 안 되는 것을 지운다. 지운 칸은 화면에 「공고문 확인」으로 남는다.
+ * 틀린 값을 보여 주는 것보다 비워 두는 편이 낫다 — 2026 공고에 발표일 2019-09-27, 월임대료 1.1만원이 실린 적이 있다.
+ * @returns {string[]} 지운 칸 설명 (로그용)
+ */
+export function sanitize(l) {
+  const fixed = [];
+  const base = l.noticeDate;
+  for (const k of DATE_KEYS) {
+    const v = l[k];
+    if (v == null) continue;
+    const bad = !/^\d{4}-\d{2}-\d{2}$/.test(v) || (base && (v < addDays(base, -30) || v > addDays(base, 3 * 365)));
+    if (bad) { fixed.push(`${k}=${v}`); l[k] = null; }
+  }
+  // 발표는 접수가 시작된 뒤에 있다
+  const start = l.receiptStart || l.specialStart || l.rank1Start;
+  for (const k of ['docsResultDate', 'resultDate']) if (l[k] && start && l[k] < start) { fixed.push(`${k}=${l[k]}`); l[k] = null; }
+  const r = l.rent;
+  if (r && (r.depositMin > r.depositMax || r.monthlyMin > r.monthlyMax || r.depositMin < 50 || r.depositMax > 150000
+    || r.monthlyMin < 2 || r.monthlyMax > 300)) { fixed.push(`rent=${r.depositMin}~${r.depositMax}/${r.monthlyMin}~${r.monthlyMax}`); l.rent = null; }
+  return fixed;
+}
