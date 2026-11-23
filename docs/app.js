@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=89796ae8';
-import * as Std from './standards.js?v=89796ae8';
-import * as Rank from './rank.js?v=89796ae8';
-import * as Watch from './watch.js?v=89796ae8';
+import * as Sync from './sync.js?v=56abc250';
+import * as Std from './standards.js?v=56abc250';
+import * as Rank from './rank.js?v=56abc250';
+import * as Watch from './watch.js?v=56abc250';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -119,7 +119,7 @@ function incomeCheck(l) {
   if (!STD) return { verdict: 'unknown' };
   const has = profile.incomeManwon != null || profile.soloIncomeManwon != null;
   if (!has) return { verdict: 'unknown' };
-  return Std.evaluate(l, {
+  const p = {
     // 우리 집 전체에는 나도 들어 있다 — 전체를 0으로 두고 나 혼자만 넣어도 세대 소득이 0%가 되지 않게
     householdIncome: profile.incomeManwon != null ? Math.max(profile.incomeManwon, profile.soloIncomeManwon ?? 0) * 10000 : null,
     soloIncome: profile.soloIncomeManwon != null ? profile.soloIncomeManwon * 10000 : null,
@@ -132,8 +132,18 @@ function incomeCheck(l) {
     dualIncome: profile.dualIncome,
     household: householdSize(),
     newbornCount: Number(profile.newbornCount) || 0,
-    tier: Std.guessTier({ ageYears: myAgeYears(), special: profile.special }),
-  }, STD);
+  };
+  // 예비신혼부부인 청년처럼 계층을 둘 이상 고를 수 있으면 각각 보고 가장 나은 쪽을 낸다
+  const order = { ok: 0, tight: 1, unknown: 2, over: 3 };
+  return myTiers().map((tier) => Std.evaluate(l, { ...p, tier }, STD))
+    .sort((x, y) => (order[x.verdict] ?? 2) - (order[y.verdict] ?? 2))[0];
+}
+/** 내가 신청할 수 있는 계층들 — 미혼 19~39세는 다른 계층(예비신혼부부 등)에 더해 청년으로도 낼 수 있다 */
+function myTiers() {
+  const age = myAgeYears();
+  const tiers = [Std.guessTier({ ageYears: age, special: profile.special })];
+  if (age != null && age >= 19 && age <= 39 && !profile.marriageDate && !tiers.includes('청년')) tiers.push('청년');
+  return tiers;
 }
 
 const STATUSES = [
@@ -697,7 +707,7 @@ function passesStatus(a) {
 /** 청년 대상 공고 — 청년안심주택·청년 매입임대·행복주택 청년형 등 */
 const isYouthOnly = (l) => /청년|대학생/.test(`${l.kindLabel ?? ''} ${l.name ?? ''}`);
 // 행복주택은 청년 계층을 함께 뽑는다 — 내가 청년 나이면 본인만 무주택이면 된다
-const youthPath = (l) => isYouthOnly(l) || (l.corner === 'happy' && Std.guessTier({ ageYears: myAgeYears(), special: profile.special }) === '청년');
+const youthPath = (l) => isYouthOnly(l) || (l.corner === 'happy' && myTiers().includes('청년'));
 /** 등본의 모든 사람이 무주택이어야 하는 공고 — 국민주택·공공분양·공공임대 (민영 일반공급과 HUG 든든전세는 아니다).
  *  청년형은 신청자 본인만 무주택이면 된다(신혼부부형은 세대 전원) — 그래서 청년 공고는 막지 않고 사유만 단다 */
 const needsHomelessHousehold = (l) => !youthPath(l) &&
