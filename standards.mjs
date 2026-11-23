@@ -54,10 +54,10 @@ export const RULES = {
     income: { pct: 100, bySize: { 1: 120, 2: 110 }, dual: 120 },
     soloTiers: ['청년'],
     assets: { 일반: 34500, 신혼부부: 34500, 고령자: 34500, 청년: 25100, 대학생: 10800 },
-    // 공고문: 청년은 '해당세대가 보유하고 있는 총 자산가액', 대학생만 '신청자 본인의 총 자산가액'
+    // 공고문: 청년의 «해당세대»는 신청자가 세대원·단독세대주면 본인, 세대원 있는 세대주면 직계존비속까지(soloTiers 판정이 가른다). 대학생은 늘 본인
     soloAssetTiers: ['대학생'],
     car: 4542,
-    note: '청년 계층은 본인 소득만 봅니다. 대학생은 본인과 부모 소득을 합산하고, 자동차는 아예 소유할 수 없습니다. 맞벌이 신혼부부는 120%까지 인정됩니다.',
+    note: '청년 계층은 신청자가 세대원이면 본인 소득·자산·자동차만 봅니다(세대원 있는 세대주면 같은 등본의 부모·자녀까지). 대학생은 본인과 부모 소득을 합산하고, 자동차는 아예 소유할 수 없습니다. 맞벌이 신혼부부는 120%까지 인정됩니다.',
   },
   national: {
     label: '국민임대', verified: true, basis: 'urban', source: SOURCES.national,
@@ -125,7 +125,7 @@ const won = (manwon) => (manwon == null ? null : manwon * 10000);
 
 /**
  * 한 공고에 대한 소득·자산 판정.
- * p = { householdIncome, soloIncome, householdAsset, soloAsset, realEstate, car, dualIncome, household, tier }
+ * p = { householdIncome, soloIncome, householdAsset, soloAsset, realEstate, car, soloCar, householdHead, dualIncome, household, tier }
  *     소득은 원, 자산은 만원.
  * std = { urban: {base}, median: {base} }
  */
@@ -176,8 +176,11 @@ export function evaluate(listing, p, std) {
   const base = table[size];
   if (!base) return out;
 
+  // 청년 계층의 «해당 세대»는 신청자가 세대원(또는 단독세대주)이면 본인뿐이다 — 세대원 있는 세대주면 직계 가족까지 본다
+  const soloTier = (rule.soloTiers ?? []).includes(p.tier) && (p.householdHead !== 'yes' || p.household <= 1);
+  const soloAssets = (rule.soloAssetTiers ?? []).includes(p.tier) || soloTier;
   // 청년처럼 본인 소득만 보는 계층이면 1인 기준으로 다시 본다
-  const useSolo = (rule.soloTiers ?? []).includes(p.tier) && p.soloIncome != null;
+  const useSolo = soloTier && p.soloIncome != null;
   const income = useSolo ? p.soloIncome : p.householdIncome;
   const incomeBase = useSolo ? (table[1] ?? base) : base;
   if (income == null) return out;
@@ -220,7 +223,7 @@ export function evaluate(listing, p, std) {
   if (rule.assets) {
     let limit = rule.assets[p.tier] ?? rule.assets['일반'];
     if (limit != null && bonusPct) limit = Math.round(limit * (1 + bonusPct / 100));
-    const useSoloAsset = (rule.soloAssetTiers ?? []).includes(p.tier);
+    const useSoloAsset = soloAssets;
     const asset = useSoloAsset ? (p.soloAsset ?? p.householdAsset) : p.householdAsset;
     out.assetLimit = limit;
     out.assetBySolo = useSoloAsset;
@@ -229,10 +232,11 @@ export function evaluate(listing, p, std) {
   if (rule.realEstate != null && p.realEstate != null && p.realEstate > rule.realEstate) {
     out.verdict = 'over'; out.assetOver = '부동산';
   }
-  // 자동차는 세대에서 가장 비싼 한 대로 본다 — 합산이 아니다
-  if (rule.car != null && p.car != null && p.car > rule.car) { out.verdict = 'over'; out.assetOver = '자동차'; }
+  // 자동차는 한 대씩 본다(합산이 아니다). 자산을 본인 기준으로 보는 계층은 내 차만 — 안 넣었으면 판정하지 않는다
+  const car = soloAssets ? p.soloCar : p.car;
+  if (rule.car != null && car != null && car > rule.car) { out.verdict = 'over'; out.assetOver = '자동차'; }
   // 행복주택 대학생 계층은 자동차 산출대상 차량을 아예 소유하면 안 된다
-  if (key === 'happy' && p.tier === '대학생' && p.car != null && p.car > 0) {
+  if (key === 'happy' && p.tier === '대학생' && car != null && car > 0) {
     out.verdict = 'over'; out.assetOver = '자동차(대학생은 소유 불가)';
   }
   out.carLimit = rule.car ?? null;
