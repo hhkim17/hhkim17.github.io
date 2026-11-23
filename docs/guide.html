@@ -14,7 +14,7 @@
 </head>
 <body>
 <main class="doc guide">
-<p><a href="./">← nado 청약으로 돌아가기</a></p>
+<p><a href="./" data-back>← nado 청약으로 돌아가기</a></p>
 <h1>이용 방법</h1>
 <p class="lead">nado 청약은 서울·경기의 청약·임대 공고를 한곳에 모으고, 내 조건으로 넣을 수 있는지 가늠해 주는 사이트입니다.
   처음이라면 아래 순서대로 한 번 따라 해 보세요. 5분이면 됩니다.</p>
@@ -140,5 +140,11 @@
 </ul>
 <p class="fineprint"><a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a></p>
 </main>
+<script>
+// 대시보드에서 왔으면 뒤로 가서 보던 목록·필터 그대로 돌아간다 (새로 열면 첫 화면부터 다시 고르게 된다)
+for (const a of document.querySelectorAll('a[data-back]')) a.onclick = (e) => {
+  try { if (/\/(index\.html)?$/.test(new URL(document.referrer).pathname) && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } } catch {}
+};
+</script>
 </body>
 </html>

@@ -101,6 +101,11 @@ const myAgeYears = () => (profile.birthYm ? Math.floor(yearsBetween(`${profile.b
 // 임대 공고는 분양가가 아니라 보증금·월세로 읽어야 한다
 // 여러 단지를 한 번에 모집하는 공고는 단지가 있는 구·시를 모두 가진다
 const gusOf = (l) => (l.gus?.length ? l.gus : l.gu ? [l.gu] : []);
+// 세부 유형 — 유형과 같은 말이거나 SH 담당 부서명(«매입주택공급부»)·LH 공고 구분이면 보여 줄 게 없다
+const subOf = (l) => {
+  const s = l.subType || '';
+  return !s || s.replace(/\s/g, '') === String(l.kindLabel || '').replace(/\s/g, '') || /(부|센터)$|^LH ·/.test(s) ? '' : s;
+};
 const guLabel = (l) => (l.gus?.length > 1 ? l.gus.join('·') : l.gu);
 const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG', 'YOUTHSAFE'];   // 청년안심주택(민간임대)도 임대다
 const isRental = (l) => RENTAL_KINDS.includes(l.kind);
@@ -725,7 +730,7 @@ function renderCorners() {
     : pool.filter((l) => cornerOf(l) === key).length;
 
   const tabs = [
-    { key: 'all', label: '전체', icon: '📋', desc: '서울·경기에서 지금 열려 있는 모든 공고입니다.' },
+    { key: 'all', label: '전체', icon: '📋', desc: `${filters.region.join('·')}에서 지금 열려 있는 모든 공고입니다.` },
     { key: 'scrap', label: '스크랩', icon: '⭐', desc: '별표를 눌러 담아 둔 공고입니다. 이 브라우저에 저장됩니다.' },
     ...CORNERS,
   ];
@@ -809,7 +814,17 @@ function renderCards() {
   if (staged) return;
   const cards = $('#cards'); cards.innerHTML = '';
   $('#empty').hidden = rows.length > 0;
-  if (!rows.length) $('#empty').textContent = listings.length ? '조건에 맞는 공고가 없습니다. 필터를 넓혀 보세요.' : '공고를 불러오는 중입니다…';
+  if (!rows.length) {
+    // 지역·구를 좁혀서 0건이면, 다른 지역에는 있는지 알려 주고 바로 넓힐 수 있게 한다 (서울을 고른 채 «과천» 검색)
+    const saved = [filters.gu, filters.region];
+    filters.gu = []; filters.region = REGIONS.map((r) => r.key);
+    const elsewhere = listings.length ? visible().length : 0;
+    [filters.gu, filters.region] = saved;
+    $('#empty').innerHTML = !listings.length ? '공고를 불러오는 중입니다…'
+      : elsewhere ? `이 지역에는 맞는 공고가 없습니다. 다른 지역에 <b>${elsewhere}건</b> 있습니다. <button type="button" class="ghost small" id="widenArea">모든 지역 보기</button>`
+      : '조건에 맞는 공고가 없습니다. 필터를 넓혀 보세요.';
+    $('#widenArea')?.addEventListener('click', () => { filters.gu = []; filters.region = REGIONS.map((r) => r.key); renderAll(); });
+  }
 
   const live = rows.filter((r) => r.a.status.key === 'live').length;
   const closing = (days) => rows.filter((r) => r.a.status.key === 'live' && r.a.status.d != null && r.a.status.d <= days).length;
@@ -871,7 +886,7 @@ function cardOf(l, a) {
     <div class="card-head">
       <div class="ttl">
         <h3><i class="mark ${mark}" aria-hidden="true"></i><button type="button" class="card-open">${esc(l.name)}</button></h3>
-        <div class="where">${esc(guLabel(l) || l.areaName || '서울')} · ${esc(l.subType || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
+        <div class="where">${esc(guLabel(l) || l.areaName || '서울')} · ${esc(subOf(l) || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
         <div class="badges">
       ${phase ? `<span class="badge ${st.key === 'live' ? 'live' : 'soon'}">${esc(phase)}</span>` : ''}
       <span class="badge tag">${esc(l.kindLabel)}</span>
@@ -917,6 +932,8 @@ function cardOf(l, a) {
 // ── 상세 패널 ────────────────────────────────────────────────────────
 // 상세를 닫으면 열었던 자리로 키보드 포커스를 돌려준다
 let focusBeforeOverlay = null;
+// 상세를 열 때 주소 기록을 하나 쌓아, 휴대폰 뒤로 가기가 상세만 닫게 한다
+let drawerPushed = false;
 
 async function openDrawer(id) {
   const drawer = $('#drawer'); const panel = $('#drawerPanel');
@@ -924,7 +941,11 @@ async function openDrawer(id) {
   drawer.hidden = false;
   panel.focus();
   // 공고 하나를 가리키는 주소를 남겨 둔다 (#n=SH:310107). 이 주소로 바로 열린다.
-  try { history.replaceState(null, '', `#n=${encodeURIComponent(id)}`); } catch { /* 무시 */ }
+  try {
+    const url = `${location.pathname}${location.search}#n=${encodeURIComponent(id)}`;
+    if (location.hash.startsWith('#n=')) history.replaceState(null, '', url);
+    else { history.pushState(null, '', url); drawerPushed = true; }
+  } catch { /* 무시 */ }
   panel.innerHTML = `<button class="close-x" data-close aria-label="닫기">${ICON.close}</button><p style="color:var(--text-3)">불러오는 중…</p>`;
   panel.scrollTop = 0;
   const l = listings.find((x) => x.id === id);
@@ -1014,7 +1035,7 @@ function drawerHTML(l, a) {
   <p class="lead small">${esc(l.gus?.length > 1 ? `${l.gus.join(' · ')} — ${l.gus.length}개 구·시에 단지가 있습니다` : l.address || '')}</p>
   <div class="badges" style="margin-top:10px">
     <span class="badge ${a.status.key === 'live' ? 'live' : (a.status.key === 'soon' || a.status.key === 'notice' || a.status.key === 'docs') ? 'soon' : 'done'}">${esc(a.status.label)}</span>
-    <span class="badge tag">${esc(l.kindLabel)}${l.subType ? ' · ' + esc(l.subType) : ''}</span>
+    <span class="badge tag">${esc(l.kindLabel)}${subOf(l) ? ' · ' + esc(subOf(l)) : ''}</span>
     ${l.totalUnits ? `<span class="badge">총 ${num(l.totalUnits)}세대</span>` : ''}
     ${l.flags?.priceCap ? '<span class="badge">분양가상한제</span>' : ''}
     ${l.flags?.speculative ? '<span class="badge hot">투기과열지구</span>' : ''}
@@ -1762,7 +1783,12 @@ document.addEventListener('click', (e) => {
   if (onLanding()) { filters = defaultFilters(); }
   applyRoute(); showApp(); renderAll(); window.scrollTo(0, 0);
 });
-window.addEventListener('popstate', () => { if (onLanding()) filters = defaultFilters(); applyRoute(); showApp(); renderAll(); });
+window.addEventListener('popstate', () => {
+  // 뒤로 가기로 #n= 이 빠졌으면 떠 있는 상세·창을 닫는다
+  if (!location.hash.startsWith('#n=')) { drawerPushed = false; closeOverlays(); }
+  if (onLanding()) filters = defaultFilters();
+  applyRoute(); showApp(); renderAll();
+});
 
 // ── 로그인 · 기기 간 동기화 ──────────────────────────────────────────
 let notifyEmail = localStorage.getItem('cheongyak.notifyEmail') === '1';
@@ -2032,11 +2058,14 @@ $('#fSearchClear').onclick = () => { $('#fSearch').value = ''; filters.q = ''; $
 for (const b of document.querySelectorAll('[data-view]')) {
   b.onclick = () => {
     if (b.dataset.view === 'calendar' && view !== 'calendar' && needLogin('calendar')) return;
+    // 찾을 공고 고르기 화면에서 지도·달력을 누르면 결과 화면으로 넘어가 보여 준다 (그 화면에선 지도가 안 보인다)
+    if (isStaged()) { const q = new URLSearchParams(location.search); q.set('go', '1'); history.pushState(null, '', `?${q}`); }
     view = view === b.dataset.view ? 'list' : b.dataset.view;   // 한 번 더 누르면 목록으로 돌아간다
     try { localStorage.setItem('cheongyak.view', view); } catch { /* 이 브라우저만의 설정이라 못 남겨도 그만 */ }
     paintViewSeg();
     renderMap();
     renderCalendar();
+    renderCards();   // 고르기 ↔ 결과 배치를 다시 잡는다
   };
 }
 paintViewSeg();
@@ -2099,7 +2128,10 @@ $('#stageGo').onclick = () => {
   const q = new URLSearchParams(location.search);
   q.set('go', '1');
   history.pushState(null, '', `?${q}${location.hash}`);   // 뒤로 가기는 필터 고르기로 돌아간다
-  renderCards(); window.scrollTo(0, 0);
+  renderCards();
+  // 휴대폰은 왼쪽 바(내 맞춤·필터)가 위에 쌓인다 — 방금 고른 결과인 공고 목록으로 바로 내려간다
+  if (matchMedia('(max-width: 900px)').matches) $('.content').scrollIntoView();
+  else window.scrollTo(0, 0);
 };
 
 $('#railToggle').onclick = () => {
@@ -2157,7 +2189,8 @@ function closeOverlays() {
   if (wasOpen && focusBeforeOverlay?.isConnected) focusBeforeOverlay.focus();
   focusBeforeOverlay = null;
   if (location.hash.startsWith('#n=')) {
-    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ }
+    if (drawerPushed) { drawerPushed = false; history.back(); }   // 열 때 쌓은 기록을 걷는다
+    else try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ }
   }
 }
 
