@@ -798,6 +798,9 @@ function visible() {
       return true;
     })
     .sort((x, y) => {
+      // 소득·자산 초과로 흐리게 그리는 카드는 어떤 정렬이든 맨 아래로
+      const dim = (x.a.income?.verdict === 'over') - (y.a.income?.verdict === 'over');
+      if (dim) return dim;
       switch (filters.sort) {
         case 'deadline': {
           const rank = (a) => a.status.key === 'live' ? 0 : a.status.key === 'soon' ? 1 : a.status.key === 'result' || a.status.key === 'docs' ? 2 : 3;
