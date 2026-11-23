@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=4c2058f2';
-import * as Std from './standards.js?v=4c2058f2';
-import * as Rank from './rank.js?v=4c2058f2';
-import * as Watch from './watch.js?v=4c2058f2';
+import * as Sync from './sync.js?v=d836c878';
+import * as Std from './standards.js?v=d836c878';
+import * as Rank from './rank.js?v=d836c878';
+import * as Watch from './watch.js?v=d836c878';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1627,7 +1627,7 @@ function renderCalendar() {
         <button type="button" class="ghost small" data-cal="0">이번 달</button>
         ${Sync.enabled() ? `<button type="button" class="ghost small${calSyncOpen ? ' on' : ''}" data-cal-sync aria-expanded="${calSyncOpen}">캘린더 연동</button>` : ''}
       </div>
-      <p class="cal-legend"><i class="due"></i>마감 <i class="paper"></i>서류 <i class="result"></i>발표 <i class="contract"></i>계약 <i class="start"></i>시작</p>
+      <p class="cal-legend"><span><i class="due"></i>마감</span><span><i class="paper"></i>서류</span><span><i class="result"></i>발표</span><span><i class="contract"></i>계약</span><span><i class="start"></i>시작</span></p>
     </div>
     ${calSyncOpen ? calSyncPanel() : ''}
     <div class="cal-grid" role="grid" aria-label="${y}년 ${m}월 스크랩 일정">${WEEK.map((w) => `<div class="cal-w">${w}</div>`).join('')}${cells}</div>
@@ -1784,6 +1784,12 @@ document.addEventListener('click', (e) => {
   if (onLanding()) { filters = defaultFilters(); }
   applyRoute(); showApp(); renderAll(); window.scrollTo(0, 0);
 });
+// 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 맨 아래 «첫 화면» 링크)
+$('#brandLink').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  location.replace(location.pathname + location.search);   // 열린 상세(#n=)는 닫고 다시 받는다
+});
 window.addEventListener('popstate', () => {
   // 뒤로 가기로 #n= 이 빠졌으면 떠 있는 상세·창을 닫는다
   if (!location.hash.startsWith('#n=')) { drawerPushed = false; closeOverlays(); }
@@ -1803,6 +1809,15 @@ function renderAuth(u) {
   $('#authedBox').hidden = !u;
   $('#anonBox').hidden = !!u;
   $('#authTitle').textContent = u ? '내 계정' : '로그인';
+  // 내 조건이 있어야 뜻이 있는 «더 좁히기» 칸은 로그인 전엔 막아 둔다 (켜 둔 게 있으면 끈다)
+  const locked = Sync.enabled() && !u;
+  $('#needMeHint').hidden = !locked;
+  for (const lab of document.querySelectorAll('.toggle.needs-me')) {
+    const box = lab.querySelector('input');
+    lab.classList.toggle('locked', locked);
+    box.disabled = locked;
+    if (locked && box.checked) { box.checked = false; box.dispatchEvent(new Event('change')); }
+  }
   if (u) $('#authEmail').textContent = Sync.displayName() + (u.email ? '' : ' (카카오)');
 }
 

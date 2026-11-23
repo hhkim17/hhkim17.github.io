@@ -67,7 +67,7 @@
 <!-- 본 화면 -->
 <div id="app" hidden>
   <header class="topbar">
-    <a class="brand" href="./" data-route title="첫 화면으로">
+    <a class="brand" href="./" id="brandLink" title="새로고침">
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 21V4h12v17"/><path d="M9.5 8h1.5M13 8h1.5M9.5 11.5h1.5M13 11.5h1.5M10.5 21v-4h3v4"/></svg></span>
       <div>
         <h1 class="logo-word"><span class="nado">nado</span> 청약</h1>
@@ -131,21 +131,22 @@
           <option value="cmpetAsc">경쟁률 낮은순</option>
         </select>
       </div>
-      <label class="toggle">
+      <label class="toggle needs-me">
         <input type="checkbox" id="fBudget"> 내 예산 안에 드는 곳만
       </label>
-      <label class="toggle">
+      <label class="toggle needs-me">
         <input type="checkbox" id="fEligible"> 내 자격 해당 특별공급만
       </label>
       <label class="toggle">
         <input type="checkbox" id="fAnnounce"> 당첨자 발표·안내도 보기
       </label>
-      <label class="toggle">
+      <label class="toggle needs-me">
         <input type="checkbox" id="fIncomeFit"> 소득·자산 초과는 빼고 보기
       </label>
-      <label class="toggle">
+      <label class="toggle needs-me">
         <input type="checkbox" id="fEligibleOnly"> 내가 신청할 수 있는 것만
       </label>
+      <p id="needMeHint" class="hint" hidden>흐린 칸은 로그인하고 <b>내 조건</b>을 넣으면 쓸 수 있습니다.</p>
       <button id="fReset" class="ghost small">필터 초기화</button>
       </div>
     </aside>
@@ -180,7 +181,7 @@
       <div id="empty" class="empty" hidden></div>
     </section>
   </main>
-  <footer class="site-foot"><a href="guide.html">이용 방법</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="mailto:joyhwanc@gmail.com">문의</a></footer>
+  <footer class="site-foot"><a href="./" data-route>첫 화면</a> · <a href="guide.html">이용 방법</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="mailto:joyhwanc@gmail.com">문의</a></footer>
 </div>
 
 <!-- 상세 패널 -->
