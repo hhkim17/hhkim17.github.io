@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=d836c878';
-import * as Std from './standards.js?v=d836c878';
-import * as Rank from './rank.js?v=d836c878';
-import * as Watch from './watch.js?v=d836c878';
+import * as Sync from './sync.js?v=88f19c3c';
+import * as Std from './standards.js?v=88f19c3c';
+import * as Rank from './rank.js?v=88f19c3c';
+import * as Watch from './watch.js?v=88f19c3c';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -2173,6 +2173,7 @@ for (const id of ['pIncome', 'pSolo', 'pFamily', 'pHousehold', 'pBirth', 'pDual'
 }
 
 $('#pSave').onclick = () => {
+  if (!confirm('입력한 내 조건을 저장할까요?')) return;
   profile = {
     ...profile,
     ...formFromModal(),

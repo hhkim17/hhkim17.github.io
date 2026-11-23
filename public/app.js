@@ -2173,6 +2173,7 @@ for (const id of ['pIncome', 'pSolo', 'pFamily', 'pHousehold', 'pBirth', 'pDual'
 }
 
 $('#pSave').onclick = () => {
+  if (!confirm('입력한 내 조건을 저장할까요?')) return;
   profile = {
     ...profile,
     ...formFromModal(),
