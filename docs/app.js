@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=734b7bc8';
-import * as Std from './standards.js?v=734b7bc8';
-import * as Rank from './rank.js?v=734b7bc8';
-import * as Watch from './watch.js?v=734b7bc8';
+import * as Sync from './sync.js?v=89796ae8';
+import * as Std from './standards.js?v=89796ae8';
+import * as Rank from './rank.js?v=89796ae8';
+import * as Watch from './watch.js?v=89796ae8';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -462,10 +462,12 @@ function analyze(l) {
   else if (st.key === 'notice') { score += 6; }
 
   const prices = priced.map(priceOf);
+  // 주택형 하나에 대상별 금액이 여럿이면(청년 소득 유무·가/나군) 큰 값도 범위에 넣는다
+  if (rental) prices.push(...priced.map((m) => m.depositMaxManwon).filter((v) => v != null));
   const areas = models.map((m) => m.exclusiveArea).filter((a) => a != null);
   const pp = rental ? [] : priced.map(pyeongPrice).filter(Boolean);
   // 주택형별 금액이 없으면 공고문 임대조건 표에서 읽은 값(l.rent)을 쓴다
-  const monthlies = models.map((m) => m.monthlyManwon).filter((v) => v != null);
+  const monthlies = models.flatMap((m) => [m.monthlyManwon, m.monthlyMaxManwon]).filter((v) => v != null);
   if (rental && !monthlies.length && l.rent) monthlies.push(l.rent.monthlyMin, l.rent.monthlyMax);
   if (rental && !prices.length && l.rent) prices.push(l.rent.depositMin, l.rent.depositMax);
   if (sheet) prices.push(l.price.min, l.price.max);
@@ -992,8 +994,8 @@ function drawerHTML(l, a) {
       <td>${m.exclusiveArea ?? '—'}</td>
       <td>${num(m.generalUnits)}</td>
       ${hasSpecial ? `<td>${num(m.specialUnits)}</td>` : ''}
-      <td><b>${eok(price)}</b></td>
-      <td>${a.rental ? (m.monthlyManwon != null ? num(m.monthlyManwon) : '—') : (pp ? num(pp) : '—')}</td>
+      <td><b>${eok(price)}${a.rental && m.depositMaxManwon > price ? ` ~ ${eok(m.depositMaxManwon)}` : ''}</b></td>
+      <td>${a.rental ? (m.monthlyManwon != null ? `${num(m.monthlyManwon)}${m.monthlyMaxManwon > m.monthlyManwon ? `~${num(m.monthlyMaxManwon)}` : ''}` : '—') : (pp ? num(pp) : '—')}</td>
       <td>${price == null ? '—' : fits ? '예산 내' : '초과'}</td>
     </tr>`;
   }).join('');

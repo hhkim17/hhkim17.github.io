@@ -5,7 +5,7 @@ import * as LH from './lh.mjs';
 import { myhome } from './myhome.mjs';
 import { isTransient, fetchRetry } from './net.mjs';
 import { xlsxRows, rentFromRows } from './xlsx.mjs';
-import { extractCriteria, extractRent, extractSalePrice } from './criteria.mjs';
+import { extractCriteria, extractRent, extractRentRows, extractSalePrice } from './criteria.mjs';
 import { pdfToText, pickNoticePdf } from './pdftext.mjs';
 import { scrapeSh, scrapeHug, scrapeYouthSafe, scrapeIncomeStandard, scrapeMedianIncome } from './scrape.mjs';
 import * as N from './normalize.mjs';
@@ -369,6 +369,33 @@ export async function enrich(key, listing, { withCmpet }) {
 const RENT_KINDS = new Set(['LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'YOUTHSAFE', 'RENT']);   // LH_WELFARE: 매입임대
 const needsRent = (l) => RENT_KINDS.has(l.kind) && !l.rent && !(l.models || []).some((m) => m.monthlyManwon != null);
 // LH 공공분양 잔여세대·공가 매각은 공급정보에 분양가가 없다 — 공고문 가격표에서 읽는다
+// 주택형마다 보증금이 비어 있으면 공고문 임대조건 표에서 주택형별로 채운다
+const needsTypeRent = (l) => RENT_KINDS.has(l.kind) && (l.models || []).length > 0 && !(l.models || []).some((m) => m.depositManwon != null);
+/** 임대조건 줄을 주택형에 붙인다 — 형 이름(없으면 면적)이 같고, 형 이름 괄호 속 대상(청년·고령자…)이 줄의 대상과 맞는 것을 고른다 */
+export function applyTypeRent(models, rows) {
+  const norm = (x) => String(x || '').toUpperCase().replace(/형|\s|-/g, '');
+  let n = 0;
+  for (const m of models) {
+    const name = String(m.houseType).split(' · ').pop();
+    const base = norm(name.replace(/\(.*$/, ''));
+    // «36A,B»·«26B/26C» 처럼 형을 묶어 쓴 이름은 각각으로 본다
+    const parts = base.split(/[,/]/);
+    const codes = parts.map((x) => (/^[A-Z]+$/.test(x) ? parts[0].replace(/[A-Z]+$/, '') + x : x));
+    const near = (r) => r.area != null && m.exclusiveArea != null && Math.abs(r.area - m.exclusiveArea) < 0.015;
+    let byCode = rows.filter((r) => r.code && codes.includes(norm(r.code)));
+    // 여러 단지 공고는 같은 형 이름(36B)이 단지마다 있다 — 면적이 적힌 줄이면 면적으로 단지를 가른다
+    if (byCode.some(near)) byCode = byCode.filter(near);
+    const cand = byCode.length ? byCode : rows.filter(near);
+    const words = (name.match(/\(([^)]*)\)/)?.[1] || '').split(/[,·/-]/).map((w) => w.replace(/\s/g, '').slice(0, 3)).filter(Boolean);
+    const fit = cand.filter((r) => words.some((w) => r.label.includes(w)));
+    const use = fit.length ? fit : cand;
+    if (!use.length) continue;
+    const d = use.map((r) => r.deposit), mo = use.map((r) => r.monthly);
+    Object.assign(m, { depositManwon: Math.min(...d), depositMaxManwon: Math.max(...d), monthlyManwon: Math.min(...mo), monthlyMaxManwon: Math.max(...mo) });
+    n++;
+  }
+  return n;
+}
 const needsPrice = (l) => (l.kind === 'LH_SALE' || l.kind === 'MYHOME_SALE') && !l.price && !(l.models || []).some((m) => m.priceManwon);
 
 /** 공고문 PDF 를 한 번 읽어 소득·자산 기준과 임대조건(보증금·월임대료)을 함께 뽑는다 */
@@ -396,7 +423,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice5_${listing.id}`;   // 5: 분양가 가격표도 읽는다
+  const cacheKey = `notice7_${listing.id}`;   // 7: 주택형별 임대조건(형 이름·대상)도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -408,6 +435,7 @@ export async function readNoticeFromPdf(listing) {
       address: N.addressFrom(text),
       gus: N.gusFrom(text),
       price: extractSalePrice(text),
+      rentRows: extractRentRows(text),
     };
     cacheSet(cacheKey, value);
     return value;
@@ -446,16 +474,17 @@ export async function enrichMany(key, targets, onProgress) {
 
 /** 모집공고 중 기준을 아직 모르는 것만 골라 공고문을 읽는다 */
 export async function readCriteriaMany(listings, onProgress) {
-  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || needsPrice(l) || !l.gu || isWide(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
+  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || needsTypeRent(l) || needsPrice(l) || !l.gu || isWide(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     && (pickNoticePdf(readableFiles(l)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
-  let found = 0, rents = 0, prices = 0, places = 0, done = 0;
+  let found = 0, rents = 0, typeRents = 0, prices = 0, places = 0, done = 0;
   await pool(targets, 3, async (l) => {
     const r = await readNoticeFromPdf(l);
     if (r?.criteria && !l.criteria) { l.criteria = r.criteria; found++; }
     if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
     if (r?.price && needsPrice(l)) { l.price = r.price; prices++; }
+    if (r?.rentRows?.length && needsTypeRent(l) && applyTypeRent(l.models, r.rentRows)) typeRents++;
     // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
     const inName = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x));
     const multi = inName.length >= 2;
@@ -467,6 +496,6 @@ export async function readCriteriaMany(listings, onProgress) {
     if (gus.length >= 2) { l.gus = gus; l.gu ||= gus[0]; places++; }
     onProgress?.(++done, targets.length);
   });
-  log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${prices}건에서 분양가, ${places}건에서 구·시를 읽었습니다`);
+  log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${typeRents}건에서 주택형별 임대료, ${prices}건에서 분양가, ${places}건에서 구·시를 읽었습니다`);
   return found;
 }

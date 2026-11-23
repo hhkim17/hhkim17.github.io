@@ -1,6 +1,7 @@
 // 자가 점검: node test-rent.mjs — 공고문 임대조건 표에서 월임대료를 읽는지
 import assert from 'node:assert';
-import { extractRent } from './criteria.mjs';
+import { extractRent, extractRentRows } from './criteria.mjs';
+import { applyTypeRent } from './collect.mjs';
 
 // 수원 영구임대 공고문(2026.11)에서 뽑은 실제 글자
 const suwon = '※ 중복신청 불가 ■ 임대조건 공급형별 ( ㎡ ) 가군 ( 생계 · 의료급여수급자 등 ) 나군 ( 일반 등 ) 임대보증금 ( 원 ) 월 임대료 ( 원 ) 임대보증금 ( 원 ) 월 임대료 ( 원 ) 계 계약금 ( 계약 시 ) 잔금 ( 입주 시 ) 계 계약금 ( 계약 시 ) 잔금 ( 입주 시 ) 39.04 2,747,000 137,350 2,609,650 54,660 6,361,000 318,050 6,042,950 87,890 39.87 43.90 3,263,000 163,150 3,099,850 64,920 7,555,000 377,750 7,177,350 104,380 • 공고된 임대조건은';
@@ -41,4 +42,12 @@ assert.deepStrictEqual(rentFromRows([
   ['', '주소', '임대보증금(원)', '월임대료(원)', '임대보증금(원)', '월임대료(원)'],
   ['2', '경기도 고양시', '9702000', '358880', '9702000', '488660'],
 ]), { depositMin: 970.2, depositMax: 1738, monthlyMin: 30.2, monthlyMax: 48.9 });
+// 행복주택(수서역세권, 2026.11) — 주택형별 줄. 같은 26.54㎡ 라도 대상(주거급여·청년)이 다르면 따로 붙인다
+const susu = '임대보증금 ( 천원 ) 월 임대료 ( 원 ) 26A 주거급여 수급자 86 0 30 26.54 13.9212 18.7801 59.2 78,600 3,930 74,670 275,100 (+)33,000 111,600 110,100 26A 청년 ( 소득 無 ) 10 0 10 26.54 13.9212 18.7801 59.2 89,080 4,454 84,626 312,000 (+)37,000 126,080 127,000 청년 ( 소득 有 ) 94,320 4,716 89,604 330,000 (+)39,000';
+const rows = extractRentRows(susu);
+assert.strictEqual(rows.length, 3);
+const ms = [{ houseType: 'A1BL · 26A(주거급여수급자)', exclusiveArea: 26.54 }, { houseType: 'A2BL · 26A(청년)', exclusiveArea: 26.54 }];
+applyTypeRent(ms, rows);
+assert.deepStrictEqual([ms[0].depositManwon, ms[0].monthlyManwon], [7860, 27.5]);
+assert.deepStrictEqual([ms[1].depositManwon, ms[1].depositMaxManwon, ms[1].monthlyManwon, ms[1].monthlyMaxManwon], [8908, 9432, 31.2, 33]);
 console.log('임대료 읽기 통과');

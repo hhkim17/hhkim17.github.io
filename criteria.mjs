@@ -212,3 +212,39 @@ export function extractSalePrice(text) {
   }
   return out.length ? { min: Math.min(...out), max: Math.max(...out) } : null;
 }
+
+/**
+ * 임대조건 표를 주택형별로 읽는다. 한 줄은 「[형] [대상] (… 전용 공용 …) 보증금 계 · 계약금 · 잔금 · 월임대료」이고
+ * 계 = 계약금 + 잔금 인 묶음만 줄로 본다. 형·면적이 없는 줄(청년 소득 有, 「나」군 …)은 바로 위 형·면적을 잇는다.
+ * code  — 형 이름(55A1, 46A-H1, 26D, 36 …)  area — 줄에 전용면적이 있으면 그 값
+ * label — 그 줄의 대상 글자(공백 뺌). 같은 형이 대상마다 다르면 가려 쓰라고 둔다.
+ * 반환: [{ code, area, label, deposit, monthly }] (만원) — 없으면 []
+ */
+export function extractRentRows(text) {
+  const t = String(text || '').replace(/\s+/g, ' ');
+  const at = t.search(/임\s*대\s*보\s*증\s*금/);
+  if (at < 0) return [];
+  const body = t.slice(at);
+  const toks = [...body.matchAll(/\d{1,3}(?:,\d{3})+/g)];
+  const CODE = /(?:^|[\s(])(\d{2,3}[A-Z]{0,2}\d?(?:-[A-Z]{0,2}\d)?)(?=형|\s|\(|$)(?!\s*%)/g;
+  const rows = [];
+  let code = null, area = null, group = '';
+  for (let k = 0; k + 3 < toks.length; k++) {
+    const [a, b, c, d] = toks.slice(k, k + 4).map((m) => Number(m[0].replace(/,/g, '')));
+    if (!(b < a && c < a) || Math.abs(a - b - c) > a * 0.001 || !(d >= 10000 && d < 3000000)) continue;
+    // 줄 머리는 바로 앞 숫자 묶음 뒤부터 — 앞 줄의 전환 보증금 칸(«(+)37,000») 숫자를 형 이름으로 읽지 않게
+    const head = body.slice(k ? toks[k - 1].index + toks[k - 1][0].length : 0, toks[k].index);
+    const codes = [...head.matchAll(CODE)].map((m) => m[1]);
+    const lead = codes.find((x) => /[A-Z]/.test(x)) ?? codes[0];
+    const ar = head.match(/(\d{1,3}\.\d{2})\s+\d{1,3}\.\d{3,4}\s/);
+    if (lead) { code = lead; area = ar ? Number(ar[1]) : null; } else if (ar) area = Number(ar[1]);
+    const own = head.replace(/[\s\d.,()+\-%~]/g, '');
+    // 「나」군처럼 대상 글자가 없는 이어진 줄은 같은 형의 대상(주거약자용 …)을 물려받는다
+    if (lead) group = own;
+    const label = lead || /청년|대학생|신혼|한부모|고령|주거급여|수급자|장애|주거약자/.test(own) ? own : group + own;
+    const deposit = a >= 1e6 ? a / 1e4 : a / 10;   // 원 또는 천원 → 만원
+    rows.push({ code, area, label, deposit: Math.round(deposit * 10) / 10, monthly: Math.round(d / 1000) / 10 });
+    k += 3;
+  }
+  return rows.filter((r) => r.code || r.area);
+}
