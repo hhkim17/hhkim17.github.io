@@ -230,5 +230,7 @@ export function sanitize(l) {
   const r = l.rent;
   if (r && (r.depositMin > r.depositMax || r.monthlyMin > r.monthlyMax || r.depositMin < 50 || r.depositMax > 150000
     || r.monthlyMin < 2 || r.monthlyMax > 300)) { fixed.push(`rent=${r.depositMin}~${r.depositMax}/${r.monthlyMin}~${r.monthlyMax}`); l.rent = null; }
+  const p = l.price;
+  if (p && (p.min > p.max || p.min < 5000 || p.max > 300000)) { fixed.push(`price=${p.min}~${p.max}`); l.price = null; }
   return fixed;
 }

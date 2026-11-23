@@ -364,8 +364,9 @@ const LH_KIND_BY_UPP = { '05': 'LH_SALE', '39': 'LH_SALE', '06': 'LH_RENT', '13'
 
 export function normalizeLh(r) {
   const upp = pick(r, 'UPP_AIS_TP_CD');
-  const kind = LH_KIND_BY_UPP[upp] || 'LH_RENT';
   const name = pick(r, 'PAN_NM', 'HSH_NM');
+  // 신혼희망타운(39)에는 분양 말고 임대인 «행복주택»도 섞여 온다
+  const kind = upp === '39' && /행복주택/.test(name + pick(r, 'AIS_TP_CD_NM')) ? 'LH_RENT' : LH_KIND_BY_UPP[upp] || 'LH_RENT';
   const detail = pick(r, 'DTL_URL', 'PAN_DTL_URL');
   const status = pick(r, 'PAN_SS');
   const notice = toISO(pick(r, 'PAN_NT_ST_DT', 'PAN_DT'));

@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=2594e6aa';
-import * as Std from './standards.js?v=2594e6aa';
-import * as Rank from './rank.js?v=2594e6aa';
-import * as Watch from './watch.js?v=2594e6aa';
+import * as Sync from './sync.js?v=d4d31b70';
+import * as Std from './standards.js?v=d4d31b70';
+import * as Rank from './rank.js?v=d4d31b70';
+import * as Watch from './watch.js?v=d4d31b70';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -369,6 +369,8 @@ function analyze(l) {
   const priceOf = (m) => (rental ? (m.depositManwon ?? m.priceManwon) : m.priceManwon);
   const priced = models.filter((m) => priceOf(m));
   const affordable = priced.filter((m) => priceOf(m) <= budgetManwon);
+  // 주택형별 분양가가 없으면 공고문 가격표에서 읽은 범위(l.price)로 본다 — LH 잔여세대·공가 매각
+  const sheet = !rental && !priced.length && l.price;
   const inArea = models.filter((m) => m.exclusiveArea != null && m.exclusiveArea >= profile.areaMin && m.exclusiveArea <= profile.areaMax);
 
   const eligibleSpecial = profile.homeInHousehold === 'yes' ? [] : SPECIAL_TYPES.filter((t) =>
@@ -398,7 +400,11 @@ function analyze(l) {
   }
 
   // 예산 (20) — 자격이 1차 관문이므로 비중을 낮춘다
-  if (!priced.length) { score += 7; reasons.push({ t: rental ? '임대조건 공고문 확인' : '분양가 미공개' }); }
+  if (sheet) {
+    if (l.price.min > budgetManwon) reasons.push({ t: `예산 초과 (최저 ${eok(l.price.min)})`, neg: true });
+    else { score += 15; reasons.push({ t: `예산 내 (최저 ${eok(l.price.min)})` }); }
+  }
+  else if (!priced.length) { score += 7; reasons.push({ t: rental ? '임대조건 공고문 확인' : '분양가 미공개' }); }
   else if (!affordable.length) { reasons.push({ t: `예산 초과 (최저 ${eok(Math.min(...priced.map(priceOf)))})`, neg: true }); }
   else {
     const ratio = affordable.length / priced.length;
@@ -460,6 +466,7 @@ function analyze(l) {
   const monthlies = models.map((m) => m.monthlyManwon).filter((v) => v != null);
   if (rental && !monthlies.length && l.rent) monthlies.push(l.rent.monthlyMin, l.rent.monthlyMax);
   if (rental && !prices.length && l.rent) prices.push(l.rent.depositMin, l.rent.depositMax);
+  if (sheet) prices.push(l.price.min, l.price.max);
 
   // 자격이 분명히 안 되면 아무리 조건이 좋아도 위로 올리지 않는다
   const capped = (income.verdict === 'over' || rank?.rank === 3) ? Math.min(score, 35) : score;
@@ -468,8 +475,8 @@ function analyze(l) {
     status: st,
     score: Math.max(0, Math.min(100, Math.round(capped))),
     reasons,
-    affordable: affordable.length,
-    pricedCount: priced.length,
+    affordable: affordable.length || (sheet && l.price.min <= budgetManwon ? 1 : 0),
+    pricedCount: priced.length || (sheet ? 1 : 0),
     minPrice: prices.length ? Math.min(...prices) : null,
     maxPrice: prices.length ? Math.max(...prices) : null,
     minArea: areas.length ? Math.min(...areas) : null,
@@ -1150,6 +1157,7 @@ function openProfile() {
   setVal('#pResidenceCity', profile.residenceCity || '');
   setVal('#pMovedIn', profile.movedInYm || '');
   $('#pCityWrap').hidden = profile.residence !== '경기';
+  movedInText(profile.residence);
   try {
     renderProfileChips();
     renderIncomeSrc();
@@ -1984,7 +1992,13 @@ if ($('#pOwnedBefore')) $('#pOwnedBefore').onclick = (e) => {
   updateHints();
 };
 
-$('#pResidence').addEventListener('change', () => { $('#pCityWrap').hidden = $('#pResidence').value !== '경기'; });
+// 해당지역 거주기간 — 서울은 서울 전체, 경기는 시·군 단위로 이어서 센다 (등본 «전입일»은 마지막 이사 날짜라 다를 수 있다)
+function movedInText(r) {
+  const gg = r === '경기';
+  $('#pMovedInLabel').textContent = gg ? '지금 시·군에 들어와 살기 시작한 달' : '서울에 들어와 살기 시작한 달';
+  $('#pMovedInHint').textContent = gg ? '같은 시·군 안에서 이사한 건 이어서 셉니다. 등본 «주소 변동 이력»에서 확인' : '서울 안에서 구만 옮긴 건 이어서 셉니다. 등본 «주소 변동 이력»에서 확인';
+}
+$('#pResidence').addEventListener('change', () => { $('#pCityWrap').hidden = $('#pResidence').value !== '경기'; movedInText($('#pResidence').value); });
 
 if ($('#pIncomeKind')) $('#pIncomeKind').onclick = (e) => {
   const b = e.target.closest('.chip');

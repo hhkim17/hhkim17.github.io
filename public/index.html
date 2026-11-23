@@ -314,8 +314,8 @@
       <div class="grid3" style="margin-top:12px">
         <label class="field" id="pCityWrap" hidden><span>사는 시·군</span><select id="pResidenceCity"><option value="">고르세요</option><option value="가평군">가평군</option><option value="고양시">고양시</option><option value="과천시">과천시</option><option value="광명시">광명시</option><option value="광주시">광주시</option><option value="구리시">구리시</option><option value="군포시">군포시</option><option value="김포시">김포시</option><option value="남양주시">남양주시</option><option value="동두천시">동두천시</option><option value="부천시">부천시</option><option value="성남시">성남시</option><option value="수원시">수원시</option><option value="시흥시">시흥시</option><option value="안산시">안산시</option><option value="안성시">안성시</option><option value="안양시">안양시</option><option value="양주시">양주시</option><option value="양평군">양평군</option><option value="여주시">여주시</option><option value="연천군">연천군</option><option value="오산시">오산시</option><option value="용인시">용인시</option><option value="의왕시">의왕시</option><option value="의정부시">의정부시</option><option value="이천시">이천시</option><option value="파주시">파주시</option><option value="평택시">평택시</option><option value="포천시">포천시</option><option value="하남시">하남시</option><option value="화성시">화성시</option></select>
           <span class="hint">경기는 같은 시·군 공고만 해당지역입니다</span></label>
-        <label class="field"><span>지금 사는 곳에 전입한 달</span><input id="pMovedIn" type="month">
-          <span class="hint">등본의 「전입일」. 경기는 지금 시·군으로 옮겨 온 달</span></label>
+        <label class="field"><span id="pMovedInLabel">서울에 들어와 살기 시작한 달</span><input id="pMovedIn" type="month">
+          <span class="hint" id="pMovedInHint">서울 안에서 구만 옮긴 건 이어서 셉니다. 등본 «주소 변동 이력»에서 확인</span></label>
       </div>
       <p class="fineprint">같은 지역 공고는 그 지역 사람에게 먼저 공급합니다(해당지역 우선). 투기과열지구 공고는 그 지역에 <b>2년 이상</b> 살아야 해당지역으로 인정됩니다.</p>
       <div class="grid3" style="margin-top:12px">
@@ -428,6 +428,8 @@
           <p class="colhead">우리 집 전체 <span class="hint">등본 사람 모두 합산</span></p>
           <label class="field"><span>한 달 소득 (만원, 세전)</span><input id="pIncome" type="number" min="0" step="10" placeholder="예: 450"></label>
           <label class="field" style="margin-top:8px"><span>총자산 (만원) <span class="hint">빚 뺀 금액</span></span><input id="pAsset" type="number" min="0" step="100" placeholder="예: 8000"></label>
+          <label class="field" style="margin-top:8px"><span>가장 비싼 차 한 대 (만원) <span class="hint">식구 차 중에서</span></span><input id="pCar" type="number" min="0" step="100" placeholder="없으면 0"></label>
+          <label class="field" style="margin-top:8px"><span>부동산 (만원) <span class="hint">공시가격 합산</span></span><input id="pRealEstate" type="number" min="0" step="100" placeholder="없으면 0"></label>
         </div>
         <div>
           <p class="colhead">나 혼자 <span class="hint">청년 공고에 씁니다</span></p>
@@ -435,11 +437,7 @@
           <label class="field" style="margin-top:8px"><span>총자산 (만원)</span><input id="pSoloAsset" type="number" min="0" step="100" placeholder="예: 3000"></label>
         </div>
       </div>
-      <div class="grid3" style="margin-top:10px">
-        <label class="field"><span>가장 비싼 차 한 대 (만원)</span><input id="pCar" type="number" min="0" step="100" placeholder="없으면 0"></label>
-        <label class="field"><span>부동산 가액 (만원) <span class="hint">공시가격</span></span><input id="pRealEstate" type="number" min="0" step="100" placeholder="없으면 0"></label>
-        <label class="toggle" style="align-self:end;padding-bottom:9px"><input type="checkbox" id="pDual"> 맞벌이 부부</label>
-      </div>
+      <label class="toggle" style="margin-top:10px"><input type="checkbox" id="pDual"> 맞벌이 부부</label>
       <div id="incomeOut" class="score-out"></div>
 
       <details class="help">

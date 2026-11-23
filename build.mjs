@@ -107,7 +107,7 @@ for (const l of data.listings) {
   const p = prevById.get(l.id);
   if (!p) continue;
   let hit = false;
-  for (const k of ['rent', 'criteria', 'gus', 'address', 'gu']) if (l[k] == null && p[k] != null) { l[k] = p[k]; hit = true; }
+  for (const k of ['rent', 'price', 'criteria', 'gus', 'address', 'gu']) if (l[k] == null && p[k] != null) { l[k] = p[k]; hit = true; }
   if (hit) kept++;
 }
 if (kept) log(`  공고문 값 ${kept}건은 직전 자료에서 이어 썼습니다`);

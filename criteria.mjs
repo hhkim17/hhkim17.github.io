@@ -187,3 +187,28 @@ function rentPairs(t) {
     monthlyMin: Math.min(...monthlies), monthlyMax: Math.max(...monthlies),
   };
 }
+
+/**
+ * 공고문 가격표에서 분양가(만원) 범위를 읽는다 — LH 공공분양 잔여세대·공가 매각 공고는 공급정보 API 에 값이 없다.
+ * 표의 한 줄은 「주택가격 · 계약금 · 잔금(· 융자금)」이고 앞의 하나가 뒤 둘(셋)의 합이다. 이 관계가 맞는 숫자만 가격으로 본다.
+ * 단위는 원(천만 이상) 또는 「단위 : 천원」. 옵션·발코니 합계와 마이너스옵션 가격은 뺀다.
+ * 반환: { min, max } 또는 null
+ */
+export function extractSalePrice(text) {
+  const t = String(text || '').replace(/\s+/g, ' ');
+  const start = t.search(/주\s*택\s*가\s*격|분\s*양\s*가\s*격|공\s*급\s*금\s*액|공\s*급\s*가\s*격/);
+  if (start < 0) return null;
+  const body = t.slice(start);
+  const toks = [...body.matchAll(/\d{1,3}(?:,\d{3})+/g)].map((m) => ({ v: Number(m[0].replace(/,/g, '')), i: m.index }));
+  const out = [];
+  for (let k = 0; k + 2 < toks.length; k++) {
+    const [a, b, c, d] = [0, 1, 2, 3].map((j) => toks[k + j]?.v);
+    if (!(b < a && c < a) || !(a === b + c || (d < a && a === b + c + d))) continue;
+    const before = body.slice(0, toks[k].i);
+    if (/합\s*계|확\s*장|품\s*목|마\s*이\s*너\s*스/.test(before.slice(-14))) continue;
+    const unit = a >= 1e7 ? 1e-4 : /천\s*원/.test(before.slice(-3000)) ? 0.1 : 0;
+    const man = a * unit;
+    if (man >= 5000 && man <= 300000) out.push(Math.round(man));
+  }
+  return out.length ? { min: Math.min(...out), max: Math.max(...out) } : null;
+}
