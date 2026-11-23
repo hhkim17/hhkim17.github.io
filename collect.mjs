@@ -375,7 +375,8 @@ const needsPrice = (l) => (l.kind === 'LH_SALE' || l.kind === 'MYHOME_SALE') && 
 // 읽을 수 있는 첨부 — 문서뷰어 주소는 PDF 가 아니라서 빼고, 원본 주소(file)가 있으면 그것을 쓴다 (SH)
 // 공고명에 구·시가 없는 공공 공고(«2026년 서울특별시 영구임대주택…»)는 여러 단지를 한꺼번에 모집한다
 const WIDE_KINDS = new Set(['LH_RENT', 'LH_SALE', 'MYHOME_RENT', 'MYHOME_SALE', 'SH']);
-const isWide = (l) => WIDE_KINDS.has(l.kind) && !N.guFromAddress(l.name);
+// 이름으로 구·시를 못 정하거나, «서울삼전,강동천호,LH수서1»처럼 단지를 나열한 공고는 공고문 주소로 구·시를 모두 단다
+const isWide = (l) => WIDE_KINDS.has(l.kind) && (!N.guFromAddress(l.name) || /[,·]/.test(l.name.replace(/\[[^\]]*\]/g, '')));
 const readableFiles = (l) => (l.attachments || []).map((f) => (f.file ? { name: f.name, url: f.file } : f)).filter((f) => !f.viewer);
 
 // LH 매입임대는 주택별 보증금·월임대료를 공고문이 아니라 첨부 엑셀(«공급대상주택목록»)에 싣는다

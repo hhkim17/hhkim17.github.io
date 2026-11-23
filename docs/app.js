@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=e45f45e1';
-import * as Std from './standards.js?v=e45f45e1';
-import * as Rank from './rank.js?v=e45f45e1';
-import * as Watch from './watch.js?v=e45f45e1';
+import * as Sync from './sync.js?v=734b7bc8';
+import * as Std from './standards.js?v=734b7bc8';
+import * as Rank from './rank.js?v=734b7bc8';
+import * as Watch from './watch.js?v=734b7bc8';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -127,6 +127,8 @@ function incomeCheck(l) {
     soloAsset: profile.soloAssetManwon,
     realEstate: profile.realEstateManwon,
     car: profile.carManwon,
+    soloCar: profile.soloCarManwon,
+    householdHead: profile.householdHead,
     dualIncome: profile.dualIncome,
     household: householdSize(),
     newbornCount: Number(profile.newbornCount) || 0,
@@ -286,7 +288,7 @@ const DEFAULT_PROFILE = {
   residenceCity: '', movedInYm: '',   // 경기는 같은 시·군이어야 해당지역, 투기과열지구는 2년 이상 거주
   payments: null, depositManwon: null,
   incomeManwon: null, soloIncomeManwon: null, assetManwon: null, soloAssetManwon: null,
-  realEstateManwon: null, carManwon: null, dualIncome: false,
+  realEstateManwon: null, carManwon: null, soloCarManwon: null, dualIncome: false,
   budgetEok: 9, areaMin: 49, areaMax: 99,
   special: [], gu: [], residence: '서울',
   incomeKind: 'work',   // work=근로 · biz=사업(프리랜서) · both
@@ -395,7 +397,7 @@ function analyze(l) {
   let score = 0;
   if (needsHomelessHousehold(l) && profile.homeInHousehold === 'yes') {
     reasons.push({ t: '등본에 집 가진 사람이 있어 신청 불가', neg: true });
-  } else if (isYouthOnly(l) && profile.homeInHousehold === 'yes') {
+  } else if (youthPath(l) && profile.homeInHousehold === 'yes') {
     reasons.push({ t: '청년형은 본인만 무주택이면 신청 가능 (신혼부부형은 세대 전원 무주택)' });
   }
 
@@ -692,9 +694,11 @@ function passesStatus(a) {
  */
 /** 청년 대상 공고 — 청년안심주택·청년 매입임대·행복주택 청년형 등 */
 const isYouthOnly = (l) => /청년|대학생/.test(`${l.kindLabel ?? ''} ${l.name ?? ''}`);
+// 행복주택은 청년 계층을 함께 뽑는다 — 내가 청년 나이면 본인만 무주택이면 된다
+const youthPath = (l) => isYouthOnly(l) || (l.corner === 'happy' && Std.guessTier({ ageYears: myAgeYears(), special: profile.special }) === '청년');
 /** 등본의 모든 사람이 무주택이어야 하는 공고 — 국민주택·공공분양·공공임대 (민영 일반공급과 HUG 든든전세는 아니다).
  *  청년형은 신청자 본인만 무주택이면 된다(신혼부부형은 세대 전원) — 그래서 청년 공고는 막지 않고 사유만 단다 */
-const needsHomelessHousehold = (l) => !isYouthOnly(l) &&
+const needsHomelessHousehold = (l) => !youthPath(l) &&
   ((isRental(l) && l.kind !== 'HUG') || Rank.rankKindOf(l) === 'public' || l.kind === 'LH_SALE' || l.kind === 'MYHOME_SALE');
 
 function clearlyIneligible(l, a) {
@@ -1153,6 +1157,7 @@ function openProfile() {
   setChk('#pDual', !!profile.dualIncome);
   setVal('#pAsset', profile.assetManwon ?? '');
   setVal('#pCar', profile.carManwon ?? '');
+  setVal('#pSoloCar', profile.soloCarManwon ?? '');
   setVal('#pBudget', profile.budgetEok);
   setVal('#pAreaMin', profile.areaMin);
   setVal('#pAreaMax', profile.areaMax);
@@ -2201,6 +2206,7 @@ $('#pSave').onclick = () => {
     dualIncome: chkOf('#pDual'),
     assetManwon: valOf('#pAsset') === '' ? null : Number(valOf('#pAsset')),
     carManwon: valOf('#pCar') === '' ? null : Number(valOf('#pCar')),
+    soloCarManwon: valOf('#pSoloCar') === '' ? null : Number(valOf('#pSoloCar')),
     budgetEok: +valOf('#pBudget') || 0,
     areaMin: +valOf('#pAreaMin') || 0,
     areaMax: +valOf('#pAreaMax') || 999,
