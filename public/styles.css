@@ -736,3 +736,7 @@ details.help th { text-align: left; }
 .toggle.locked { color: var(--text-3); opacity: .55; cursor: not-allowed; }
 .toggle.locked input { cursor: not-allowed; }
 #needMeHint { margin: 4px 0 2px; font-size: 12px; color: var(--text-3); }
+
+/* 상세 위치 지도 */
+.drawer-map { display: block; width: 100%; height: 240px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-3); }
+.map-links { display: flex; gap: 14px; margin: 8px 0 0; font-size: 13px; }

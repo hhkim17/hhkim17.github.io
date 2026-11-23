@@ -985,6 +985,22 @@ async function openDrawer(id) {
   panel.innerHTML = drawerHTML(l, analyze(l));
 }
 
+/** 상세의 위치 지도 — 공고문에서 읽은 주소(없으면 구·시)를 지도에 띄운다. 키가 필요 없는 구글 지도 임베드 */
+function mapSection(l) {
+  const q = l.address || (l.gu ? `${l.region === '경기' ? '경기도' : '서울특별시'} ${l.gu}` : '');
+  if (!q) return '';
+  const rough = !/\d/.test(q);   // «서울시 종로구»처럼 번지가 없으면 구 단위로 넓게 본다
+  const multi = l.gus?.length > 1;
+  const u = encodeURIComponent(q);
+  return `<section>
+    <h3>위치 <span class="hint">${multi ? `${l.gus.length}개 구·시 중 공고문 첫 주소` : rough ? '구·시 단위' : esc(q)}</span></h3>
+    <iframe class="drawer-map" title="${esc(q)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://maps.google.com/maps?q=${u}&z=${rough ? 13 : 16}&hl=ko&output=embed"></iframe>
+    <p class="map-links"><a href="https://map.naver.com/p/search/${u}" target="_blank" rel="noopener">네이버 지도${ICON.ext}</a>
+      <a href="https://map.kakao.com/?q=${u}" target="_blank" rel="noopener">카카오맵${ICON.ext}</a></p>
+  </section>`;
+}
+
 function drawerHTML(l, a) {
   const w = windows(l);
   const budgetManwon = profile.budgetEok * 10000;
@@ -1116,6 +1132,8 @@ function drawerHTML(l, a) {
     }).join('')}</div>
     ${l.moveIn ? `<p class="lead small" style="margin-top:8px">입주 예정 ${esc(l.moveIn.replace(/^(\d{4})(\d{2})$/, '$1년 $2월'))}</p>` : ''}
   </section>
+
+  ${mapSection(l)}
 
   ${filesSection}
 
