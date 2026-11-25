@@ -207,37 +207,12 @@
         <button id="btnSignOut" class="ghost">로그아웃</button>
         <button class="ghost" data-close>닫기</button>
       </div>
-      <details class="help" id="pwBox" hidden>
-        <summary>비밀번호 정하기 · 바꾸기</summary>
-        <form id="pwForm">
-          <label class="field"><span>새 비밀번호 <span class="hint">8자 이상</span></span>
-            <input id="newPw" type="password" autocomplete="new-password" minlength="8" required>
-          </label>
-          <button type="submit" class="ghost" style="margin-top:8px">저장</button>
-          <p id="pwMsg" class="msg" role="status"></p>
-        </form>
-      </details>
       <p class="delete-account"><button id="btnDeleteAccount" type="button">회원 탈퇴</button></p>
     </div>
 
     <div id="anonBox">
       <button id="btnKakao" class="primary" style="width:100%;background:#FEE500;color:#191600;margin-top:14px">카카오로 계속하기</button>
-      <p class="fineprint" style="text-align:center;margin:10px 0">또는</p>
-      <form id="authForm">
-        <label class="field"><span>이메일</span>
-          <input id="authEmailInput" type="email" placeholder="you@example.com" autocomplete="username" required>
-        </label>
-        <label class="field" style="margin-top:8px"><span>비밀번호 <span class="hint">8자 이상</span></span>
-          <input id="authPw" type="password" autocomplete="current-password">
-        </label>
-        <button id="btnPwLogin" type="submit" class="primary" style="width:100%;margin-top:10px">로그인</button>
-        <div class="auth-alt">
-          <button id="btnPwSignUp" type="button" class="ghost">가입하기</button>
-          <button id="btnMagic" type="button" class="ghost">비밀번호 없이 링크 받기</button>
-        </div>
-      </form>
-      <p id="authMsg" class="msg" role="status"></p>
-      <p class="fineprint">비밀번호를 잊었거나 정한 적이 없으면 링크로 로그인한 뒤 「내 계정」에서 새로 정하세요.</p>
+      <p id="authMsg" class="msg"></p>
     </div>
   </div>
 </div>

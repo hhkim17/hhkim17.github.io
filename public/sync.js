@@ -72,37 +72,9 @@ export async function initAuth(onChange) {
   }
 }
 
-/** 비밀번호 없이 메일로 온 링크를 눌러 로그인한다 */
-export async function signInWithEmail(email) {
-  const { error } = await client.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: location.href.split('#')[0] },
-  });
-  if (error) throw new Error(error.message);
-}
-
-export async function signInWithPassword(email, password) {
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(error.message);
-}
-
-/** 이메일·비밀번호로 가입한다. 'in' 바로 로그인됨 · 'confirm' 확인 메일을 눌러야 함 · 'exists' 이미 있는 메일 */
-export async function signUp(email, password) {
-  const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0] } });
-  if (error) throw new Error(error.message);
-  if (data.session) return 'in';
-  return data.user?.identities?.length ? 'confirm' : 'exists';   // 이미 있는 메일이면 Supabase 는 오류 대신 identities 가 빈 사용자를 준다
-}
-
-/** 로그인한 사람의 비밀번호를 정하거나 바꾼다 */
-export async function setPassword(password) {
-  const { error } = await client.auth.updateUser({ password });
-  if (error) throw new Error(error.message);
-}
-
 export async function signInWithKakao() {
   if (providers && !providers.includes('kakao')) {
-    throw new Error('카카오 로그인이 아직 켜져 있지 않습니다. 아래 이메일 로그인을 쓰거나 Supabase에서 카카오 제공자를 켜 주세요.');
+    throw new Error('카카오 로그인이 아직 켜져 있지 않습니다.');
   }
   // Supabase는 카카오에 account_email·profile_image·profile_nickname을 기본으로 요청한다.
   // 이메일 동의항목은 카카오 비즈앱 심사를 통과해야 열려서, 그 전에는 KOE205가 난다.

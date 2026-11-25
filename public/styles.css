@@ -740,8 +740,3 @@ details.help th { text-align: left; }
 /* 상세 위치 지도 */
 .drawer-map { display: block; width: 100%; height: 240px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-3); }
 .map-links { display: flex; gap: 14px; margin: 8px 0 0; font-size: 13px; }
-
-/* 로그인 창 보조 버튼 */
-.auth-alt { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 8px; }
-.auth-alt button { white-space: nowrap; }
-#pwBox { margin-top: 14px; }
