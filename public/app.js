@@ -116,7 +116,7 @@ const agencyOf = (l) => l.agency || '민간·기타';
 
 /** 이 공고에 대해 내 소득·자산이 어디쯤인지 — 유형별 규칙은 standards.js가 가진다 */
 function incomeCheck(l) {
-  if (!STD) return { verdict: 'unknown' };
+  if (!STD || !meReady()) return { verdict: 'unknown' };
   const has = profile.incomeManwon != null || profile.soloIncomeManwon != null;
   if (!has) return { verdict: 'unknown' };
   const p = {
@@ -304,6 +304,7 @@ const DEFAULT_PROFILE = {
   incomeKind: 'work',   // work=근로 · biz=사업(프리랜서) · both
   ownedBefore: false,   // 집을 소유한 적이 있는지 — 무주택 기산일이 달라진다
 };
+const BLANK_PROFILE = structuredClone(DEFAULT_PROFILE);   // 배열 칸은 화면에서 직접 바뀌므로 비교용 원본을 따로 둔다
 let profile = { ...DEFAULT_PROFILE, ...JSON.parse(localStorage.getItem('cheongyak.profile') || '{}') };
 // 예전에는 '서울 거주' 체크만 있었다
 const migrateProfile = (p) => { if (p.seoulResident === false) p.residence = 'other'; delete p.seoulResident; return p; };
@@ -371,10 +372,23 @@ let filters = defaultFilters();
 let listings = [];
 let meta = {};
 
+// ── 내 조건이 있는가 ──────────────────────────────────────────────────
+// 빈 조건의 기본값(예산 9억·49~99㎡·부양가족 0명)으로 판정하면 로그인 전에도 «선호 면적대 없음»·«가점 6점»이 나온다.
+// 로그인해서 조건을 넣은 사람에게만 맞춤 판정을 보인다. 로그인 확인이 끝나기 전에는 저장된 세션이 있는지로 본다.
+let authKnown = false;
+const hasSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
+const signedIn = () => !Sync.enabled() || !!Sync.user() || (!authKnown && hasSession());
+const meReady = () => {
+  const norm = (v) => JSON.stringify(v || null);
+  return signedIn() && Object.keys(BLANK_PROFILE).some((k) => norm(profile[k]) !== norm(BLANK_PROFILE[k]));
+};
+const scoreReady = () => meReady() && !!profile.birthYm;   // 가점은 생년월이 있어야 뜻이 있다
+
 // ── 맞춤 점수 ────────────────────────────────────────────────────────
 function analyze(l) {
   const budgetManwon = profile.budgetEok * 10000;
-  const myScore = totalScore(profile);
+  const me = meReady();
+  const myScore = scoreReady() ? totalScore(profile) : null;
   const models = l.models || [];
   const rental = isRental(l);
   // 임대는 분양가가 없다 — 보증금을 예산과 견준다
@@ -385,7 +399,7 @@ function analyze(l) {
   const sheet = !rental && !priced.length && l.price;
   const inArea = models.filter((m) => m.exclusiveArea != null && m.exclusiveArea >= profile.areaMin && m.exclusiveArea <= profile.areaMax);
 
-  const eligibleSpecial = profile.homeInHousehold === 'yes' ? [] : SPECIAL_TYPES.filter((t) =>
+  const eligibleSpecial = !me || profile.homeInHousehold === 'yes' ? [] : SPECIAL_TYPES.filter((t) =>
     profile.special.includes(t.key) && models.some((m) => (m.special?.[t.field] || 0) > 0));
 
   const st = statusOf(l);
@@ -395,7 +409,7 @@ function analyze(l) {
   const allAreas = (l.models || []).map((m) => m.exclusiveArea).filter((a) => a != null);
   const prefAreas = allAreas.filter((a) => a >= profile.areaMin && a <= profile.areaMax);
   const rankArea = prefAreas.length ? Math.min(...prefAreas) : (allAreas.length ? Math.min(...allAreas) : null);
-  const rank = Rank.judgeRank(l, {
+  const rank = !me ? null : Rank.judgeRank(l, {
     accountYears: accountYearsOf(profile),
     payments: profile.payments,
     depositManwon: profile.depositManwon,
@@ -403,34 +417,34 @@ function analyze(l) {
     householdHead: profile.householdHead,
     wonRecently: profile.wonRecently,
   }, rankArea);
-  const reasons = [];
+  let reasons = [];   // mine: 내 조건과 견준 이유 — 조건이 없으면 뺀다
   let score = 0;
   if (needsHomelessHousehold(l) && profile.homeInHousehold === 'yes') {
-    reasons.push({ t: '등본에 집 가진 사람이 있어 신청 불가', neg: true });
+    reasons.push({ t: '등본에 집 가진 사람이 있어 신청 불가', neg: true, mine: true });
   } else if (youthPath(l) && profile.homeInHousehold === 'yes') {
-    reasons.push({ t: '청년형은 본인만 무주택이면 신청 가능 (신혼부부형은 세대 전원 무주택)' });
+    reasons.push({ t: '청년형은 본인만 무주택이면 신청 가능 (신혼부부형은 세대 전원 무주택)', mine: true });
   }
 
   // 예산 (20) — 자격이 1차 관문이므로 비중을 낮춘다
   if (sheet) {
-    if (l.price.min > budgetManwon) reasons.push({ t: `예산 초과 (최저 ${eok(l.price.min)})`, neg: true });
-    else { score += 15; reasons.push({ t: `예산 내 (최저 ${eok(l.price.min)})` }); }
+    if (l.price.min > budgetManwon) reasons.push({ t: `예산 초과 (최저 ${eok(l.price.min)})`, neg: true, mine: true });
+    else { score += 15; reasons.push({ t: `예산 내 (최저 ${eok(l.price.min)})`, mine: true }); }
   }
   else if (!priced.length) { score += 7; reasons.push({ t: rental ? '임대조건 공고문 확인' : '분양가 미공개' }); }
-  else if (!affordable.length) { reasons.push({ t: `예산 초과 (최저 ${eok(Math.min(...priced.map(priceOf)))})`, neg: true }); }
+  else if (!affordable.length) { reasons.push({ t: `예산 초과 (최저 ${eok(Math.min(...priced.map(priceOf)))})`, neg: true, mine: true }); }
   else {
     const ratio = affordable.length / priced.length;
     score += 10 + Math.round(10 * ratio);
-    reasons.push({ t: `${rental ? '보증금' : '예산'} 내 ${affordable.length}/${priced.length}개 타입` });
+    reasons.push({ t: `${rental ? '보증금' : '예산'} 내 ${affordable.length}/${priced.length}개 타입`, mine: true });
   }
 
   // 면적 (15)
-  if (inArea.length) { score += 10 + Math.round(5 * (inArea.length / Math.max(models.length, 1))); reasons.push({ t: `선호 면적 ${inArea.length}개 타입` }); }
-  else if (models.length) reasons.push({ t: '선호 면적대 없음', neg: true });
+  if (inArea.length) { score += 10 + Math.round(5 * (inArea.length / Math.max(models.length, 1))); reasons.push({ t: `선호 면적 ${inArea.length}개 타입`, mine: true }); }
+  else if (models.length) reasons.push({ t: '선호 면적대 없음', neg: true, mine: true });
 
   // 지역 (15)
   if (!profile.gu.length) score += 9;
-  else if (gusOf(l).some((g) => profile.gu.includes(g))) { score += 15; reasons.push({ t: `관심 자치구 · ${gusOf(l).filter((g) => profile.gu.includes(g)).join('·')}` }); }
+  else if (gusOf(l).some((g) => profile.gu.includes(g))) { score += 15; reasons.push({ t: `관심 자치구 · ${gusOf(l).filter((g) => profile.gu.includes(g)).join('·')}`, mine: true }); }
 
   // 자격 / 당첨 가능성 (40) — 신청할 수 있는지가 가장 중요하다
   if (eligibleSpecial.length) {
@@ -453,7 +467,8 @@ function analyze(l) {
     reasons.push({ t: '청약통장 가점 무관 (추첨)' });
   } else {
     const cut = cutlineFor(l);
-    if (cut != null) {
+    if (myScore == null) score += 16;
+    else if (cut != null) {
       const margin = myScore - cut;
       score += Math.max(0, Math.min(40, 19 + margin * 2.4));
       reasons.push({ t: `내 가점 ${myScore} vs ${isResident(l) ? '해당지역' : '기타지역'} 커트라인 ${cut}`, neg: margin < 0 });
@@ -462,8 +477,10 @@ function analyze(l) {
       reasons.push({ t: `내 가점 ${myScore}점` });
     }
     const res = residencyOf(l);
-    if (res.short) reasons.unshift({ t: res.why, neg: true });   // 카드에는 이유 셋만 보여서 앞에 둔다
+    if (res.short) reasons.unshift({ t: res.why, neg: true, mine: true });   // 카드에는 이유 셋만 보여서 앞에 둔다
   }
+
+  if (!me) reasons = reasons.filter((r) => !r.mine);
 
   // 타이밍 (10)
   if (st.key === 'live') { score += 10; }
@@ -489,6 +506,7 @@ function analyze(l) {
     status: st,
     score: Math.max(0, Math.min(100, Math.round(capped))),
     reasons,
+    me,
     affordable: affordable.length || (sheet && l.price.min <= budgetManwon ? 1 : 0),
     pricedCount: priced.length || (sheet ? 1 : 0),
     minPrice: prices.length ? Math.min(...prices) : null,
@@ -563,10 +581,25 @@ function cutlineFor(l) {
 }
 
 // ── 렌더링 ───────────────────────────────────────────────────────────
+/** 내 조건이 있어야 뜻이 있는 «더 좁히기» 칸과 맞춤순은 조건이 없으면 막아 둔다 (켜 둔 게 있으면 끈다) */
+function lockNeedsMe() {
+  const locked = !meReady();
+  $('#needMeHint').hidden = !locked;
+  for (const lab of document.querySelectorAll('.toggle.needs-me')) {
+    const box = lab.querySelector('input');
+    lab.classList.toggle('locked', locked);
+    box.disabled = locked;
+    if (locked && box.checked) { box.checked = false; box.dispatchEvent(new Event('change')); }
+  }
+  $('#fSort option[value="match"]').disabled = locked;
+  if (locked && filters.sort === 'match') filters.sort = 'deadline';
+}
+
 function renderMeCard() {
+  lockNeedsMe();
   const box = $('#meCard');
-  if (!profile.birthYm) {
-    const guest = Sync.enabled() && !Sync.user();
+  if (!scoreReady()) {
+    const guest = !signedIn();
     box.innerHTML = `<p class="me-empty">${guest ? '로그인하고 ' : ''}아래 <b>내 조건</b>을 넣으면 공고마다 맞춤도와 자격을 계산합니다.</p>`;
     return;
   }
@@ -781,7 +814,7 @@ const fallbackAnalysis = (l) => ({
   minPrice: null, maxPrice: null, minArea: null, maxArea: null, pyeong: null,
   rental: false, income: null, rank: null,
   minMonthly: null, maxMonthly: null,
-  eligibleSpecial: [], myScore: 0, cmpetAvg: null,
+  eligibleSpecial: [], me: false, myScore: null, cmpetAvg: null,
   failed: true,
 });
 
@@ -833,7 +866,9 @@ function visible() {
 // 시작 화면의 지역 버튼(?r=)으로 들어오면 필터만 한 페이지로 보이고, 「N건 보기」(?go=1)를 눌러야 왼쪽 바 + 목록이 된다
 const isStaged = () => { const q = new URLSearchParams(location.search); return view === 'list' && q.has('r') && !q.has('go'); };
 
+let paintedMe = null;   // 목록을 그릴 때 맞춤 판정을 켰는지
 function renderCards() {
+  paintedMe = meReady();
   const rows = visible();
   const staged = isStaged();
   $('.layout').dataset.stage = staged ? 'setup' : 'results';
@@ -863,7 +898,7 @@ function renderCards() {
     <div class="stat urgent"><b>${closing(7)}</b><span>7일 안에 마감</span></div>
     <div class="stat"><b style="color:var(--accent)">${live}</b><span>지금 접수 중</span></div>
     <div class="stat"><b>${soon}</b><span>접수 예정</span></div>
-    <div class="stat"><b>${fit}</b><span>예산 안에 드는 타입 있음</span></div>`;
+    ${meReady() ? `<div class="stat"><b>${fit}</b><span>예산 안에 드는 타입 있음</span></div>` : ''}`;
 
   // 공고 하나가 이상해도 목록 전체가 사라지면 안 된다. 터진 것만 자리를 남긴다.
   let broke = 0;
@@ -940,7 +975,7 @@ function cardOf(l, a) {
         ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}</b></div>` : ''}
       </div>
       <div class="right">
-        <div class="match ${tier}"><b>${a.score}</b><span>맞춤도</span></div>
+        ${a.me ? `<div class="match ${tier}"><b>${a.score}</b><span>맞춤도</span></div>` : ''}
         <button class="star${scraps.has(l.id) ? ' on' : ''}" title="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}" aria-pressed="${scraps.has(l.id)}" data-scrap="${esc(l.id)}" aria-label="${scraps.has(l.id) ? '스크랩 해제' : '스크랩'}">${ICON.star}</button>
       </div>
     </div>
@@ -1015,14 +1050,14 @@ function drawerHTML(l, a) {
     const price = priceOf(m);
     const fits = price != null && price <= budgetManwon;
     const pp = pyeongPrice(m);
-    return `<tr class="${fits ? 'fit' : price != null ? 'over' : ''}">
+    return `<tr class="${!a.me ? '' : fits ? 'fit' : price != null ? 'over' : ''}">
       <td>${esc(m.houseType)}</td>
       <td>${m.exclusiveArea ?? '—'}</td>
       <td>${num(m.generalUnits)}</td>
       ${hasSpecial ? `<td>${num(m.specialUnits)}</td>` : ''}
       <td><b>${eok(price)}${a.rental && m.depositMaxManwon > price ? ` ~ ${eok(m.depositMaxManwon)}` : ''}</b></td>
       <td>${a.rental ? (m.monthlyManwon != null ? `${num(m.monthlyManwon)}${m.monthlyMaxManwon > m.monthlyManwon ? `~${num(m.monthlyMaxManwon)}` : ''}` : '—') : (pp ? num(pp) : '—')}</td>
-      <td>${price == null ? '—' : fits ? '예산 내' : '초과'}</td>
+      ${a.me ? `<td>${price == null ? '—' : fits ? '예산 내' : '초과'}</td>` : ''}
     </tr>`;
   }).join('');
 
@@ -1064,7 +1099,7 @@ function drawerHTML(l, a) {
   const scoreRows = (l.score || []).map((r) => `<tr>
       <td>${esc(r.HOUSE_TY)}</td><td>${esc(r.RESIDE_SENM || '—')}</td>
       <td>${esc(r.LWET_SCORE)}</td><td>${esc(r.AVRG_SCORE)}</td><td>${esc(r.TOP_SCORE)}</td>
-      <td>${Number(r.LWET_SCORE) > 0 ? (a.myScore >= Number(r.LWET_SCORE) ? '<b style="color:var(--good)">내 가점 통과</b>' : `<span style="color:var(--hot)">${Number(r.LWET_SCORE) - a.myScore}점 부족</span>`) : '—'}</td>
+      ${a.myScore == null ? '' : `<td>${Number(r.LWET_SCORE) > 0 ? (a.myScore >= Number(r.LWET_SCORE) ? '<b style="color:var(--good)">내 가점 통과</b>' : `<span style="color:var(--hot)">${Number(r.LWET_SCORE) - a.myScore}점 부족</span>`) : '—'}</td>`}
     </tr>`).join('');
 
   const spOffered = SPECIAL_TYPES.filter((t) => models.some((m) => (m.special?.[t.field] || 0) > 0));
@@ -1116,7 +1151,8 @@ function drawerHTML(l, a) {
   </section>` : ''}
 
   <section>
-    <h3>내 조건 맞춤도 ${a.score}점</h3>
+    <h3>내 조건 맞춤도${a.me ? ` ${a.score}점` : ''}</h3>
+    ${a.me ? '' : `<p class="lead small">${signedIn() ? '' : '로그인하고 '}<b>내 조건</b>을 넣으면 맞춤도와 순위, 소득 기준을 계산합니다.</p>`}
     <div class="reasons">${a.reasons.map((r) => `<span class="reason${r.neg ? ' neg' : ''}">${esc(r.t)}</span>`).join('')}</div>
     ${spOffered.length ? `<p class="lead small" style="margin-top:10px">이 단지의 특별공급: ${spOffered.map((t) => esc(t.label)).join(' · ')}</p>` : ''}
   </section>
@@ -1140,7 +1176,7 @@ function drawerHTML(l, a) {
   <section>
     <h3>${a.rental ? '주택형별 공급 · 임대조건' : '주택형별 공급 · 분양가'}</h3>
     ${models.length ? `<div class="tablewrap"><table>
-      <thead><tr><th>주택형</th><th>전용㎡</th><th>${a.rental ? '세대수' : '일반'}</th>${hasSpecial ? '<th>특공</th>' : ''}<th>${a.rental ? '보증금' : '분양가'}</th><th>${a.rental ? '월세(만)' : '평당(만)'}</th><th>내 예산</th></tr></thead>
+      <thead><tr><th>주택형</th><th>전용㎡</th><th>${a.rental ? '세대수' : '일반'}</th>${hasSpecial ? '<th>특공</th>' : ''}<th>${a.rental ? '보증금' : '분양가'}</th><th>${a.rental ? '월세(만)' : '평당(만)'}</th>${a.me ? '<th>내 예산</th>' : ''}</tr></thead>
       <tbody>${modelRows}</tbody></table></div>` : '<p class="lead small">주택형 정보가 아직 없습니다.</p>'}
     ${l.rent && a.rental && !models.some((m) => m.monthlyManwon != null) ? `<p class="lead small" style="margin-top:8px">공고문 임대조건 표: 보증금 ${eok(l.rent.depositMin)}${l.rent.depositMax !== l.rent.depositMin ? ` ~ ${eok(l.rent.depositMax)}` : ''}, 월 ${num(l.rent.monthlyMin)}${l.rent.monthlyMax !== l.rent.monthlyMin ? `~${num(l.rent.monthlyMax)}` : ''}만원 <span class="fineprint">(계층·주택형별 금액은 공고문 확인)</span></p>` : ''}
   </section>
@@ -1149,8 +1185,8 @@ function drawerHTML(l, a) {
     <thead><tr><th>주택형</th><th>구분</th><th>순위</th><th>공급</th><th>접수</th><th>경쟁률</th></tr></thead>
     <tbody>${cmpetRows}</tbody></table></div></section>` : ''}
 
-  ${scoreRows ? `<section><h3>당첨 가점 (내 가점 ${a.myScore}점)</h3><div class="tablewrap"><table>
-    <thead><tr><th>주택형</th><th>지역</th><th>최저</th><th>평균</th><th>최고</th><th>판정</th></tr></thead>
+  ${scoreRows ? `<section><h3>당첨 가점${a.myScore == null ? '' : ` (내 가점 ${a.myScore}점)`}</h3><div class="tablewrap"><table>
+    <thead><tr><th>주택형</th><th>지역</th><th>최저</th><th>평균</th><th>최고</th>${a.myScore == null ? '' : '<th>판정</th>'}</tr></thead>
     <tbody>${scoreRows}</tbody></table></div></section>` : ''}
 
   <section>
@@ -1850,20 +1886,11 @@ let alertEmail = localStorage.getItem('cheongyak.alertEmail') || '';
 let syncTimer = null;
 
 function renderAuth(u) {
-  renderMeCard();
+  if (paintedMe !== null && paintedMe !== meReady()) renderAll(); else renderMeCard();   // 로그인·로그아웃하면 맞춤 판정도 다시 그린다
   $('#btnAuth').textContent = u ? Sync.displayName().split('@')[0] : '로그인';
   $('#authedBox').hidden = !u;
   $('#anonBox').hidden = !!u;
   $('#authTitle').textContent = u ? '내 계정' : '로그인';
-  // 내 조건이 있어야 뜻이 있는 «더 좁히기» 칸은 로그인 전엔 막아 둔다 (켜 둔 게 있으면 끈다)
-  const locked = Sync.enabled() && !u;
-  $('#needMeHint').hidden = !locked;
-  for (const lab of document.querySelectorAll('.toggle.needs-me')) {
-    const box = lab.querySelector('input');
-    lab.classList.toggle('locked', locked);
-    box.disabled = locked;
-    if (locked && box.checked) { box.checked = false; box.dispatchEvent(new Event('change')); }
-  }
   if (u) $('#authEmail').textContent = Sync.displayName() + (u.email ? '' : ' (카카오)');
 }
 
@@ -2324,6 +2351,7 @@ document.addEventListener('keydown', (e) => {
 // ── 시작 ─────────────────────────────────────────────────────────────
 (async () => {
   Sync.initAuth(async (u) => {
+    authKnown = true;
     renderAuth(u);
     if (u) { try { await pullAndApply(); } catch (e) { console.warn(e.message); } resumeAfterLogin(); }
   });
