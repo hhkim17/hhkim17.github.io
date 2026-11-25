@@ -2104,13 +2104,14 @@ $('#btnSignOut').onclick = async () => {
   location.reload();
 };
 $('#btnDeleteAccount').onclick = async () => {
-  if (!confirm('탈퇴하면 계정과 저장된 조건·스크랩·메일 알림 설정이 모두 지워지고 되돌릴 수 없습니다.\n정말 탈퇴할까요?')) return;
+  if (!confirm('탈퇴하면 계정과 저장된 조건·스크랩·메일 알림 설정이 모두 지워지고 카카오 연결도 끊깁니다. 되돌릴 수 없습니다.\n정말 탈퇴할까요?')) return;
   const msg = $('#syncMsg');
   clearTimeout(syncTimer);   // 삭제 뒤에 밀린 저장이 나가지 않게 한다
   try {
-    await Sync.deleteAccount();
+    const unlinked = await Sync.deleteAccount();
     forgetLocal();
-    alert('탈퇴가 끝났습니다. 이용해 주셔서 감사합니다.');
+    alert(unlinked ? '탈퇴가 끝났습니다. 이용해 주셔서 감사합니다.'
+      : '탈퇴가 끝났습니다. 계정과 저장된 내용은 모두 지웠습니다.\n\n카카오 연결은 자동으로 끊지 못했습니다. 카카오톡 설정 → 카카오계정 → 연결된 서비스 관리에서 이 사이트의 연결을 끊어 주세요.');
     location.reload();
   } catch (e) {
     msg.className = 'msg err';

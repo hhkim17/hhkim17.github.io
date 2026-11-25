@@ -102,11 +102,15 @@ export async function signOut() {
   if (error) throw new Error(error.message);
 }
 
-/** 회원 탈퇴 — 서버의 본인 계정과 설정을 지운다. 되돌릴 수 없다 */
+/** 회원 탈퇴 — 카카오 연결을 끊고 서버의 본인 계정과 설정을 지운다. 되돌릴 수 없다. 카카오 연결을 못 끊었으면 false */
 export async function deleteAccount() {
-  const { error } = await client.rpc('delete_my_account');
-  if (error) throw new Error(error.message);
+  const { data, error: fnError } = await client.functions.invoke('withdraw', { method: 'POST' });
+  if (fnError) {   // 서버 기능이 안 되면 계정이라도 지운다
+    const { error } = await client.rpc('delete_my_account');
+    if (error) throw new Error(error.message);
+  }
   await client.auth.signOut({ scope: 'local' });   // 계정이 이미 없으니 이 기기의 세션만 정리한다
+  return !fnError && data?.unlinked !== false;
 }
 
 /** 달력 구독 주소. reset 이면 새 주소를 만들고 예전 주소는 막힌다 */
