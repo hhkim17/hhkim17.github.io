@@ -1892,6 +1892,7 @@ function renderAuth(u) {
   $('#authedBox').hidden = !u;
   $('#anonBox').hidden = !!u;
   $('#authTitle').textContent = u ? '내 계정' : '로그인';
+  $('#pwBox').hidden = !u?.email;   // 카카오 계정은 이메일이 없어 비밀번호를 쓸 수 없다
   if (u) $('#authEmail').textContent = Sync.displayName() + (u.email ? '' : ' (카카오)');
 }
 
@@ -1934,7 +1935,19 @@ async function pullAndApply() {
 
 const DOWN_MSG = '로그인 서버가 멈춰 있습니다. Supabase 프로젝트가 일시정지된 상태라, 대시보드에서 되살려야 합니다.';
 // supabase-js 는 호스트가 죽어도 'Failed to fetch' 만 던진다. 사람이 읽을 말로 바꾼다.
-const authError = (e) => (/failed to fetch|networkerror|load failed/i.test(e.message || '') ? DOWN_MSG : e.message);
+const AUTH_ERRORS = [
+  [/failed to fetch|networkerror|load failed/i, DOWN_MSG],
+  [/reading 'auth'|null is not an object/i, '로그인 준비가 아직 끝나지 않았습니다. 잠시 뒤 다시 눌러 주세요.'],
+  [/invalid login credentials/i, '이메일이나 비밀번호가 맞지 않습니다. 비밀번호를 정한 적이 없으면 링크로 로그인해 주세요.'],
+  [/email not confirmed/i, '아직 확인되지 않은 메일입니다. 가입할 때 받은 메일의 링크를 눌러 주세요.'],
+  [/already registered/i, '이미 가입된 메일입니다. 로그인하거나 링크로 로그인해 주세요.'],
+  [/not authorized/i, '지금은 이 주소로 메일을 보낼 수 없습니다. 카카오로 로그인해 주세요.'],
+  [/rate limit|security purposes/i, '메일을 너무 자주 요청했습니다. 잠시 뒤 다시 시도해 주세요.'],
+  [/different from the old/i, '지금 쓰는 비밀번호와 다르게 정해 주세요.'],
+  [/reauthentication|nonce/i, '안전을 위해 다시 로그인한 뒤 바꿔 주세요.'],
+  [/password should|weak/i, '더 어려운 비밀번호로 정해 주세요. 8자 이상, 글자와 숫자를 섞으면 좋습니다.'],
+];
+const authError = (e) => AUTH_ERRORS.find(([re]) => re.test(e.message || ''))?.[1] ?? e.message;
 
 // 무료 Supabase 프로젝트는 한동안 안 쓰면 자동으로 멈춘다. 그러면 호스트 이름조차
 // 풀리지 않아 어느 버튼을 눌러도 아무 일도 안 일어난다 — 이유를 먼저 알린다.
@@ -1970,8 +1983,7 @@ function applyAuthAvailability() {
   $('#btnKakao').style.opacity = kakaoOn ? '1' : '.45';
   $('#btnKakao').title = down ? '로그인 서버가 멈춰 있습니다'
     : kakaoOn ? '' : '카카오 로그인은 아직 설정 전입니다';
-  $('#btnMagic').disabled = down;
-  $('#btnMagic').style.opacity = down ? '.45' : '1';
+  for (const b of document.querySelectorAll('#authForm button')) { b.disabled = down; b.style.opacity = down ? '.45' : '1'; }
 
   const msg = $('#authMsg');
   if (down) {
@@ -1990,6 +2002,7 @@ function openAuth() {
   renderAuth(Sync.user());
   applyAuthAvailability();
   $('#syncMsg').textContent = ''; $('#syncMsg').className = 'msg';
+  $('#pwMsg').textContent = '';
   $('#authModal').hidden = false;
   // 확인이 아직 안 끝났으면, 끝나는 대로 다시 칠한다
   Sync.whenProbed?.().then(applyAuthAvailability).catch(() => {});
@@ -2081,15 +2094,43 @@ if ($('#pIncomeKind')) $('#pIncomeKind').onclick = (e) => {
 $('#btnMail').onclick = () => needLogin('mail') || openMail();
 $('#btnAuth').onclick = openAuth;
 
-$('#btnMagic').onclick = async () => {
-  const msg = $('#authMsg'); const email = $('#authEmailInput').value.trim();
-  if (!email) { msg.className = 'msg err'; msg.textContent = '이메일을 입력해 주세요.'; return; }
-  msg.className = 'msg'; msg.textContent = '보내는 중…';
+/** 로그인 창의 세 버튼이 같이 쓴다 — 입력을 확인하고, 도는 동안 버튼을 막고, 결과를 한 줄로 알린다 */
+async function authAction(needPw, run) {
+  const msg = $('#authMsg'), email = $('#authEmailInput').value.trim(), pw = $('#authPw').value;
+  const say = (cls, t) => { msg.className = `msg ${cls}`; msg.textContent = t; };
+  if (!$('#authEmailInput').reportValidity()) return;
+  if (needPw && pw.length < 8) { say('err', '비밀번호를 8자 이상 입력해 주세요.'); $('#authPw').focus(); return; }
+  const buttons = document.querySelectorAll('#authForm button');
+  for (const b of buttons) b.disabled = true;
+  say('', '잠시만요…');
+  try { say('ok', await run(email, pw)); } catch (e) { say('err', authError(e)); }
+  for (const b of buttons) b.disabled = false;
+}
+const signedInDone = () => { $('#authPw').value = ''; $('#authModal').hidden = true; return ''; };
+
+$('#authForm').onsubmit = (e) => {
+  e.preventDefault();
+  authAction(true, async (email, pw) => { await Sync.signInWithPassword(email, pw); return signedInDone(); });
+};
+$('#btnPwSignUp').onclick = () => authAction(true, async (email, pw) => {
+  const r = await Sync.signUp(email, pw);
+  if (r === 'in') return signedInDone();
+  if (r === 'exists') throw new Error('already registered');
+  return `${email} 로 확인 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝납니다.`;
+});
+$('#btnMagic').onclick = () => authAction(false, async (email) => {
+  await Sync.signInWithEmail(email);
+  return `${email} 로 로그인 링크를 보냈습니다. 메일함을 확인하세요.`;
+});
+$('#pwForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = $('#pwMsg');
+  msg.className = 'msg'; msg.textContent = '저장하는 중…';
   try {
-    await Sync.signInWithEmail(email);
-    msg.className = 'msg ok';
-    msg.textContent = `${email} 로 로그인 링크를 보냈습니다. 메일함을 확인하세요.`;
-  } catch (e) { msg.className = 'msg err'; msg.textContent = authError(e); }
+    await Sync.setPassword($('#newPw').value);
+    $('#newPw').value = '';
+    msg.className = 'msg ok'; msg.textContent = '저장했습니다. 다음부터 이메일과 비밀번호로 로그인할 수 있습니다.';
+  } catch (err) { msg.className = 'msg err'; msg.textContent = authError(err); }
 };
 
 $('#btnKakao').onclick = async () => {
