@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=34351c39';
-import * as Std from './standards.js?v=34351c39';
-import * as Rank from './rank.js?v=34351c39';
-import * as Watch from './watch.js?v=34351c39';
+import * as Sync from './sync.js?v=50c18dd5';
+import * as Std from './standards.js?v=50c18dd5';
+import * as Rank from './rank.js?v=50c18dd5';
+import * as Watch from './watch.js?v=50c18dd5';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1838,7 +1838,8 @@ function toggleMapGu(g) {
 function showSetup() { $('#setup').hidden = false; $('#app').hidden = true; }
 // 첫 화면(nado 청약)과 대시보드를 주소로 가른다. ?r=seoul|gyeonggi 는 지역, ?v=map 은 지도로 들어간다.
 // 공고 하나를 가리키는 #n=… 주소는 첫 화면을 건너뛴다.
-const onLanding = () => !location.search && !/^#n=/.test(location.hash);
+// 인스타·카톡은 링크에 ?fbclid=… 같은 꼬리표를 붙인다 — 우리 주소(r·v)가 없으면 첫 화면이다.
+const onLanding = () => { const q = new URLSearchParams(location.search); return !q.has('r') && !q.has('v') && !/^#n=/.test(location.hash); };
 function applyRoute() {
   const q = new URLSearchParams(location.search);
   const r = { seoul: '서울', gyeonggi: '경기' }[q.get('r')];
