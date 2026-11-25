@@ -2081,7 +2081,7 @@ $('#btnDeleteAccount').onclick = async () => {
     location.reload();
   } catch (e) {
     msg.className = 'msg err';
-    msg.textContent = '탈퇴하지 못했습니다. 잠시 뒤 다시 시도하거나 joyhwanc@gmail.com 으로 알려 주세요.';
+    msg.textContent = '탈퇴하지 못했습니다. 잠시 뒤 다시 시도하거나 seoul.cheongyak.noreply@gmail.com 으로 알려 주세요.';
     console.warn('탈퇴 실패:', e.message);
   }
 };
