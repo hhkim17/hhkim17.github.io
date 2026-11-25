@@ -740,3 +740,9 @@ details.help th { text-align: left; }
 /* 상세 위치 지도 */
 .drawer-map { display: block; width: 100%; height: 240px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-3); }
 .map-links { display: flex; gap: 14px; margin: 8px 0 0; font-size: 13px; }
+
+/* 인스타그램 링크 */
+.insta { white-space: nowrap; }
+.land-foot .insta { display: inline-block; margin-top: 10px; }
+.insta svg { width: 1.05em; height: 1.05em; margin-right: 3px; vertical-align: -.16em; fill: none; stroke: currentColor; stroke-width: 2; }
+.insta .dot { fill: currentColor; stroke: none; }
