@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=e106dc86';
-import * as Std from './standards.js?v=e106dc86';
-import * as Rank from './rank.js?v=e106dc86';
-import * as Watch from './watch.js?v=e106dc86';
+import * as Sync from './sync.js?v=88491da9';
+import * as Std from './standards.js?v=88491da9';
+import * as Rank from './rank.js?v=88491da9';
+import * as Watch from './watch.js?v=88491da9';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1884,6 +1884,7 @@ let notifyEmail = localStorage.getItem('cheongyak.notifyEmail') === '1';
 // 카카오 로그인은 이메일을 주지 않으므로 알림용 주소를 따로 받는다
 let alertEmail = localStorage.getItem('cheongyak.alertEmail') || '';
 let syncTimer = null;
+let unsynced = false;   // 아직 계정에 저장되지 않은 변경이 있는지
 
 function renderAuth(u) {
   if (paintedMe !== null && paintedMe !== meReady()) renderAll(); else renderMeCard();   // 로그인·로그아웃하면 맞춤 판정도 다시 그린다
@@ -1897,12 +1898,18 @@ function renderAuth(u) {
 /** 로컬 변경을 서버에 반영 — 잦은 저장을 모아서 한 번에 보낸다 */
 function schedulePush() {
   if (!Sync.user()) return;
+  unsynced = true;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    try {
-      await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, email: alertEmail });
-    } catch (e) { console.warn('동기화 실패:', e.message); }
-  }, 1200);
+  syncTimer = setTimeout(() => pushNow().catch((e) => console.warn('동기화 실패:', e.message)), 1200);
+}
+async function pushNow() {
+  clearTimeout(syncTimer);
+  await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, email: alertEmail });
+  unsynced = false;
+}
+/** 이 기기에 남은 계정 자료를 지운다 — 같은 브라우저를 쓰는 다음 사람에게 보이거나 그 계정으로 올라가지 않게 */
+function forgetLocal() {
+  for (const k of ['profile', 'scraps', 'watch', 'notifyEmail', 'alertEmail']) localStorage.removeItem(`cheongyak.${k}`);
 }
 
 /** 서버 설정을 받아 화면에 반영 */
@@ -2096,14 +2103,25 @@ $('#btnKakao').onclick = async () => {
   }
 };
 
-$('#btnSignOut').onclick = async () => { await Sync.signOut(); renderAuth(null); };
+$('#btnSignOut').onclick = async () => {
+  const msg = $('#syncMsg');
+  // 이 기기 자료를 지우므로, 방금 바꾼 것부터 계정에 올린다
+  if (unsynced) {
+    try { await pushNow(); } catch {
+      if (!confirm('방금 바꾼 내용을 계정에 저장하지 못했습니다.\n지금 로그아웃하면 그 내용은 사라집니다. 그래도 로그아웃할까요?')) return;
+    }
+  }
+  try { await Sync.signOut(); } catch (e) { msg.className = 'msg err'; msg.textContent = `로그아웃하지 못했습니다. ${authError(e)}`; return; }
+  forgetLocal();
+  location.reload();
+};
 $('#btnDeleteAccount').onclick = async () => {
   if (!confirm('탈퇴하면 계정과 저장된 조건·스크랩·메일 알림 설정이 모두 지워지고 되돌릴 수 없습니다.\n정말 탈퇴할까요?')) return;
   const msg = $('#syncMsg');
   clearTimeout(syncTimer);   // 삭제 뒤에 밀린 저장이 나가지 않게 한다
   try {
     await Sync.deleteAccount();
-    for (const k of ['profile', 'scraps', 'watch', 'notifyEmail', 'alertEmail']) localStorage.removeItem(`cheongyak.${k}`);
+    forgetLocal();
     alert('탈퇴가 끝났습니다. 이용해 주셔서 감사합니다.');
     location.reload();
   } catch (e) {

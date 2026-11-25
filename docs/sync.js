@@ -106,7 +106,10 @@ export function displayName() {
   return m.name || m.nickname || m.preferred_username || currentUser.email || '내 계정';
 }
 
-export async function signOut() { await client?.auth.signOut(); }
+export async function signOut() {
+  const { error } = (await client?.auth.signOut()) ?? {};
+  if (error) throw new Error(error.message);
+}
 
 /** 회원 탈퇴 — 서버의 본인 계정과 설정을 지운다. 되돌릴 수 없다 */
 export async function deleteAccount() {
