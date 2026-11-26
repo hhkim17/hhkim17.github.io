@@ -1039,6 +1039,23 @@ function mapSection(l) {
   </section>`;
 }
 
+// 분양 공고는 주택형마다 취득세·대출 계산기로 바로 넘긴다 (분양가·면적·지역을 채워서)
+const GG_REGULATED = (l) => /과천|광명|성남|의왕|하남/.test(l.gu || '') || /수원시\s*(영통|장안|팔달)|안양시\s*동안|용인시\s*수지/.test(l.address || '');
+// '084.9871A' → '84A'
+const typeName = (t) => { const n = parseFloat(t); return Number.isFinite(n) ? `${Math.floor(n)}${(String(t).match(/[A-Z]+$/i) || [''])[0]}` : String(t); };
+function calcLinks(l, a, models) {
+  if (a.rental) return '';
+  const priced = models.filter((m) => m.priceManwon > 0);
+  if (!priced.length) return '';
+  const region = (l.region || '서울') === '서울' ? 'regulated' : GG_REGULATED(l) ? 'regulatedGg' : 'capital';
+  const seen = new Set();
+  const links = priced.filter((m) => !seen.has(m.houseType) && seen.add(m.houseType)).slice(0, 6).map((m) => {
+    const q = new URLSearchParams({ price: m.priceManwon, region, mode: 'sale', over85: (m.exclusiveArea ?? 0) > 85 ? '1' : '0' });
+    return `<a class="chip" href="calc.html?${q}">${esc(typeName(m.houseType))} · ${eok(m.priceManwon)}</a>`;
+  }).join('');
+  return `<p class="lead small" style="margin:10px 0 6px">당첨되면 취득세·대출·필요한 현금은? 주택형을 눌러 계산해 보세요.</p><div class="chips">${links}</div>`;
+}
+
 function drawerHTML(l, a) {
   const w = windows(l);
   const budgetManwon = profile.budgetEok * 10000;
@@ -1181,6 +1198,7 @@ function drawerHTML(l, a) {
     ${models.length ? `<div class="tablewrap"><table>
       <thead><tr><th>주택형</th><th>전용㎡</th><th>${a.rental ? '세대수' : '일반'}</th>${hasSpecial ? '<th>특공</th>' : ''}<th>${a.rental ? '보증금' : '분양가'}</th><th>${a.rental ? '월세(만)' : '평당(만)'}</th>${a.me ? '<th>내 예산</th>' : ''}</tr></thead>
       <tbody>${modelRows}</tbody></table></div>` : '<p class="lead small">주택형 정보가 아직 없습니다.</p>'}
+    ${calcLinks(l, a, models)}
     ${l.rent && a.rental && !models.some((m) => m.monthlyManwon != null) ? `<p class="lead small" style="margin-top:8px">공고문 임대조건 표: 보증금 ${eok(l.rent.depositMin)}${l.rent.depositMax !== l.rent.depositMin ? ` ~ ${eok(l.rent.depositMax)}` : ''}, 월 ${num(l.rent.monthlyMin)}${l.rent.monthlyMax !== l.rent.monthlyMin ? `~${num(l.rent.monthlyMax)}` : ''}만원 <span class="fineprint">(계층·주택형별 금액은 공고문 확인)</span></p>` : ''}
   </section>
 

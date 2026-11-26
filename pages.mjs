@@ -176,7 +176,7 @@ const NAV = `<header class="pg-top"><div class="pg-top-in">
 </div></header>`;
 
 const FOOT = `<footer class="pg-foot">
-<p><a href="/">대시보드</a> · <a href="/notice/">공고 모음</a> · <a href="/articles/">청약 가이드</a> · <a href="/guide.html">이용 방법</a> · <a href="/about.html">소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="mailto:seoul.cheongyak.noreply@gmail.com">문의</a></p>
+<p><a href="/">대시보드</a> · <a href="/notice/">공고 모음</a> · <a href="/articles/">청약 가이드</a> · <a href="/calc.html">취득세·대출 계산기</a> · <a href="/guide.html">이용 방법</a> · <a href="/about.html">소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="mailto:seoul.cheongyak.noreply@gmail.com">문의</a></p>
 <p>nado 청약은 공공기관이 공개한 공고를 모아 정리하는 개인 운영 사이트예요. 정부·공급기관과 관계가 없고, 자동으로 읽은 정보라 틀릴 수 있어요. 신청 전에 반드시 공고문 원본을 확인하세요.</p>
 </footer>`;
 
@@ -617,7 +617,7 @@ export function buildPages(outDir, { log = console.log } = {}) {
   fs.writeFileSync(path.join(aDir, 'index.html'), articleIndex(articles));
   urls.push({ loc: '/articles/' });
 
-  for (const p of ['/', '/guide.html', '/about.html']) urls.push({ loc: p });
+  for (const p of ['/', '/calc.html', '/guide.html', '/about.html']) urls.push({ loc: p });
   fs.writeFileSync(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${esc(SITE + u.loc)}</loc>${isDate(u.lastmod) ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}

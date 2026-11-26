@@ -21,7 +21,7 @@ const OUT = path.join(ROOT, 'docs');
 // 화면 조각이 어긋나 버튼이 죽는다. 그래서 주소에 내용 해시를 붙여
 // 코드가 바뀌면 반드시 새로 받게 한다.
 const stampAssets = () => {
-  const files = ['app.js', 'styles.css', 'standards.js', 'rank.js', 'sync.js', 'watch.js']
+  const files = ['app.js', 'styles.css', 'standards.js', 'rank.js', 'sync.js', 'watch.js', 'calc.js']
     .filter((f) => fs.existsSync(path.join(OUT, f)));
   const h = crypto.createHash('sha1');
   for (const f of files) h.update(fs.readFileSync(path.join(OUT, f)));
@@ -30,6 +30,12 @@ const stampAssets = () => {
   const idx = path.join(OUT, 'index.html');
   fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8')
     .replace(/(href|src)="((?:styles\.css|app\.js))"/g, `$1="$2?v=${v}"`));
+
+  // 계산기 페이지도 같은 해시로 묶는다 (calc.js 와 styles.css 를 옛것으로 물면 화면이 깨진다)
+  const calc = path.join(OUT, 'calc.html');
+  if (fs.existsSync(calc)) fs.writeFileSync(calc, fs.readFileSync(calc, 'utf8')
+    .replace(/href="styles\.css"/, `href="styles.css?v=${v}"`)
+    .replace(/from '\.\/calc\.js'/, `from './calc.js?v=${v}'`));
 
   const appJs = path.join(OUT, 'app.js');
   fs.writeFileSync(appJs, fs.readFileSync(appJs, 'utf8')
