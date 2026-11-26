@@ -11,6 +11,7 @@ import { getServiceKey } from './store.mjs';
 import { collectListings, enrichMany, readCriteriaMany, isClosed, sourceStatus, log, state } from './collect.mjs';
 import { CORNERS } from './normalize.mjs';
 import { assess, carryable, inspect, markSources, sanitize } from './health.mjs';
+import { buildPages } from './pages.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -50,6 +51,7 @@ const copyAssets = () => {
 // 코드를 고치면 곧바로 사이트에 반영하기 위한 경로.
 if (process.argv.includes('--assets')) {
   copyAssets();
+  buildPages(OUT, { log });   // 페이지 틀을 고쳤을 수도 있으니 지금 데이터로 다시 만든다
   log('화면 코드만 docs/ 로 복사했습니다 (데이터는 그대로).');
   process.exit(0);
 }
@@ -79,6 +81,7 @@ for (const m of (verdict.missing || []).slice(0, 15)) log(`    · ${m.name?.slic
 if (verdict.decision === 'hold') {
   data.errors.forEach((e) => log(`  ⚠︎ ${e}`));
   copyAssets();   // 화면 코드는 최신으로 두되 데이터는 그대로 둔다
+  buildPages(OUT, { log });
   log('데이터를 갱신하지 않고 화면 코드만 반영했습니다.');
   process.exit(0);
 }
@@ -133,6 +136,7 @@ if (fatal) {
   // 이름이나 링크가 대량으로 비었다 — 개별 공고가 아니라 정규화가 깨진 것이다
   log('::error::정상적인 공고 형태가 아닙니다. 데이터를 갱신하지 않고 직전 것을 지킵니다.');
   copyAssets();
+  buildPages(OUT, { log });
   process.exit(0);
 }
 
@@ -153,9 +157,15 @@ const snapshot = {
   listings: data.listings,
 };
 
+// 마감된 공고 페이지를 1년 동안 남기는 보관함 — docs/ 를 통째로 지우기 전에 챙겨 둔다
+const archivePath = path.join(OUT, 'data', 'archive.json');
+const archiveRaw = fs.existsSync(archivePath) ? fs.readFileSync(archivePath) : null;
+
 fs.rmSync(OUT, { recursive: true, force: true });
 copyAssets();
 fs.writeFileSync(path.join(OUT, 'data', 'listings.json'), JSON.stringify(snapshot));
+if (archiveRaw) fs.writeFileSync(archivePath, archiveRaw);
+buildPages(OUT, { log });   // 공고마다 검색엔진이 읽을 수 있는 HTML 페이지
 
 const kb = (fs.statSync(path.join(OUT, 'data', 'listings.json')).size / 1024).toFixed(0);
 const byCorner = {};
