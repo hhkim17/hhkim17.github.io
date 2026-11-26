@@ -177,7 +177,7 @@ const NAV = `<header class="pg-top"><div class="pg-top-in">
 
 const FOOT = `<footer class="pg-foot">
 <p><a href="/">대시보드</a> · <a href="/notice/">공고 모음</a> · <a href="/articles/">청약 가이드</a> · <a href="/calc.html">취득세·대출 계산기</a> · <a href="/guide.html">이용 방법</a> · <a href="/about.html">소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="mailto:seoul.cheongyak.noreply@gmail.com">문의</a></p>
-<p>nado 청약은 공공기관이 공개한 공고를 모아 정리하는 개인 운영 사이트예요. 정부·공급기관과 관계가 없고, 자동으로 읽은 정보라 틀릴 수 있어요. 신청 전에 반드시 공고문 원본을 확인하세요.</p>
+<p>나도청약은 공공기관이 공개한 공고를 모아 정리하는 개인 운영 사이트예요. 정부·공급기관과 관계가 없고, 자동으로 읽은 정보라 틀릴 수 있어요. 신청 전에 반드시 공고문 원본을 확인하세요.</p>
 </footer>`;
 
 const STATUS_SCRIPT = `<script>
@@ -199,7 +199,7 @@ ${HEAD_COMMON}
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
 ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta property="og:type" content="website">
-<meta property="og:site_name" content="nado 청약">
+<meta property="og:site_name" content="나도청약">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
@@ -407,11 +407,11 @@ ${pdfs.length ? `<tr><th>첨부 문서</th><td>${pdfs.map((a) => `<a href="${esc
 ${sameGu.length ? `<h2>${esc(placeOf(l))}의 다른 공고</h2><ul class="pg-list">${sameGu.map(listLi).join('')}</ul>` : ''}
 ${sameCorner.length ? `<h2>다른 ${esc(corner.label)} 공고</h2><ul class="pg-list">${sameCorner.map(listLi).join('')}</ul>` : ''}
 
-<p class="fineprint">이 페이지는 공공기관이 공개한 공고를 nado 청약이 자동으로 읽어 정리한 것이에요. 금액·일정·자격은 틀리거나 바뀔 수 있으니 신청 전에 반드시 공고문 원본을 확인하세요.</p>`;
+<p class="fineprint">이 페이지는 공공기관이 공개한 공고를 나도청약이 자동으로 읽어 정리한 것이에요. 금액·일정·자격은 틀리거나 바뀔 수 있으니 신청 전에 반드시 공고문 원본을 확인하세요.</p>`;
 
   const desc = `${placeOf(l)} ${corner.label} · ${name}. ${l.receiptStart ? `접수 ${fmtRange(l.receiptStart, l.receiptEnd)}. ` : ''}일정, 공급 세대, ${(l.models ?? []).some((m) => m.priceManwon) ? '분양가' : '보증금·임대료'}, 소득 기준을 한눈에 정리했어요.`;
   return layout({
-    title: `${name} · ${corner.label} 청약 일정과 자격 | nado 청약`,
+    title: `${name} · ${corner.label} 청약 일정과 자격 | 나도청약`,
     description: desc.slice(0, 160),
     pathname: noticeHref(l),
     body,
@@ -447,7 +447,7 @@ function cornerPage(corner, live, closed) {
 ${listTable(live)}
 ${closed.length ? `<h2>최근 마감된 공고</h2><p>마감 뒤에는 경쟁률이 공개되는 공고가 많아요. 다음 청약을 준비할 때 참고하세요.</p>${listTable(closed.slice(0, 40))}` : ''}`;
   return layout({
-    title: `서울·경기 ${corner.label} 공고 모음 | nado 청약`,
+    title: `서울·경기 ${corner.label} 공고 모음 | 나도청약`,
     description: `서울·경기 ${corner.label} 공고 ${live.length}건의 접수 일정과 자격을 모았어요. ${corner.desc}`.slice(0, 160),
     pathname: `/notice/type/${corner.key}`,
     body,
@@ -474,7 +474,7 @@ ${listTable([...upcoming].sort(sortForList).slice(0, 30))}
 <h2>처음이라면</h2>
 <p>청약이 처음이면 <a href="/articles/notice-reading">공고문 읽는 법</a>과 <a href="/articles/cheongyak-score">청약 가점 계산법</a>부터 읽어 보세요. 임대주택을 찾는다면 <a href="/articles/rental-types">공공임대 유형 비교</a>가 도움이 돼요.</p>`;
   return layout({
-    title: '서울·경기 청약·임대 공고 모음 — 접수 중·예정 공고 한눈에 | nado 청약',
+    title: '서울·경기 청약·임대 공고 모음 — 접수 중·예정 공고 한눈에 | 나도청약',
     description: `서울·경기 아파트 분양, 무순위, 행복주택, 청년안심주택, 공공임대 공고를 한곳에. 접수 중 ${open.length}건, 접수 예정 ${upcoming.length}건의 일정과 자격을 정리했어요.`,
     pathname: '/notice/',
     body,
@@ -519,19 +519,19 @@ function articlePage(a, all, ctx) {
   const others = all.filter((x) => x.slug !== a.slug);
   const body = `<nav class="crumb"><a href="/articles/">청약 가이드</a></nav>
 <h1>${esc(a.title)}</h1>
-<p class="fineprint">nado 청약 · ${a.updated && a.updated !== a.date ? `${esc(a.updated)} 고침` : esc(a.date)}</p>
+<p class="fineprint">나도청약 · ${a.updated && a.updated !== a.date ? `${esc(a.updated)} 고침` : esc(a.date)}</p>
 <article class="pg-article">
 ${fillArticle(a.body, ctx)}
 </article>
 <h2>다른 가이드</h2>
 <ul class="pg-list">${others.map((x) => `<li><a href="/articles/${x.slug}">${esc(x.title)}</a></li>`).join('')}</ul>
-<p class="fineprint">이 글은 작성일 기준의 제도와 nado 청약이 확인한 공식 안내를 바탕으로 썼어요. 제도는 바뀔 수 있고 공고마다 예외가 있으니, 신청 전에는 꼭 해당 공고문을 확인하세요. 틀린 내용을 발견하면 <a href="mailto:seoul.cheongyak.noreply@gmail.com">메일</a>로 알려 주세요.</p>`;
+<p class="fineprint">이 글은 작성일 기준의 제도와 나도청약이 확인한 공식 안내를 바탕으로 썼어요. 제도는 바뀔 수 있고 공고마다 예외가 있으니, 신청 전에는 꼭 해당 공고문을 확인하세요. 틀린 내용을 발견하면 <a href="mailto:seoul.cheongyak.noreply@gmail.com">메일</a>로 알려 주세요.</p>`;
   return layout({
-    title: `${a.title} | nado 청약`,
+    title: `${a.title} | 나도청약`,
     description: a.description,
     pathname: `/articles/${a.slug}`,
     body,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, datePublished: a.date, dateModified: a.updated || a.date, author: { '@type': 'Organization', name: 'nado 청약' }, publisher: { '@type': 'Organization', name: 'nado 청약' }, mainEntityOfPage: `${SITE}/articles/${a.slug}` },
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, datePublished: a.date, dateModified: a.updated || a.date, author: { '@type': 'Organization', name: '나도청약' }, publisher: { '@type': 'Organization', name: '나도청약' }, mainEntityOfPage: `${SITE}/articles/${a.slug}` },
   });
 }
 
@@ -539,7 +539,7 @@ function articleIndex(articles) {
   const body = `<h1>청약 가이드</h1>
 <p class="lead">청약 공고를 처음 보는 분도 스스로 판단할 수 있게, 자주 헷갈리는 제도를 쉬운 말로 정리했어요. 소득 기준표와 공고 목록은 매일 자동으로 최신 자료로 바뀌어요.</p>
 <ul class="pg-articles">${articles.map((a) => `<li><a href="/articles/${a.slug}"><b>${esc(a.title)}</b></a><br><span>${esc(a.description)}</span></li>`).join('')}</ul>`;
-  return layout({ title: '청약 가이드 — 가점, 무순위, 행복주택, 소득 기준 쉽게 정리 | nado 청약', description: '청약 가점 계산, 무순위(줍줍) 신청, 행복주택·청년안심주택 자격, 공공임대 소득 기준, 공고문 읽는 법을 쉽게 정리했어요.', pathname: '/articles/', body });
+  return layout({ title: '청약 가이드 — 가점, 무순위, 행복주택, 소득 기준 쉽게 정리 | 나도청약', description: '청약 가점 계산, 무순위(줍줍) 신청, 행복주택·청년안심주택 자격, 공공임대 소득 기준, 공고문 읽는 법을 쉽게 정리했어요.', pathname: '/articles/', body });
 }
 
 // ── 보관함 ───────────────────────────────────────────────────────────
