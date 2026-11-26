@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=9caeace4';
-import * as Std from './standards.js?v=9caeace4';
-import * as Rank from './rank.js?v=9caeace4';
-import * as Watch from './watch.js?v=9caeace4';
-import { mapQuery } from './mapq.js?v=9caeace4';
+import * as Sync from './sync.js?v=dfc897bb';
+import * as Std from './standards.js?v=dfc897bb';
+import * as Rank from './rank.js?v=dfc897bb';
+import * as Watch from './watch.js?v=dfc897bb';
+import { mapQuery } from './mapq.js?v=dfc897bb';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -110,6 +110,12 @@ const subOf = (l) => {
 // 구·시가 안 적힌 공고는 대개 여러 곳을 한꺼번에 모집하는 공고다 (전세임대·매입임대·보증금지원형 등)
 const noPlace = (l) => !l.gu && !l.gus?.length;
 const guLabel = (l) => (l.gus?.length > 1 ? l.gus.join('·') : l.gu || `${l.region || '서울'} 여러 곳`);
+// 월세가 원래 없는 임대 — «공고문 참조»라고 하면 찾아봐도 없다
+// 전세임대: 집은 내가 구하고 LH·SH가 전세금을 대신 내 준다 (나는 그 돈의 이자만 낸다)
+// 보증금지원형 장기안심: 내가 구한 집의 보증금 일부를 서울시가 무이자로 지원한다
+const noRentLabel = (l) => (/전세\s*임대/.test(l.name) || l.corner === 'jeonsae') && !/매입/.test(l.name)
+  ? { deposit: '집 직접 구함 · 전세금 지원', monthly: '없음 (지원금 이자만)' }
+  : /보증금\s*지원형/.test(l.name) ? { deposit: '보증금 일부 무이자 지원', monthly: '구한 집 조건대로' } : null;
 const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG', 'YOUTHSAFE'];   // 청년안심주택(민간임대)도 임대다
 const isRental = (l) => RENTAL_KINDS.includes(l.kind);
 
@@ -971,9 +977,9 @@ function cardOf(l, a) {
         </div>
       </div>
       <div class="kv">
-        <div><span>${a.rental ? '보증금' : '분양가'}</span><b>${a.minPrice != null ? `${eok(a.minPrice)}${a.maxPrice !== a.minPrice ? ` ~ ${eok(a.maxPrice)}` : ''}` : '공고문 참조'}</b></div>
+        <div><span>${a.rental ? '보증금' : '분양가'}</span><b>${a.minPrice != null ? `${eok(a.minPrice)}${a.maxPrice !== a.minPrice ? ` ~ ${eok(a.maxPrice)}` : ''}` : noRentLabel(l)?.deposit || '공고문 참조'}</b></div>
         <div><span>${a.rental ? '월임대료' : '평당가'}</span><b>${a.rental
-          ? (a.minMonthly != null ? `${num(a.minMonthly)}${a.maxMonthly !== a.minMonthly ? `~${num(a.maxMonthly)}` : ''}만원` : '공고문 참조')
+          ? (a.minMonthly != null ? `${num(a.minMonthly)}${a.maxMonthly !== a.minMonthly ? `~${num(a.maxMonthly)}` : ''}만원` : noRentLabel(l)?.monthly || '공고문 참조')
           : (a.pyeong ? `${num(a.pyeong)}만원` : '—')}</b></div>
         <div><span>전용면적</span><b>${a.minArea != null ? `${a.minArea} ~ ${a.maxArea}㎡` : '—'}</b></div>
         ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}</b></div>` : ''}
