@@ -113,6 +113,7 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .land-tile .n { display: flex; align-items: baseline; gap: 4px; font: 400 18px/1 var(--hand); color: #5a605e; }
 .land-tile .n b { font: 700 30px/1 var(--hand); color: var(--accent); }
 .land-tile .n small { font-size: 18px; }
+.land-tile .all { font: 400 16px/1.2 var(--hand); color: #5a605e; }
 .land-tile .mapdraw { width: 64px; height: 48px; margin-bottom: 2px; fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .land-tile .mapdraw .paper { fill: rgb(255 255 255 / .7); }
 .land-tile .mapdraw .fold { stroke-width: 1.6; opacity: .55; }

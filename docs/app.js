@@ -1,8 +1,8 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=e2e474b9';
-import * as Std from './standards.js?v=e2e474b9';
-import * as Rank from './rank.js?v=e2e474b9';
-import * as Watch from './watch.js?v=e2e474b9';
+import * as Sync from './sync.js?v=b0e86ac9';
+import * as Std from './standards.js?v=b0e86ac9';
+import * as Rank from './rank.js?v=b0e86ac9';
+import * as Watch from './watch.js?v=b0e86ac9';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1541,7 +1541,7 @@ async function load(refresh = false) {
   const stale = ageMin > 720 ? ' · 갱신이 밀리고 있습니다' : '';
   const auto = STATIC ? '' : (data.autoRefreshMinutes ? ` · ${data.autoRefreshMinutes}분마다 자동 갱신` : '');
   const when = t.toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
-  $('#status').textContent = `공고 ${listings.length}건 · ${ago} 갱신${stale}${auto}`;
+  $('#status').textContent = `지난 공고 포함 ${listings.length}건 · ${ago} 갱신${stale}${auto}`;
   $('#status').title = STATIC
     ? `${when} 기준\n예약 실행은 30분 간격으로 걸어 두었지만, GitHub 사정으로 실제로는 보통 2~5시간에 한 번 돕니다.`
     : `${when} 기준`;
@@ -1625,6 +1625,8 @@ const regionOfGu = (g) => (GYEONGGI_SI.includes(g) ? '경기' : '서울');
 
 function paintViewSeg() {
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  const ml = document.querySelector('.map-link span');
+  if (ml) ml.textContent = view === 'map' ? '목록으로 보기' : '지도로 보기';
   $('.content').dataset.view = view;
 }
 
@@ -1845,7 +1847,11 @@ async function renderMap() {
       여러 구·시에 단지가 있는 공고는 그곳마다 하나씩 셉니다.
       ${noGu ? `전세임대처럼 정해진 단지가 없거나 위치를 알 수 없는 ${noGu}건은 지도에 없고 목록에만 있습니다.` : ''}
       경계: 통계청 SGIS(2018), 공공누리 제1유형.</p>`;
+  if (mapFocusPending && listings.length) { mapFocusPending = false; focusMap(); }
 }
+// 휴대폰은 필터가 위에 쌓여 지도가 첫 화면 아래로 밀린다. «공고지도»로 들어오거나 지도를 켜면 지도까지 내려 준다
+let mapFocusPending = false;
+const focusMap = () => { if (matchMedia('(max-width: 900px)').matches) requestAnimationFrame(() => $('#map').scrollIntoView({ block: 'start' })); };
 
 function toggleMapGu(g) {
   toggle(filters.gu, g);
@@ -1867,6 +1873,7 @@ function applyRoute() {
   if (r) { filters.region = [r]; filters.gu = filters.gu.filter((g) => regionOfGu(g) === r); }
   const v = q.get('v') === 'map' ? 'map' : r ? 'list' : null;   // 지역 버튼은 목록으로, 공고지도는 지도로
   if (v) { view = v; paintViewSeg(); }
+  if (v === 'map') mapFocusPending = true;
 }
 function showApp() {
   $('#setup').hidden = true;
@@ -1874,10 +1881,20 @@ function showApp() {
   $('#landing').hidden = !land;
   $('#app').hidden = land;
 }
+// 첫 화면 숫자는 들어간 뒤 보이는 숫자와 같은 셈법(기본 필터의 visible())으로 센다.
+// 접수 중만 적으면 들어가서 «전체 42»를 보고 왜 숫자가 바뀌었는지 모른다
 function renderLanding() {
+  const rowsFor = (region) => {
+    const saved = filters;
+    filters = { ...defaultFilters(), region: region ? [region] : REGIONS.map((r) => r.key) };
+    try { return visible(); } finally { filters = saved; }
+  };
   for (const b of document.querySelectorAll('[data-live]')) {
-    const n = listings.filter((l) => (l.region || '서울') === b.dataset.live && visibleKind(l) && statusOf(l).key === 'live').length;
-    b.textContent = listings.length ? n : '–';
+    const rows = listings.length ? rowsFor(b.dataset.live || null) : [];
+    const live = rows.filter((r) => r.a.status.key === 'live').length;
+    b.textContent = listings.length ? (b.dataset.live ? live : rows.length) : '–';
+    const all = b.closest('.land-tile').querySelector('[data-all]');
+    if (all) all.textContent = !listings.length ? '' : b.dataset.live ? `전체 ${rows.length}건` : `서울·경기 ${rows.length}건`;
   }
 }
 document.addEventListener('click', (e) => {
@@ -1886,7 +1903,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   history.pushState(null, '', a.getAttribute('href'));
   if (onLanding()) { filters = defaultFilters(); }
-  applyRoute(); showApp(); renderAll(); window.scrollTo(0, 0);
+  window.scrollTo(0, 0); applyRoute(); showApp(); renderAll();
 });
 // 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 위쪽 바·맨 아래 «첫 화면» 링크)
 $('#brandLink').addEventListener('click', (e) => {
@@ -2187,6 +2204,7 @@ for (const b of document.querySelectorAll('[data-view]')) {
     view = view === b.dataset.view ? 'list' : b.dataset.view;   // 한 번 더 누르면 목록으로 돌아간다
     try { localStorage.setItem('cheongyak.view', view); } catch { /* 이 브라우저만의 설정이라 못 남겨도 그만 */ }
     paintViewSeg();
+    if (view === 'map') mapFocusPending = true;
     renderMap();
     renderCalendar();
     renderCards();   // 고르기 ↔ 결과 배치를 다시 잡는다
