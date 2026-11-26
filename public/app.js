@@ -106,7 +106,9 @@ const subOf = (l) => {
   const s = l.subType || '';
   return !s || s.replace(/\s/g, '') === String(l.kindLabel || '').replace(/\s/g, '') || /(부|센터)$|^LH ·/.test(s) ? '' : s;
 };
-const guLabel = (l) => (l.gus?.length > 1 ? l.gus.join('·') : l.gu);
+// 구·시가 안 적힌 공고는 대개 여러 곳을 한꺼번에 모집하는 공고다 (전세임대·매입임대·보증금지원형 등)
+const noPlace = (l) => !l.gu && !l.gus?.length;
+const guLabel = (l) => (l.gus?.length > 1 ? l.gus.join('·') : l.gu || `${l.region || '서울'} 여러 곳`);
 const RENTAL_KINDS = ['RENT', 'LH_RENT', 'LH_WELFARE', 'MYHOME_RENT', 'SH', 'HUG', 'YOUTHSAFE'];   // 청년안심주택(민간임대)도 임대다
 const isRental = (l) => RENTAL_KINDS.includes(l.kind);
 
@@ -680,13 +682,13 @@ function renderFilters() {
   const shown = (filters.region.length === 1 ? (filters.region[0] === '경기' ? GYEONGGI_SI : SEOUL_GU) : [...SEOUL_GU, ...GYEONGGI_SI]);
   const gus = shown.filter((g) => listings.some((l) => gusOf(l).includes(g))).map((g) => ({ key: g, label: g }));
   chipRow($('#fGu'), gus, filters.gu, (k) => { toggle(filters.gu, k); renderAll(); });
-  // 자치구가 안 적힌 공고(대부분 SH 게시판 글)는 자치구를 고르면 조용히 빠진다.
-  // 몇 건이 빠지는지 알려 주지 않으면 목록이 비어 보이는 이유를 알 수 없다.
+  // 자치구가 안 적힌 공고(대부분 SH 게시판 글)는 자치구를 골라도 함께 보인다.
+  // 다른 구 공고처럼 보이지 않게 몇 건이 왜 섞였는지 알려 준다.
   const note = $('#guNote');
   if (note) {
-    const noGu = listings.filter((l) => visibleKind(l) && !l.gu).length;
+    const noGu = listings.filter((l) => visibleKind(l) && noPlace(l)).length;
     note.hidden = !(filters.gu.length && noGu);
-    note.textContent = `구·시가 적히지 않은 공고 ${noGu}건은 이 필터에서 빠집니다.`;
+    note.textContent = `여러 곳을 한꺼번에 모집하는 공고 ${noGu}건은 어느 구를 골라도 함께 보여요.`;
   }
   $('#fSort').value = filters.sort;
   $('#fBudget').checked = filters.budgetOnly;
@@ -719,7 +721,8 @@ function passesArea(l) {
   const region = l.region || '서울';
   if (!filters.region.includes(region)) return false;
   const gus = filters.gu.filter((g) => (GYEONGGI_SI.includes(g) ? '경기' : '서울') === region);
-  return !gus.length || gusOf(l).some((g) => gus.includes(g));
+  // 구·시가 없는 공고는 어느 구를 골라도 함께 보인다 — 내 구 집이 들어 있을 수 있다 (메일 알림도 같은 규칙)
+  return !gus.length || noPlace(l) || gusOf(l).some((g) => gus.includes(g));
 }
 
 function passesStatus(a) {
