@@ -21,7 +21,7 @@ const OUT = path.join(ROOT, 'docs');
 // 화면 조각이 어긋나 버튼이 죽는다. 그래서 주소에 내용 해시를 붙여
 // 코드가 바뀌면 반드시 새로 받게 한다.
 const stampAssets = () => {
-  const files = ['app.js', 'styles.css', 'standards.js', 'rank.js', 'sync.js', 'watch.js', 'calc.js']
+  const files = ['app.js', 'styles.css', 'standards.js', 'rank.js', 'sync.js', 'watch.js', 'calc.js', 'mapq.js']
     .filter((f) => fs.existsSync(path.join(OUT, f)));
   const h = crypto.createHash('sha1');
   for (const f of files) h.update(fs.readFileSync(path.join(OUT, f)));
@@ -39,7 +39,7 @@ const stampAssets = () => {
 
   const appJs = path.join(OUT, 'app.js');
   fs.writeFileSync(appJs, fs.readFileSync(appJs, 'utf8')
-    .replace(/from '\.\/(sync|standards|rank|watch)\.js'/g, `from './$1.js?v=${v}'`));
+    .replace(/from '\.\/(sync|standards|rank|watch|mapq)\.js'/g, `from './$1.js?v=${v}'`));
   return v;
 };
 
