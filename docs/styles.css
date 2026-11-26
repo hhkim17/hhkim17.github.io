@@ -790,3 +790,73 @@ details.help th { text-align: left; }
 .pg-tbl th, .pg-tbl td { min-width: 0; }
 .pg-tbl td:nth-child(2) { min-width: 9em; }
 .pg-tbl td:nth-child(3), .pg-tbl td:nth-child(4) { white-space: nowrap; font-size: 12.5px; color: var(--text-2); }
+
+/* ── 취득세·대출 계산기 (calc.html) — 왼쪽 입력, 오른쪽 결과. 큰 숫자는 결과 합계 하나씩만 */
+.calc { max-width: 1080px; margin: 0 auto; padding: 24px 24px 48px; }
+.calc h1 { font-size: 24px; margin: 14px 0 6px; line-height: 1.35; }
+.calc > .fineprint { max-width: 680px; margin: 0 0 18px; }
+.calc-nav { margin: 0; font-size: 13px; }
+.calc-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.calc-in { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
+.calc-in fieldset { margin: 0; padding: 14px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); display: flex; flex-direction: column; gap: 10px; }
+.calc-in legend { font-weight: 700; font-size: 13px; padding: 0 4px; margin-left: -4px; }
+.calc-seg { display: flex; }
+.calc-seg button { flex: 1; background: var(--bg-2); border: 1px solid var(--line); border-radius: 0; padding: 7px 4px; font-size: 13px; color: var(--text-2); }
+.calc-seg button + button { margin-left: -1px; }
+.calc-seg button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.calc-seg button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.calc-seg button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; position: relative; }
+.calc-money { position: relative; }
+.calc-money input { padding-right: 42px; text-align: right; }
+.calc-money i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; color: var(--text-3); pointer-events: none; }
+.calc-echo { font-size: 12.5px; color: var(--accent); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; min-height: 1em; }
+.calc-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.calc-check input { margin-top: 2px; flex: none; }
+.calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.calc-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.calc-more summary { cursor: pointer; font-size: 12.5px; color: var(--text-2); }
+.calc-more[open] summary { margin-bottom: 8px; }
+.calc-out { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.calc-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
+.calc-card h2 { font-size: 15px; margin: 0 0 6px; }
+.calc-card > .fineprint { margin: 8px 0 0; }
+.calc-big { margin: 4px 0 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.calc-big b { font: 700 var(--n-l)/0.95 var(--num); color: var(--slab-ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.calc-big span { color: var(--text-3); font-size: 13px; }
+.calc-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.calc-tbl th, .calc-tbl td { padding: 7px 0; border-top: 1px solid var(--line-soft); vertical-align: top; }
+.calc-tbl th { text-align: left; font-weight: 500; color: var(--text-2); }
+.calc-tbl th small { display: block; color: var(--text-3); font-size: 12px; font-weight: 400; }
+.calc-tbl td { text-align: right; white-space: nowrap; padding-left: 12px; }
+.calc-tbl tr.good td { color: var(--good); }
+.calc-tbl tr.sum th, .calc-tbl tr.sum td { border-top: 1px solid var(--line); font-weight: 700; color: var(--text); }
+.calc-loans { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+.calc-loan { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 2px; cursor: pointer; transition: border-color .12s var(--ease); }
+.calc-loan:hover { border-color: var(--text-3); }
+.calc-loan.on { border-color: var(--accent); background: var(--accent-soft); }
+.calc-loan input { margin-top: 3px; accent-color: var(--accent); }
+.calc-loan .nm { font-weight: 600; font-size: 13.5px; }
+.calc-loan .amt, .calc-loan .meta { grid-column: 2; }
+.calc-loan .amt { font: 700 var(--n-m)/1.1 var(--num); color: var(--slab-ink); font-variant-numeric: tabular-nums; }
+.calc-loan .meta { font-size: 12px; color: var(--text-3); line-height: 1.45; }
+.calc-loan.no { cursor: default; background: var(--bg-3); }
+.calc-loan.no input { visibility: hidden; }
+.calc-loan.no .nm { color: var(--text-3); }
+.calc-tips ul { margin: 4px 0 0; padding-left: 18px; }
+.calc-tips li { margin: 4px 0; color: var(--text-2); }
+.calc-foot { max-width: 760px; margin-top: 24px; line-height: 1.6; }
+@media (max-width: 860px) {
+  .calc { padding: 16px 16px 40px; }
+  .calc-grid { grid-template-columns: 1fr; }
+  .calc-in { position: static; }
+}
+a.chip { text-decoration: none; display: inline-block; }
+.calc-dock { display: none; }
+@media (max-width: 860px) {
+  .calc-dock { display: flex; position: sticky; bottom: 0; z-index: 5; margin: 12px -16px 0; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--bar); color: var(--on-bar); text-decoration: none; font-size: 12px; }
+  .calc-dock span { color: var(--on-bar-2); }
+  .calc-dock b { color: var(--on-bar); font: 700 var(--n-s)/1 var(--num); margin-left: 3px; font-variant-numeric: tabular-nums; }
+  .calc-dock i { margin-left: auto; font-style: normal; font-weight: 600; }
+  .calc-grid { display: flex; flex-direction: column; }
+}
