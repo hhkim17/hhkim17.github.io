@@ -192,3 +192,20 @@ cache/          응답 캐시 (목록 10분, 상세 6시간) — 지워도 무�
 "새로고침" 버튼은 공고 목록만 다시 받습니다(상세 캐시는 유지 — 빠르고 호출량이 적습니다).
 30분 자동 갱신까지 합쳐도 하루 호출량은 넉넉히 한도 안입니다.
 
+
+## 검색엔진용 정적 페이지 (`pages.mjs`)
+
+대시보드는 JS로 그려서 검색엔진·애드센스 봇에게는 빈 페이지로 보인다. 그래서 빌드 마지막에 `pages.mjs` 가 HTML을 따로 만든다.
+
+| 주소 | 내용 |
+|---|---|
+| `/notice/` | 접수 중·예정 공고 모음 |
+| `/notice/<id>` | 공고 한 건 — 일정, 공급 내역, 분양가·임대료, 소득 기준표, 경쟁률, 확인할 점 |
+| `/notice/type/<유형>` | 유형 설명 + 지금 공고 + 최근 마감 공고 |
+| `/articles/` | 청약 가이드 (`articles/*.html` 원고) |
+| `/sitemap.xml`, `/robots.txt` | 검색엔진 제출용 |
+
+- 마감된 공고도 `docs/data/archive.json` 에 1년 동안 남겨 페이지를 유지한다. 당첨자 발표 글은 만들지 않는다.
+- 가이드 글은 `articles/` 에 HTML 조각으로 쓴다. 맨 위 주석에 `title`·`description`·`date`·`order` 를 적고, 본문에 `{{income:happy}}`(최신 소득 기준표), `{{listings:remnant}}`(지금 공고 목록) 같은 자리표시를 쓸 수 있다.
+- 페이지만 다시 만들려면 `node build.mjs --assets`.
+- 도메인을 연결하면 저장소 **Settings › Secrets and variables › Actions › Variables** 에 `SITE_URL`(예: `https://nadocheongyak.com`)을 넣는다. canonical 주소와 사이트맵이 그 도메인으로 바뀐다.

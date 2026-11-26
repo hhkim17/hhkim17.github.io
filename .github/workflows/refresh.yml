@@ -31,6 +31,8 @@ jobs:
     env:
       MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # 공고 페이지·사이트맵의 주소. 도메인을 연결하면 저장소 Variables 에 SITE_URL 을 넣는다 (비우면 pages.dev)
+      SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@v5
 
@@ -132,8 +134,8 @@ jobs:
             git rebase --abort 2>/dev/null || true
             git reset --hard origin/main 2>/dev/null || true
             git fetch origin main && git reset --hard origin/main
-            node build.mjs --assets
             cp -R /tmp/built/. docs/data/
+            node build.mjs --assets   # 새 데이터로 공고 페이지·사이트맵까지 다시 만든다
             git add docs
             if git diff --cached --quiet; then
               echo "이미 최신입니다."
