@@ -1,8 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=e2d78dad';
-import * as Std from './standards.js?v=e2d78dad';
-import * as Rank from './rank.js?v=e2d78dad';
-import * as Watch from './watch.js?v=e2d78dad';
+import * as Sync from './sync.js?v=9caeace4';
+import * as Std from './standards.js?v=9caeace4';
+import * as Rank from './rank.js?v=9caeace4';
+import * as Watch from './watch.js?v=9caeace4';
+import { mapQuery } from './mapq.js?v=9caeace4';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1023,19 +1024,25 @@ async function openDrawer(id) {
   panel.innerHTML = drawerHTML(l, analyze(l));
 }
 
-/** 상세의 위치 지도 — 공고문에서 읽은 주소(없으면 구·시)를 지도에 띄운다. 키가 필요 없는 구글 지도 임베드 */
+/** 상세의 위치 지도 — 공고문 주소를 지도가 알아듣는 꼴(«시·구 + 도로명 번호» / «동 + 번지»)로 다듬어 띄운다.
+ *  공고문 주소엔 단지명·«일원»·블록 번호가 붙어 그대로 넣으면 구글은 엉뚱한 곳을, 네이버는 «결과 없음»을 낸다 (mapq.js) */
+const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function mapSection(l) {
-  const q = l.address || (l.gu ? `${l.region === '경기' ? '경기도' : '서울특별시'} ${l.gu}` : '');
-  if (!q) return '';
-  const rough = !/\d/.test(q);   // «서울시 종로구»처럼 번지가 없으면 구 단위로 넓게 본다
+  const fallback = l.gu ? `${l.region === '경기' ? '경기도' : '서울특별시'} ${l.gu}` : '';
+  const m = mapQuery(l.address, fallback);
+  if (!m) return '';
   const multi = l.gus?.length > 1;
-  const u = encodeURIComponent(q);
+  const u = encodeURIComponent(m.q);
+  const hint = m.rough ? '구·시 단위 (공고문에 자세한 주소가 없어요)' : m.precise ? esc(m.q) : `${esc(m.q)} · 사업지구라 대략적인 위치예요`;
+  const naver = MOBILE ? `https://m.map.naver.com/search2/search.naver?query=${u}` : `https://map.naver.com/p/search/${u}`;
+  const kakao = MOBILE ? `https://m.map.kakao.com/actions/searchView?q=${u}` : `https://map.kakao.com/?q=${u}`;
   return `<section>
-    <h3>위치 <span class="hint">${multi ? `${l.gus.length}개 구·시 중 공고문 첫 주소` : rough ? '구·시 단위' : esc(q)}</span></h3>
-    <iframe class="drawer-map" title="${esc(q)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-      src="https://maps.google.com/maps?q=${u}&z=${rough ? 13 : 16}&hl=ko&output=embed"></iframe>
-    <p class="map-links"><a href="https://map.naver.com/p/search/${u}" target="_blank" rel="noopener">네이버 지도${ICON.ext}</a>
-      <a href="https://map.kakao.com/?q=${u}" target="_blank" rel="noopener">카카오맵${ICON.ext}</a></p>
+    <h3>위치 <span class="hint">${multi ? `${l.gus.length}개 구·시 중 공고문 첫 주소 · ` : ''}${hint}</span></h3>
+    <iframe class="drawer-map" title="${esc(m.q)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://maps.google.com/maps?q=${u}&z=${m.rough ? 13 : m.precise ? 16 : 14}&hl=ko&output=embed"></iframe>
+    <p class="map-links"><a href="${naver}" target="_blank" rel="noopener">네이버 지도${ICON.ext}</a>
+      <a href="${kakao}" target="_blank" rel="noopener">카카오맵${ICON.ext}</a></p>
+    ${l.address && l.address.trim() !== m.q ? `<p class="lead small">공고문 주소: ${esc(l.address)}</p>` : ''}
   </section>`;
 }
 
