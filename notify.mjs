@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GYEONGGI_SI } from './normalize.mjs';
 import { makeMatcher, RENTAL_KINDS } from './watch.mjs';
+import { kakaoTemplate } from './kakao.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'notify');
@@ -42,11 +43,11 @@ const RENTAL = new Set(RENTAL_KINDS);
 
 // ── 받는 사람 모으기 ────────────────────────────────────────────────
 // 1) 저장소 주인 (watch.json + MAIL_TO)
-// 2) 사이트에서 로그인해 알림을 켠 구독자 (Supabase)
+// 2) 사이트에서 로그인해 알림을 켠 구독자 (Supabase) — 메일·카카오톡을 각각 켜고 끈다
 async function subscribers() {
   const list = [];
   const owner = process.env.MAIL_TO;   // 없으면 보내지 않는다. 발송 계정은 답장을 안 보는 전용 계정이다
-  if (owner) list.push({ email: owner, watch, label: '주인' });
+  if (owner) list.push({ email: owner, watch, label: '주인', mail: true });
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
@@ -55,15 +56,17 @@ async function subscribers() {
     return list;
   }
   try {
-    const res = await fetch(`${url}/rest/v1/profiles?select=email,watch,notify_email&notify_email=eq.true`, {
+    const res = await fetch(`${url}/rest/v1/profiles?select=id,email,watch,notify_email,notify_kakao,kakao_refresh&or=(notify_email.eq.true,notify_kakao.eq.true)`, {
       // 새 비밀 키(sb_secret_…)는 JWT 가 아니라 Bearer 로 보내면 거부된다. 예전 service_role 키(eyJ…)만 붙인다
       headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}) },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
     for (const r of rows) {
-      if (!r.email || list.some((x) => x.email === r.email)) continue;
-      list.push({ email: r.email, watch: { ...watch, ...(r.watch || {}) }, label: '구독자' });
+      const mail = r.notify_email && !!r.email && !list.some((x) => x.mail && x.email === r.email);
+      const kakao = r.notify_kakao && r.kakao_refresh ? { id: r.id, refresh: r.kakao_refresh } : null;
+      if (!mail && !kakao) continue;
+      list.push({ email: r.email, mail, kakao, id: r.id, watch: { ...watch, ...(r.watch || {}) }, label: '구독자' });
     }
     console.log(`구독자 ${rows.length}명을 불러왔습니다.`);
   } catch (e) {
@@ -153,11 +156,16 @@ const maskEmail = (e) => String(e).replace(/^(.).*(@.*)$/, '$1***$2');
 const outbox = [];
 // shortcut: 지정 시험 발송 때는 다른 사람에게 보내지 않으므로, 그 실행에 진짜 새 공고가 있으면 그들은 놓친다. 잦아지면 시험 전용 작업으로 분리
 const only = TEST && process.env.TEST_ONLY;
-for (const person of only ? people.filter((p) => maskEmail(p.email) === only) : people) {
+const kakaoOut = [];
+// 시험 발송 대상은 메일 주소(가린 꼴) 또는 사용자 id 앞 4자로 고른다
+const picked = (p) => maskEmail(p.email) === only || (p.id && `${String(p.id).slice(0, 4)}…` === only);
+for (const person of only ? people.filter(picked) : people) {
   let hits = fresh.filter(makeMatcher(person.watch, GYEONGGI_SI));
   if (!hits.length && TEST) hits = fresh.slice(0, 3);
-  console.log(`  ${person.label} ${maskEmail(person.email)}: ${hits.length}건`);
+  console.log(`  ${person.label} ${person.mail ? maskEmail(person.email) : `${String(person.id).slice(0, 4)}…`}${person.kakao ? ' +카톡' : ''}: ${hits.length}건`);
   if (!hits.length) continue;
+  if (person.kakao) kakaoOut.push({ ...person.kakao, count: hits.length, template: kakaoTemplate(hits, { test: TEST }) });
+  if (!person.mail) continue;
   outbox.push({
     to: person.email,
     subject: `${TEST ? '(테스트) ' : ''}서울·경기 청약 새 공고 ${hits.length}건 · ${hits[0].name.slice(0, 30)}${hits.length > 1 ? ' 외' : ''}`,
@@ -166,8 +174,12 @@ for (const person of only ? people.filter((p) => maskEmail(p.email) === only) : 
   });
 }
 
+fs.mkdirSync(OUT, { recursive: true });
+if (kakaoOut.length) {
+  fs.writeFileSync(path.join(OUT, 'kakao-outbox.json'), JSON.stringify(kakaoOut));
+  console.log(`보낼 카카오톡 ${kakaoOut.length}건을 준비했습니다.`);
+}
 if (!outbox.length) { console.log('보낼 메일이 없습니다.'); process.exit(0); }
 
-fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'outbox.json'), JSON.stringify(outbox, null, 2));
 console.log(`보낼 메일 ${outbox.length}통을 준비했습니다.`);

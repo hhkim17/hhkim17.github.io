@@ -173,3 +173,20 @@ console.log("진단", JSON.stringify(d.health?.issues||[]));'
 정상이면 공고 300건 내외, 출처 9/9, 진단 `[]` 입니다.
 사이트 상단에 **「갱신이 밀리고 있습니다」**가 뜨면 Actions 가 멈춘 것이니
 저장소 Actions 탭에서 `청약 데이터 갱신` 을 열어 `Run workflow` 를 눌러 보세요.
+
+
+## 카카오톡 알림 (나와의 채팅) — 2026-11-28 추가
+
+메일 알림과 나란히, 새 공고를 각자의 카카오톡 «나와의 채팅»으로 보낸다. 사업자등록 없이 무료로 쓰는
+카카오 '나에게 보내기' API라서, 받는 사람이 카카오 로그인 + «카카오톡 메시지 전송» 동의를 한 경우에만 간다.
+
+- 화면: 새 공고 알림 설정 → «카카오톡» 체크 → 저장 → 카카오 동의 화면 → 돌아오면 리프레시 토큰을 계정(profiles.kakao_refresh)에 저장 (`public/sync.js`)
+- 발송: `notify.mjs` 가 사람별 `notify/kakao-outbox.json` 을 만들고, `send-kakao.mjs` 가 토큰을 갱신해 보낸다.
+  문구는 `kakao.mjs` (1건이면 텍스트형, 2건 이상이면 3건까지 리스트형 + «N건 더 보기»)
+- 토큰이 끊기면(연결 해제·두 달 미사용) 그 사람의 카카오톡 알림을 끈다. 다시 켜면 동의 화면이 뜬다.
+
+처음 한 번 해야 할 일:
+1. Supabase SQL Editor 에서 `supabase-schema.sql` 맨 아래 «카카오톡 알림» 세 줄을 Run
+2. 카카오 developers → 내 애플리케이션 → 카카오 로그인 → 동의항목 → «카카오톡 메시지 전송(talk_message)»을 «선택 동의»로
+3. 같은 앱 → 앱 설정 → 플랫폼 → Web 사이트 도메인에 `https://nadocheongyak.pages.dev` 가 있는지 (메시지 링크가 이 도메인이어야 열린다)
+4. GitHub 저장소 Secrets 에 `KAKAO_REST_KEY`(앱 키 → REST API 키), 카카오 로그인 «Client Secret»을 켜 두었다면 `KAKAO_CLIENT_SECRET`

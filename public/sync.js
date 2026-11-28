@@ -59,8 +59,10 @@ export async function initAuth(onChange) {
     await probe;
     const { data } = await client.auth.getSession();
     currentUser = data.session?.user ?? null;
+    await keepKakaoToken(data.session);
     client.auth.onAuthStateChange((_e, session) => {
       currentUser = session?.user ?? null;
+      keepKakaoToken(session);
       onChange?.(currentUser);
     });
     onChange?.(currentUser);
@@ -88,6 +90,32 @@ export async function signInWithKakao() {
     },
   });
   if (error) throw new Error(error.message);
+}
+
+// ── 카카오톡 알림 (나와의 채팅) ─────────────────────────────────────
+// 카카오 '나에게 보내기'는 그 사람의 토큰으로만 보낼 수 있다. 카카오톡 알림을 켤 때 카카오 동의 화면
+// (카카오톡 메시지 전송)을 한 번 거치고, 돌아올 때 세션에 실린 리프레시 토큰을 계정에 맡긴다.
+// 서버(send-kakao.mjs)가 그 토큰으로 발송하고, 토큰이 바뀌면 새 값으로 덮어쓴다.
+const KAKAO_PENDING = 'cheongyak.kakaoTalkPending';
+let kakaoJustConnected = false;
+/** 카카오톡 알림 동의 화면으로 보낸다 (페이지를 떠난다) */
+export async function connectKakaoTalk() {
+  localStorage.setItem(KAKAO_PENDING, '1');
+  const { error } = await client.auth.signInWithOAuth({
+    provider: 'kakao',
+    options: { redirectTo: location.href.split('#')[0], queryParams: { scope: 'profile_nickname,talk_message' } },
+  });
+  if (error) { localStorage.removeItem(KAKAO_PENDING); throw new Error(error.message); }
+}
+/** 동의하고 막 돌아왔으면 true (한 번만) — 화면이 «켰어요»를 알린다 */
+export const kakaoConnected = () => { const v = kakaoJustConnected; kakaoJustConnected = false; return v; };
+async function keepKakaoToken(session) {
+  const token = session?.provider_refresh_token;
+  if (!token || !localStorage.getItem(KAKAO_PENDING) || !session.user) return;
+  localStorage.removeItem(KAKAO_PENDING);
+  const { error } = await client.from('profiles').upsert({ id: session.user.id, notify_kakao: true, kakao_refresh: token });
+  if (error) console.warn('카카오톡 알림 저장 실패:', error.message);
+  else kakaoJustConnected = true;
 }
 
 /** 카카오 로그인은 이메일을 주지 않는다 — 표시용 이름을 만들어 준다 */
@@ -121,27 +149,39 @@ export async function calendarUrl(reset = false) {
   return `${SUPABASE.url}/functions/v1/calendar?t=${data}`;
 }
 
+// 카카오톡 알림 칸(notify_kakao·kakao_refresh)은 SQL 을 한 번 더 돌려야 생긴다.
+// 그 전에도 로그인·동기화가 멈추지 않게, 칸이 없다는 오류면 예전 칸만으로 다시 한다.
+const noKakaoCols = (e) => /notify_kakao|kakao_refresh/.test(e?.message || '') && /column|schema cache/i.test(e?.message || '');
+let kakaoCols = true;
+export const kakaoAvailable = () => kakaoCols;
+
 /** 내 설정을 서버에서 가져온다 (없으면 null) */
 export async function pull() {
   if (!client || !currentUser) return null;
-  const { data, error } = await client
-    .from('profiles')
-    .select('profile, scraps, watch, notify_email, email, updated_at')
-    .eq('id', currentUser.id)
-    .maybeSingle();
+  const cols = 'profile, scraps, watch, notify_email, email, updated_at';
+  let { data, error } = await client.from('profiles').select(kakaoCols ? `${cols}, notify_kakao, kakao_refresh` : cols).eq('id', currentUser.id).maybeSingle();
+  if (error && noKakaoCols(error)) {
+    kakaoCols = false;
+    ({ data, error } = await client.from('profiles').select(cols).eq('id', currentUser.id).maybeSingle());
+  }
   if (error) throw new Error(error.message);
+  if (data) { data.kakao_ready = !!data.kakao_refresh; delete data.kakao_refresh; }   // 토큰 자체는 화면에 둘 일이 없다
   return data;
 }
 
 /** 내 설정을 서버에 저장한다 */
-export async function push({ profile, scraps, watch, notifyEmail, email }) {
+export async function push({ profile, scraps, watch, notifyEmail, notifyKakao, email }) {
   if (!client || !currentUser) return;
-  const { error } = await client.from('profiles').upsert({
+  const row = {
     id: currentUser.id,
     email: currentUser.email || email || null,
     profile, scraps, watch,
     notify_email: !!notifyEmail,
     updated_at: new Date().toISOString(),
-  });
+  };
+  // 카카오톡 알림을 끄면 맡겨 둔 토큰도 지운다 (다시 켤 때 동의 화면을 한 번 더 거친다)
+  const kakao = { notify_kakao: !!notifyKakao, ...(notifyKakao ? {} : { kakao_refresh: null }) };
+  let { error } = await client.from('profiles').upsert(kakaoCols ? { ...row, ...kakao } : row);
+  if (error && noKakaoCols(error)) { kakaoCols = false; ({ error } = await client.from('profiles').upsert(row)); }
   if (error) throw new Error(error.message);
 }

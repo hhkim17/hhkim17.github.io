@@ -77,3 +77,10 @@ $$;
 
 revoke all on function public.calendar_token(boolean) from public, anon;
 grant execute on function public.calendar_token(boolean) to authenticated;
+
+-- 카카오톡 알림 (나와의 채팅으로 보내기) — 2026-11 추가. 이 아래만 SQL Editor 에서 한 번 더 Run 하면 된다.
+-- 카카오 '나에게 보내기'는 본인 토큰으로만 보낼 수 있어, 동의할 때 받은 리프레시 토큰을 보관한다.
+-- 발송(send-kakao.mjs)은 service_role 키로 읽고, 토큰이 바뀌면 새 값으로 덮어쓴다. 알림을 끄면 지운다.
+alter table public.profiles add column if not exists notify_kakao  boolean not null default false;
+alter table public.profiles add column if not exists kakao_refresh text;
+create index if not exists profiles_notify_kakao_idx on public.profiles (notify_kakao) where notify_kakao;

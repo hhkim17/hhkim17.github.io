@@ -1442,6 +1442,10 @@ function openMail() {
   const u = Sync.user();
   $('#mSubscribe').checked = notifyEmail;
   $('#mSubscribe').disabled = !u;
+  $('#mKakao').checked = notifyKakao;
+  $('#mKakao').disabled = !u || !Sync.kakaoAvailable();   // 서버 준비 전에는 고를 수 없다
+  $('#mKakao').closest('label').title = Sync.kakaoAvailable() ? '' : '카카오톡 알림은 준비 중이에요';
+  $('#mKakaoNote').hidden = !(notifyKakao && !kakaoReady);
   $('#mLoginNote').hidden = !!u;
   // 계정에 이메일이 없으면(카카오) 받을 주소를 직접 받는다
   $('#mEmailRow').hidden = !u || !!u.email;
@@ -1449,6 +1453,10 @@ function openMail() {
   renderMailChips();
   $('#mailMsg').textContent = '';
   $('#mailMsg').className = 'msg';
+  if (Sync.kakaoConnected()) {   // 카카오 동의를 마치고 막 돌아왔다
+    $('#mailMsg').className = 'msg ok';
+    $('#mailMsg').textContent = '카카오톡 알림을 켰어요. 조건에 맞는 새 공고가 올라오면 카카오톡 «나와의 채팅»으로 보내 드려요.';
+  }
   $('#mailManual').hidden = true;
   updateMailPreview();
   $('#mailModal').hidden = false;
@@ -1503,6 +1511,9 @@ async function saveMail() {
   localStorage.setItem('cheongyak.watch', JSON.stringify(watchCfg));
   notifyEmail = $('#mSubscribe').checked;
   localStorage.setItem('cheongyak.notifyEmail', notifyEmail ? '1' : '0');
+  notifyKakao = $('#mKakao').checked;
+  localStorage.setItem('cheongyak.notifyKakao', notifyKakao ? '1' : '0');
+  if (!notifyKakao) kakaoReady = false;   // 끄면 서버의 토큰도 지운다 (Sync.push)
   alertEmail = $('#mEmail').value.trim();
   localStorage.setItem('cheongyak.alertEmail', alertEmail);
   if (notifyEmail && !Sync.user()?.email && !alertEmail) {
@@ -1521,11 +1532,20 @@ async function saveMail() {
       return;
     }
     try {
-      await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, email: alertEmail });
+      await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, notifyKakao, email: alertEmail });
+      if (notifyKakao && !kakaoReady) {
+        // 카카오톡은 본인 동의가 있어야 보낼 수 있다 — 동의 화면에 다녀오면 이 창이 다시 열린다
+        msg.className = 'msg ok';
+        msg.textContent = '저장했어요. 카카오톡 알림 동의 화면으로 이동합니다…';
+        try { sessionStorage.setItem('cheongyak.afterLogin', 'mail'); } catch { /* 못 남겨도 동의는 된다 */ }
+        await Sync.connectKakaoTalk();
+        return;
+      }
       msg.className = 'msg ok';
-      msg.textContent = notifyEmail
-        ? '계정에 저장했습니다. 조건에 맞는 새 공고가 올라오면 메일로 알려 드립니다.'
-        : '계정에 저장했습니다.';
+      msg.textContent = notifyEmail && notifyKakao ? '계정에 저장했습니다. 새 공고가 올라오면 메일과 카카오톡으로 알려 드립니다.'
+        : notifyEmail ? '계정에 저장했습니다. 조건에 맞는 새 공고가 올라오면 메일로 알려 드립니다.'
+          : notifyKakao ? '계정에 저장했습니다. 조건에 맞는 새 공고가 올라오면 카카오톡으로 알려 드립니다.'
+            : '계정에 저장했습니다.';
     } catch (e) {
       msg.className = 'msg err';
       msg.textContent = `저장하지 못했습니다: ${e.message}`;
@@ -1720,7 +1740,7 @@ function calSyncPanel() {
 async function getCalUrl(reset) {
   calMsg = '';
   try {
-    await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, email: alertEmail });   // 지금 스크랩이 서버에 있어야 달력에 나온다
+    await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, notifyKakao, email: alertEmail });   // 지금 스크랩이 서버에 있어야 달력에 나온다
     calUrl = await Sync.calendarUrl(reset);
     if (reset) calMsg = '새 주소입니다. 캘린더에 다시 추가하세요.';
   } catch (e) {
@@ -1965,6 +1985,9 @@ window.addEventListener('popstate', () => {
 
 // ── 로그인 · 기기 간 동기화 ──────────────────────────────────────────
 let notifyEmail = localStorage.getItem('cheongyak.notifyEmail') === '1';
+// 카카오톡 알림 — 켰더라도 카카오 동의(토큰)가 계정에 있어야 실제로 간다
+let notifyKakao = localStorage.getItem('cheongyak.notifyKakao') === '1';
+let kakaoReady = false;
 // 카카오 로그인은 이메일을 주지 않으므로 알림용 주소를 따로 받는다
 let alertEmail = localStorage.getItem('cheongyak.alertEmail') || '';
 let syncTimer = null;
@@ -1988,12 +2011,12 @@ function schedulePush() {
 }
 async function pushNow() {
   clearTimeout(syncTimer);
-  await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, email: alertEmail });
+  await Sync.push({ profile, scraps: [...scraps], watch: watchCfg, notifyEmail, notifyKakao, email: alertEmail });
   unsynced = false;
 }
 /** 이 기기에 남은 계정 자료를 지운다 — 같은 브라우저를 쓰는 다음 사람에게 보이거나 그 계정으로 올라가지 않게 */
 function forgetLocal() {
-  for (const k of ['profile', 'scraps', 'watch', 'notifyEmail', 'alertEmail']) localStorage.removeItem(`cheongyak.${k}`);
+  for (const k of ['profile', 'scraps', 'watch', 'notifyEmail', 'notifyKakao', 'alertEmail']) localStorage.removeItem(`cheongyak.${k}`);
 }
 
 /** 서버 설정을 받아 화면에 반영 */
@@ -2011,6 +2034,9 @@ async function pullAndApply() {
   }
   notifyEmail = !!row.notify_email;
   localStorage.setItem('cheongyak.notifyEmail', notifyEmail ? '1' : '0');
+  kakaoReady = !!row.kakao_ready;
+  notifyKakao = !!row.notify_kakao && kakaoReady;
+  localStorage.setItem('cheongyak.notifyKakao', notifyKakao ? '1' : '0');
   if (row.email) { alertEmail = row.email; localStorage.setItem('cheongyak.alertEmail', alertEmail); }
   renderAll();
   return `불러왔습니다 — 스크랩 ${scraps.size}건.`;
@@ -2161,6 +2187,7 @@ if ($('#pIncomeKind')) $('#pIncomeKind').onclick = (e) => {
   renderIncomeSrc();
 };
 $('#btnMail').onclick = () => needLogin('mail') || openMail();
+$('#mKakao').onchange = () => { $('#mKakaoNote').hidden = !($('#mKakao').checked && !kakaoReady); };
 $('#btnAuth').onclick = openAuth;
 
 $('#btnKakao').onclick = async () => {

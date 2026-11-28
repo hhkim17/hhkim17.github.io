@@ -96,6 +96,14 @@ jobs:
           npm install --no-save --silent nodemailer
           node send.mjs
 
+      - name: 카카오톡 발송 (나와의 채팅)
+        env:
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node send-kakao.mjs
+
       - name: 변경분 커밋
         id: commit
         run: |
