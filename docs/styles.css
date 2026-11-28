@@ -882,3 +882,4 @@ details.help th { text-align: left; }
   .calc-loans { grid-template-columns: 1fr; }
 }
 a.chip { text-decoration: none; display: inline-block; }
+.map-pick { margin: 2px 0 10px; }
