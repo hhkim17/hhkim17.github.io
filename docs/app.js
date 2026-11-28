@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=213823a1';
-import * as Std from './standards.js?v=213823a1';
-import * as Rank from './rank.js?v=213823a1';
-import * as Watch from './watch.js?v=213823a1';
-import { mapQuery } from './mapq.js?v=213823a1';
+import * as Sync from './sync.js?v=b9d9067c';
+import * as Std from './standards.js?v=b9d9067c';
+import * as Rank from './rank.js?v=b9d9067c';
+import * as Watch from './watch.js?v=b9d9067c';
+import { mapQuery } from './mapq.js?v=b9d9067c';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
