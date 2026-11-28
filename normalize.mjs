@@ -1,3 +1,4 @@
+import { mapQuery } from './public/mapq.js';
 // 청약홈 원본 레코드 → 화면에서 쓰는 단일 스키마로 정규화
 
 export const SEOUL_GU = [
@@ -72,6 +73,20 @@ export function gusFrom(text) {
   for (const m of t.matchAll(/(?<!\d{5}\s*)(?:서울(?:특별)?시?|경기도?)\s*([가-힣]{1,4}[시군구])\s+[가-힣0-9]/g)) {
     const office = OFFICE_BEFORE.test(t.slice(Math.max(0, m.index - 20), m.index)) || OFFICE_AFTER.test(t.slice(m.index, m.index + 50));
     if ((SEOUL_GU.includes(m[1]) || GYEONGGI_SI.includes(m[1])) && !out.includes(m[1]) && !office) out.push(m[1]);
+  }
+  return out;
+}
+
+/** 여러 단지 공고의 단지별 주소 — 구·시마다 지도가 찾을 수 있는 첫 주소 하나씩 ([{ gu, address }]).
+ *  gusFrom 과 같은 자리를 보되, 뒤따르는 도로명·번지까지 잘라 둔다. 번지가 없는 구·시는 뺀다 (지도는 구 단위로 띄운다) */
+export function placesFrom(text) {
+  const t = s(text).replace(/\s+/g, ' '), out = [];
+  for (const m of t.matchAll(/(?<!\d{5}\s*)(서울(?:특별)?시?|경기도?)\s*([가-힣]{1,4}[시군구])\s+((?:(?!서울(?:특별)?시|경기도)[^※▶●○■□;]){4,70})/g)) {   // 다음 주소 앞에서 멈춘다
+    const office = OFFICE_BEFORE.test(t.slice(Math.max(0, m.index - 20), m.index)) || OFFICE_AFTER.test(t.slice(m.index, m.index + 50));
+    const gu = m[2];
+    if (office || out.some((x) => x.gu === gu) || !(SEOUL_GU.includes(gu) || GYEONGGI_SI.includes(gu))) continue;
+    const q = mapQuery(`${/경기/.test(m[1]) ? '경기도' : '서울특별시'} ${gu} ${m[3]}`);
+    if (q?.precise) out.push({ gu, address: q.q });
   }
   return out;
 }

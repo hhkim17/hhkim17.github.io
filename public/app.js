@@ -1033,24 +1033,56 @@ async function openDrawer(id) {
 /** 상세의 위치 지도 — 공고문 주소를 지도가 알아듣는 꼴(«시·구 + 도로명 번호» / «동 + 번지»)로 다듬어 띄운다.
  *  공고문 주소엔 단지명·«일원»·블록 번호가 붙어 그대로 넣으면 구글은 엉뚱한 곳을, 네이버는 «결과 없음»을 낸다 (mapq.js) */
 const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const mapUrls = (q, z) => {
+  const u = encodeURIComponent(q);
+  return {
+    embed: `https://maps.google.com/maps?q=${u}&z=${z}&hl=ko&output=embed`,
+    naver: MOBILE ? `https://m.map.naver.com/search2/search.naver?query=${u}` : `https://map.naver.com/p/search/${u}`,
+    kakao: MOBILE ? `https://m.map.kakao.com/actions/searchView?q=${u}` : `https://map.kakao.com/?q=${u}`,
+  };
+};
+const zoomOf = (m) => (m.rough ? 13 : m.precise ? 16 : 14);
+const hintOf = (m) => (m.rough ? '구·시 단위 (공고문에 이 곳의 자세한 주소가 없어요)' : m.precise ? m.q : `${m.q} · 사업지구라 대략적인 위치예요`);
+// 여러 구·시에 걸친 공고 — 구·시마다 지도 자리를 하나씩. 공고문에서 읽은 단지 주소(l.places)가 있으면 그것을 쓴다
+function mapPlaces(l) {
+  const prov = l.region === '경기' ? '경기도' : '서울특별시';
+  const first = mapQuery(l.address, l.gu ? `${prov} ${l.gu}` : '');
+  if (!(l.gus?.length > 1)) return first ? [{ label: '', m: first }] : [];
+  return l.gus.map((gu) => {
+    const own = l.places?.find((p) => p.gu === gu);
+    const m = own ? mapQuery(own.address) : first && !first.rough && first.q.includes(gu) ? first : { q: `${prov} ${gu}`, precise: false, rough: true };
+    return { label: gu, m: m || { q: `${prov} ${gu}`, precise: false, rough: true } };
+  });
+}
 function mapSection(l) {
-  const fallback = l.gu ? `${l.region === '경기' ? '경기도' : '서울특별시'} ${l.gu}` : '';
-  const m = mapQuery(l.address, fallback);
-  if (!m) return '';
-  const multi = l.gus?.length > 1;
-  const u = encodeURIComponent(m.q);
-  const hint = m.rough ? '구·시 단위 (공고문에 자세한 주소가 없어요)' : m.precise ? esc(m.q) : `${esc(m.q)} · 사업지구라 대략적인 위치예요`;
-  const naver = MOBILE ? `https://m.map.naver.com/search2/search.naver?query=${u}` : `https://map.naver.com/p/search/${u}`;
-  const kakao = MOBILE ? `https://m.map.kakao.com/actions/searchView?q=${u}` : `https://map.kakao.com/?q=${u}`;
+  const places = mapPlaces(l);
+  if (!places.length) return '';
+  const start = Math.max(0, places.findIndex((p) => p.m.precise));   // 정확한 주소가 있는 곳부터 띄운다
+  const { m } = places[start];
+  const u = mapUrls(m.q, zoomOf(m));
+  const pick = places.length > 1 ? `<div class="chips map-pick" role="group" aria-label="지도에서 볼 구·시">${places.map((p, i) =>
+    `<button type="button" class="chip${i === start ? ' on' : ''}" aria-pressed="${i === start}" data-mapq="${esc(p.m.q)}" data-mapz="${zoomOf(p.m)}" data-maph="${esc(hintOf(p.m))}">${esc(p.label)}</button>`).join('')}</div>` : '';
   return `<section>
-    <h3>위치 <span class="hint">${multi ? `${l.gus.length}개 구·시 중 공고문 첫 주소 · ` : ''}${hint}</span></h3>
-    <iframe class="drawer-map" title="${esc(m.q)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-      src="https://maps.google.com/maps?q=${u}&z=${m.rough ? 13 : m.precise ? 16 : 14}&hl=ko&output=embed"></iframe>
-    <p class="map-links"><a href="${naver}" target="_blank" rel="noopener">네이버 지도${ICON.ext}</a>
-      <a href="${kakao}" target="_blank" rel="noopener">카카오맵${ICON.ext}</a></p>
-    ${l.address && l.address.trim() !== m.q ? `<p class="lead small">공고문 주소: ${esc(l.address)}</p>` : ''}
+    <h3>위치 <span class="hint" data-maphint>${places.length > 1 ? `${places.length}곳 · ` : ''}${esc(hintOf(m))}</span></h3>
+    ${pick}
+    <iframe class="drawer-map" title="${esc(m.q)} 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${u.embed}"></iframe>
+    <p class="map-links"><a data-map="naver" href="${u.naver}" target="_blank" rel="noopener">네이버 지도${ICON.ext}</a>
+      <a data-map="kakao" href="${u.kakao}" target="_blank" rel="noopener">카카오맵${ICON.ext}</a></p>
+    ${l.address && l.address.trim() !== m.q && places.length === 1 ? `<p class="lead small">공고문 주소: ${esc(l.address)}</p>` : ''}
   </section>`;
 }
+// 위치 버튼: 누른 구·시로 지도와 네이버·카카오 링크를 바꾼다
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mapq]');
+  if (!b) return;
+  const sec = b.closest('section'), u = mapUrls(b.dataset.mapq, b.dataset.mapz);
+  for (const x of sec.querySelectorAll('[data-mapq]')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+  const f = sec.querySelector('iframe'); f.src = u.embed; f.title = `${b.dataset.mapq} 지도`;
+  sec.querySelector('[data-map=naver]').href = u.naver;
+  sec.querySelector('[data-map=kakao]').href = u.kakao;
+  const n = sec.querySelectorAll('[data-mapq]').length;
+  sec.querySelector('[data-maphint]').textContent = `${n}곳 · ${b.dataset.maph}`;
+});
 
 // 분양 공고는 주택형마다 취득세·대출 계산기로 바로 넘긴다 (분양가·면적·지역을 채워서)
 const GG_REGULATED = (l) => /과천|광명|성남|의왕|하남/.test(l.gu || '') || /수원시\s*(영통|장안|팔달)|안양시\s*동안|용인시\s*수지/.test(l.address || '');

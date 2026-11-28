@@ -423,7 +423,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice7_${listing.id}`;   // 7: 주택형별 임대조건(형 이름·대상)도 읽는다
+  const cacheKey = `notice8_${listing.id}`;   // 8: 여러 단지 공고의 단지별 주소도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -434,6 +434,7 @@ export async function readNoticeFromPdf(listing) {
       rent: extractRent(text) ?? await rentFromXlsx(listing),
       address: N.addressFrom(text),
       gus: N.gusFrom(text),
+      places: N.placesFrom(text),
       price: extractSalePrice(text),
       rentRows: extractRentRows(text),
     };
@@ -494,6 +495,9 @@ export async function readCriteriaMany(listings, onProgress) {
     // 여러 단지 공고는 단지가 있는 구·시를 모두 단다 (지도·구 필터·알림이 이것을 본다)
     const gus = (multi ? inName : isWide(l) ? r?.gus || [] : []).filter((x) => own.includes(x));
     if (gus.length >= 2) { l.gus = gus; l.gu ||= gus[0]; places++; }
+    // 단지별 주소 — 상세 지도에서 구·시 버튼을 누르면 그 단지를 띄운다
+    const pl = (r?.places || []).filter((x) => (l.gus || []).includes(x.gu));
+    if ((l.gus || []).length >= 2 && pl.length) l.places = pl;
     onProgress?.(++done, targets.length);
   });
   log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${typeRents}건에서 주택형별 임대료, ${prices}건에서 분양가, ${places}건에서 구·시를 읽었습니다`);
