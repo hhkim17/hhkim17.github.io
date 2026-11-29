@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=73c736bc';
-import * as Std from './standards.js?v=73c736bc';
-import * as Rank from './rank.js?v=73c736bc';
-import * as Watch from './watch.js?v=73c736bc';
-import { mapQuery } from './mapq.js?v=73c736bc';
+import * as Sync from './sync.js?v=4b3d3709';
+import * as Std from './standards.js?v=4b3d3709';
+import * as Rank from './rank.js?v=4b3d3709';
+import * as Watch from './watch.js?v=4b3d3709';
+import { mapQuery } from './mapq.js?v=4b3d3709';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1971,9 +1971,11 @@ document.addEventListener('click', (e) => {
   window.scrollTo(0, 0); applyRoute(); showApp(); renderAll();
 });
 // 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 위쪽 바·맨 아래 «첫 화면» 링크)
+// 필터 고르기 화면(?r= 만 있는 단계)에서는 새로고침해도 같은 화면이라, 고른 조건 그대로 목록을 연다
 $('#brandLink').addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
+  if (isStaged()) { $('#stageGo').click(); return; }
   location.replace(location.pathname + location.search);   // 열린 상세(#n=)는 닫고 다시 받는다
 });
 window.addEventListener('popstate', () => {
