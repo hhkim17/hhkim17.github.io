@@ -1971,9 +1971,11 @@ document.addEventListener('click', (e) => {
   window.scrollTo(0, 0); applyRoute(); showApp(); renderAll();
 });
 // 로고는 첫 화면으로 보내지 않고 보던 화면을 새로고침한다 (첫 화면은 위쪽 바·맨 아래 «첫 화면» 링크)
+// 필터 고르기 화면(?r= 만 있는 단계)에서는 새로고침해도 같은 화면이라, 고른 조건 그대로 목록을 연다
 $('#brandLink').addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
+  if (isStaged()) { $('#stageGo').click(); return; }
   location.replace(location.pathname + location.search);   // 열린 상세(#n=)는 닫고 다시 받는다
 });
 window.addEventListener('popstate', () => {
