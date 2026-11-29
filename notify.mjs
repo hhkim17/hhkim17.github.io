@@ -30,11 +30,14 @@ if (!prev && !TEST) { console.log('비교할 이전 스냅샷이 없습니다 �
 const known = new Set((prev?.listings || []).map((l) => l.id));
 // 수집이 잠깐 끊겼다 돌아오면 마감된 공고도 목록에 없던 것처럼 보인다 — 접수가 끝난 공고는 새 공고가 아니다
 const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);   // KST
-let fresh = (curr.listings || []).filter((l) => !known.has(l.id) && !(l.receiptEnd && l.receiptEnd < today));
+// 알림은 모집공고만 — 게시판의 '당첨자 발표'·'서류심사 대상자'·'계약 안내' 같은 글은 보내지 않는다 (시험 발송도 같다)
+const recruit = (l) => !l.noticeKind || l.noticeKind === '모집';
+let fresh = (curr.listings || []).filter((l) => recruit(l) && !known.has(l.id) && !(l.receiptEnd && l.receiptEnd < today));
 console.log(`새 공고 ${fresh.length}건 (전체 ${curr.listings.length}건)`);
 
 if (TEST && !fresh.length) {
-  fresh = [...curr.listings].sort((a, b) => (b.noticeDate || '').localeCompare(a.noticeDate || '')).slice(0, 5);
+  fresh = curr.listings.filter((l) => recruit(l) && !(l.receiptEnd && l.receiptEnd < today))
+    .sort((a, b) => (b.noticeDate || '').localeCompare(a.noticeDate || '')).slice(0, 5);
   console.log(`[테스트] 새 공고가 없어 최근 ${fresh.length}건으로 발송 경로를 점검합니다.`);
 }
 
