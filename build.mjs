@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { getServiceKey } from './store.mjs';
 import { collectListings, enrichMany, readCriteriaMany, isClosed, sourceStatus, log, state } from './collect.mjs';
 import { CORNERS } from './normalize.mjs';
-import { assess, carryable, inspect, markSources, sanitize } from './health.mjs';
+import { assess, carryable, carryableBroken, inspect, markSources, sanitize } from './health.mjs';
 import { buildPages } from './pages.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -93,7 +93,7 @@ if (verdict.decision === 'hold') {
 }
 if (verdict.decision === 'carry') {
   // 처음 이어 붙인 시각을 지켜야 7일 상한이 걸린다 — 빌드마다 새로 찍으면 영원히 남는다
-  carried = prev.listings.filter((l) => verdict.carryKinds.includes(l.kind) && carryable(l))
+  carried = prev.listings.filter((l) => verdict.carryKinds.includes(l.kind) && carryableBroken(l))
     .map((l) => ({ ...l, staleFrom: l.staleFrom ?? prev.builtAt }));
 }
 

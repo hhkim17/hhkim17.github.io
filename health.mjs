@@ -42,6 +42,18 @@ export function carryable(l, now = Date.now()) {
   return true;
 }
 
+/**
+ * 상류가 죽은 출처를 메울 때 쓰는 기준 — 마감된 공고도 '지난 공고'로 그대로 남긴다.
+ * 마감된 공고를 빼고 메우면 청약홈이 한밤중에 무순위·오피스텔을 0건으로 돌려줄 때
+ * 지난 공고 170여 건이 한꺼번에 빠져 합계가 바닥 아래로 떨어지고, 그 바람에
+ * 멀쩡한 LH·SH 새 공고까지 통째로 묶였다 (11.30 LH 가좌·휘경 공고가 15시간 늦게 실림).
+ * 접수 중인 것은 7일 상한을 그대로 둔다.
+ */
+export function carryableBroken(l, now = Date.now()) {
+  if (l.staleFrom && (now - l.staleFrom) / DAY > CARRY_MAX_DAYS) return false;
+  return true;
+}
+
 const countBy = (rows, f) => rows.reduce((m, r) => (m[f(r)] = (m[f(r)] || 0) + 1, m), {});
 const pct = (n, d) => (d ? n / d : 0);
 
@@ -79,8 +91,10 @@ export function assess(prev, next) {
   // ── 2. 메워 봐도 모자라면 손대지 않는다 ───────────────────────────
   const prevAge = prev?.builtAt ? (Date.now() - prev.builtAt) / DAY : Infinity;
   const canCarry = before.length > 0 && prevAge <= CARRY_MAX_DAYS;
+  // 합계 판단에는 마감된 공고까지 메운 건수를 쓰고, '옛 자료 비중'은 접수 중인 것만 센다
+  const carriedAll = canCarry ? before.filter((l) => broken.includes(l.kind) && carryableBroken(l)).length : 0;
   const carriedCount = canCarry ? live.filter((l) => broken.includes(l.kind)).length : 0;
-  const projected = after.length + carriedCount;
+  const projected = after.length + carriedAll;
   const detail = broken.map((k) => `${k}(${pb[k]}건→${nb[k] || 0})`).join(', ');
 
   if (before.length) {

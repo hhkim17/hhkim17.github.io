@@ -2,11 +2,15 @@ name: 청약 데이터 갱신
 
 on:
   schedule:
-    - cron: '*/30 * * * *'   # 30분마다 요청하지만 GitHub이 큐를 밀어 실제로는 2~5시간에 한 번 돈다
+    - cron: '17 */2 * * *'   # 예비 — 정시 갱신은 Cloudflare 예약(nado-refresh-cron)이 30분마다 workflow_dispatch 로 깨운다. GitHub 예약은 */30 이어도 15시간 빈 적이 있다
   workflow_dispatch:          # 손으로 즉시 실행
     inputs:
       test_email:
         description: '새 공고가 없어도 테스트 메일을 보낸다'
+        type: boolean
+        default: false
+      cron:
+        description: '예약 갱신으로 취급한다 (Cloudflare 예약이 켠다 — 바뀐 공고가 있을 때만 커밋·배포)'
         type: boolean
         default: false
       test_only:
@@ -111,7 +115,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # 정기 갱신은 공고 내용이 실제로 바뀐 때만 올린다 (갱신 시각만 바뀐 건 올리지 않는다).
           # Cloudflare 무료 배포 횟수를 아끼려는 것이다. 코드를 고친 push·손 실행은 늘 올린다.
-          if [ "${{ github.event_name }}" = "schedule" ] && [ -f /tmp/prev.json ] && node -e '
+          if { [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.cron }}" = "true" ]; } && [ -f /tmp/prev.json ] && node -e '
             const fs = require("fs");
             const pick = (f) => { const d = JSON.parse(fs.readFileSync(f, "utf8")); return JSON.stringify([d.listings, d.errors, d.sources, d.standards]); };
             process.exit(pick("/tmp/prev.json") === pick("docs/data/listings.json") ? 0 : 1);'; then
