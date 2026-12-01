@@ -56,6 +56,10 @@ const moveInText = (s) => {
   const m = /^(\d{4})[.\-]?(\d{2})/.exec(String(s ?? '').trim());
   return m ? `${m[1]}년 ${+m[2]}월` : '';
 };
+const pastMoveIn = (l) => {
+  const m = /^(\d{4})[.\-]?(\d{2})/.exec(String(l.moveIn ?? '').trim());
+  return !!m && `${m[1]}-${m[2]}` < String(l.noticeDate || '').slice(0, 7);
+};
 const cleanName = (n) => String(n ?? '').replace(/\s+/g, ' ').trim();
 
 export const slugOf = (l) => String(l.id).toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '');
@@ -246,7 +250,8 @@ function scheduleRows(l) {
     ['서류 제출', fmtRange(l.docStart, l.docEnd)],
     ['당첨자 발표', fmtDate(l.resultDate)],
     ['계약', fmtRange(l.contractStart, l.contractEnd)],
-    ['입주 예정', moveInText(l.moveIn)],
+    // LH 단지 정보의 «입주예정월»은 단지가 처음 입주한 달이다. 이미 지어진 단지의 예비입주자 공고에선 몇 년 전 날짜가 나온다
+    ...(pastMoveIn(l) ? [['첫 입주', `${moveInText(l.moveIn)} (이미 지어진 단지 · 빈 집이 생기면 순번대로 입주)`]] : [['입주 예정', moveInText(l.moveIn)]]),
   );
   return rows.filter(([, v]) => v);
 }
