@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=4b3d3709';
-import * as Std from './standards.js?v=4b3d3709';
-import * as Rank from './rank.js?v=4b3d3709';
-import * as Watch from './watch.js?v=4b3d3709';
-import { mapQuery } from './mapq.js?v=4b3d3709';
+import * as Sync from './sync.js?v=ac04f6ed';
+import * as Std from './standards.js?v=ac04f6ed';
+import * as Rank from './rank.js?v=ac04f6ed';
+import * as Watch from './watch.js?v=ac04f6ed';
+import { mapQuery } from './mapq.js?v=ac04f6ed';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1101,6 +1101,16 @@ function calcLinks(l, a, models) {
   return `<p class="lead small" style="margin:10px 0 6px">당첨되면 취득세·대출·필요한 현금은? 주택형을 눌러 계산해 보세요.</p><div class="chips">${links}</div>`;
 }
 
+// LH 단지 정보의 «입주예정월»은 단지가 처음 입주한 달이다. 이미 지어진 단지의 예비입주자 공고에선
+// «입주 예정 2020년 12월»처럼 지난 날짜가 나와 헷갈린다 → 공고일보다 앞이면 «첫 입주»로 적는다
+function moveInLine(l) {
+  const m = /^(\d{4})[.\-]?(\d{2})/.exec(String(l.moveIn || '').trim());
+  if (!m) return '';
+  const ym = `${m[1]}년 ${+m[2]}월`;
+  const past = `${m[1]}-${m[2]}` < String(l.noticeDate || '').slice(0, 7);
+  return `<p class="lead small" style="margin-top:8px">${past ? `첫 입주 ${ym} · 이미 지어진 단지라 당첨되면 빈 집이 생기는 대로 순번대로 들어가요` : `입주 예정 ${ym}`}</p>`;
+}
+
 function drawerHTML(l, a) {
   const w = windows(l);
   const budgetManwon = profile.budgetEok * 10000;
@@ -1231,7 +1241,7 @@ function drawerHTML(l, a) {
       return `<div class="tl ${cls}"><div class="dot"></div><div class="lbl">${esc(t.lbl)}${dd}</div>
         <div class="dt">${fmtDate(t.from)}${t.to !== t.from ? ` ~ ${fmtDate(t.to)}` : ''}</div></div>`;
     }).join('')}</div>
-    ${l.moveIn ? `<p class="lead small" style="margin-top:8px">입주 예정 ${esc(l.moveIn.replace(/^(\d{4})(\d{2})$/, '$1년 $2월'))}</p>` : ''}
+    ${moveInLine(l)}
   </section>
 
   ${mapSection(l)}
