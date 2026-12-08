@@ -121,9 +121,12 @@ export function assess(prev, next) {
   }
 
   // ── 4. 파싱 회귀 — 건수는 같은데 알맹이가 빠지는 경우 ─────────────
+  // 상류 장애로 통째로 빠진 종류(carryKinds)는 양쪽에서 빼고 비교한다. 청약홈 아파트·오피스텔은 자치구가
+  // 거의 다 붙어 있어서, 그것만 0건이 되면 남은 게시판 글 비율로 '인식률이 떨어졌다'는 헛경보가 났다
+  const kept = (rows) => rows.filter((l) => !carryKinds.includes(l.kind));
   const rate = (rows, f) => pct(rows.filter(f).length, rows.length);
-  const openBefore = before.filter((l) => l.noticeKind === '모집');
-  const openAfter = after.filter((l) => l.noticeKind === '모집');
+  const openBefore = kept(before).filter((l) => l.noticeKind === '모집');
+  const openAfter = kept(after).filter((l) => l.noticeKind === '모집');
   if (openBefore.length >= 20 && openAfter.length >= 20) {
     const b = rate(openBefore, (l) => l.receiptStart || l.receiptEnd);
     const a = rate(openAfter, (l) => l.receiptStart || l.receiptEnd);
@@ -131,9 +134,9 @@ export function assess(prev, next) {
       add('warn', `모집공고 접수기간 인식률이 ${(b * 100).toFixed(0)}% → ${(a * 100).toFixed(0)}% 로 떨어졌습니다 (공고문 서식이 바뀌었을 수 있습니다)`);
     }
   }
-  if (before.length >= 50 && after.length >= 50) {
-    const b = rate(before, (l) => l.gu);
-    const a = rate(after, (l) => l.gu);
+  if (kept(before).length >= 50 && kept(after).length >= 50) {
+    const b = rate(kept(before), (l) => l.gu);
+    const a = rate(kept(after), (l) => l.gu);
     if (b - a > 0.2) add('warn', `자치구 인식률이 ${(b * 100).toFixed(0)}% → ${(a * 100).toFixed(0)}% 로 떨어졌습니다`);
   }
 
