@@ -104,8 +104,11 @@ export function closeTimeFrom(text, ymd) {
   for (const x of t.matchAll(re)) {
     const near = t.slice(Math.max(0, x.index - 160), x.index);
     if (!/접수|신청|청약|모집\s*기간/.test(near)) continue;   // 발표일·계약일 시각은 건너뛴다
-    let h = +x[2]; const mm = x[3] ? +x[3] : 0;
-    if (x[1] === '오후' && h < 12) h += 12;
+    // 같은 날 «10:00 ~ 16:10» 처럼 시작~끝이 붙어 있으면 뒤쪽이 마감이다
+    const tail = new RegExp(`^\\s*(?:까지)?\\s*[~∼\\-]\\s*${time}`).exec(t.slice(x.index + x[0].length));
+    const [ap, hh, mi] = tail ? [tail[1], tail[2], tail[3]] : [x[1], x[2], x[3]];
+    let h = +hh; const mm = mi ? +mi : 0;
+    if (ap === '오후' && h < 12) h += 12;
     if (h < 9 || h > 24 || mm > 59) continue;                  // 마감 시각이 될 수 없는 값
     return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
   }

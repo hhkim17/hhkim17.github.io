@@ -150,11 +150,11 @@ if (fatal) {
 const closed = data.listings.filter((l) => isClosed(l) && !l.cmpet).length;
 
 // 접수 마감 시각 — LH 는 목록의 접수 일시(«… ~ 2026.12.23 16:10»)에서, 청약홈 공고는 운영시간(17:30)으로
+// LH 목록의 접수 일시가 공고문에서 읽은 값보다 정확하다 — 있으면 그것을 쓴다
 for (const l of data.listings) {
-  if (l.closeTime) continue;
   const lh = /~\s*\S+\s+(\d{1,2}):(\d{2})/.exec(l.acceptNote || '');
   if (lh) l.closeTime = `${lh[1].padStart(2, '0')}:${lh[2]}`;
-  else if (APPLYHOME_TIME.has(l.kind)) { l.closeTime = '17:30'; l.closeTimeNote = '청약홈 운영시간'; }
+  else if (!l.closeTime && APPLYHOME_TIME.has(l.kind)) { l.closeTime = '17:30'; l.closeTimeNote = '청약홈 운영시간'; }
 }
 
 const snapshot = {

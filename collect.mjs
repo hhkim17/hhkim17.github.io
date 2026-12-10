@@ -426,7 +426,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice9_${listing.id}`;   // 9: 접수 마감 시각도 읽는다
+  const cacheKey = `notice10_${listing.id}`;   // 10: 접수 마감 시각(같은 날 시작~끝이면 끝)도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
