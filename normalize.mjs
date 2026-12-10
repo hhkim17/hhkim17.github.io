@@ -91,6 +91,27 @@ export function placesFrom(text) {
   return out;
 }
 
+/** 접수 마감 «시각» — 공고문에서 마감일 바로 뒤에 붙은 시각을 읽는다 ('17:00' 꼴, 못 찾으면 null).
+ *  «2026.12.15.(화) 17:00까지» · «12. 15.(화) 18:00» · «12월 15일(화) 오후 5시» · «~ 12.15 16:00» */
+export function closeTimeFrom(text, ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+  if (!m) return null;
+  const t = s(text).replace(/\s+/g, ' ');
+  const [, y, mo, d] = m, M = +mo, D = +d;
+  const date = `(?:(?:${y}|${y.slice(2)})\\s*[.\\-/년]\\s*)?0?${M}\\s*[.\\-/월]\\s*0?${D}(?!\\d)\\s*[.일]?`;
+  const time = '(오전|오후)?\\s*(\\d{1,2})\\s*(?::|시)\\s*(\\d{2})?\\s*분?';
+  const re = new RegExp(`${date}\\s*(?:\\([^)]{1,4}\\))?\\s*${time}`, 'g');
+  for (const x of t.matchAll(re)) {
+    const near = t.slice(Math.max(0, x.index - 160), x.index);
+    if (!/접수|신청|청약|모집\s*기간/.test(near)) continue;   // 발표일·계약일 시각은 건너뛴다
+    let h = +x[2]; const mm = x[3] ? +x[3] : 0;
+    if (x[1] === '오후' && h < 12) h += 12;
+    if (h < 9 || h > 24 || mm > 59) continue;                  // 마감 시각이 될 수 없는 값
+    return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+  return null;
+}
+
 export function guFromAddress(addr) {
   const a = s(addr);
   const gg = a.match(/경기(?:도)?\s*([가-힣]{1,4}[시군])/);

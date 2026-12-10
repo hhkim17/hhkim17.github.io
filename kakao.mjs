@@ -6,7 +6,7 @@ export const SITE = 'https://nadocheongyak.pages.dev/';
 const md = (d) => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const place = (l) => (l.gus?.length > 1 ? `${l.gus[0]} 외 ${l.gus.length - 1}곳` : l.gu || l.region || '');
-const when = (l) => (l.receiptStart ? `접수 ${md(l.receiptStart)}${l.receiptEnd && l.receiptEnd !== l.receiptStart ? `~${md(l.receiptEnd)}` : ''}` : '일정은 공고문 확인');
+const when = (l) => (l.receiptStart ? `접수 ${md(l.receiptStart)}${l.receiptEnd && l.receiptEnd !== l.receiptStart ? `~${md(l.receiptEnd)}` : ''}${l.closeTime ? ` ${l.closeTime}` : ''}` : '일정은 공고문 확인');
 const link = (url) => ({ web_url: url, mobile_web_url: url });
 const detail = (l) => `${SITE}#n=${encodeURIComponent(l.id)}`;
 

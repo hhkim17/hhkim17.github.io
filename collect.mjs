@@ -419,11 +419,14 @@ async function rentFromXlsx(listing) {
   }
 }
 
+// 청약홈으로 접수하는 공고 — 마감 시각은 청약홈 운영시간(17:30)이다
+export const APPLYHOME_TIME = new Set(['APT', 'REMNDR', 'URBTY']);
+
 export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice8_${listing.id}`;   // 8: 여러 단지 공고의 단지별 주소도 읽는다
+  const cacheKey = `notice9_${listing.id}`;   // 9: 접수 마감 시각도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -435,6 +438,7 @@ export async function readNoticeFromPdf(listing) {
       address: N.addressFrom(text),
       gus: N.gusFrom(text),
       places: N.placesFrom(text),
+      closeTime: N.closeTimeFrom(text, listing.receiptEnd || listing.rank1End),
       price: extractSalePrice(text),
       rentRows: extractRentRows(text),
     };
@@ -475,7 +479,9 @@ export async function enrichMany(key, targets, onProgress) {
 
 /** 모집공고 중 기준을 아직 모르는 것만 골라 공고문을 읽는다 */
 export async function readCriteriaMany(listings, onProgress) {
-  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || needsTypeRent(l) || needsPrice(l) || !l.gu || isWide(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
+  // 마감 시각: 청약홈(운영시간)·LH(목록에 시각)를 뺀, 아직 마감 전인 모집공고는 공고문에서 읽는다
+  const needsTime = (l) => !l.closeTime && l.noticeKind === '모집' && (l.receiptEnd || '') >= new Date().toISOString().slice(0, 10) && !APPLYHOME_TIME.has(l.kind) && !/~\s*\S+\s+\d{1,2}:\d{2}/.test(l.acceptNote || '');
+  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || needsTypeRent(l) || needsPrice(l) || !l.gu || isWide(l) || needsTime(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     && (pickNoticePdf(readableFiles(l)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
@@ -485,6 +491,7 @@ export async function readCriteriaMany(listings, onProgress) {
     if (r?.criteria && !l.criteria) { l.criteria = r.criteria; found++; }
     if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
     if (r?.price && needsPrice(l)) { l.price = r.price; prices++; }
+    if (r?.closeTime && !l.closeTime) l.closeTime = r.closeTime;
     if (r?.rentRows?.length && needsTypeRent(l) && applyTypeRent(l.models, r.rentRows)) typeRents++;
     // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
     const inName = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x));

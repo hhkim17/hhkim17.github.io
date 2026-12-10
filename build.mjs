@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getServiceKey } from './store.mjs';
-import { collectListings, enrichMany, readCriteriaMany, isClosed, sourceStatus, log, state } from './collect.mjs';
+import { collectListings, enrichMany, readCriteriaMany, isClosed, sourceStatus, log, state, APPLYHOME_TIME } from './collect.mjs';
 import { CORNERS } from './normalize.mjs';
 import { assess, carryable, carryableBroken, inspect, markSources, sanitize } from './health.mjs';
 import { buildPages } from './pages.mjs';
@@ -148,6 +148,14 @@ if (fatal) {
 
 // 접수 마감된 공고는 경쟁률이 나오므로 한 번 더 확인해 둔다
 const closed = data.listings.filter((l) => isClosed(l) && !l.cmpet).length;
+
+// 접수 마감 시각 — LH 는 목록의 접수 일시(«… ~ 2026.12.23 16:10»)에서, 청약홈 공고는 운영시간(17:30)으로
+for (const l of data.listings) {
+  if (l.closeTime) continue;
+  const lh = /~\s*\S+\s+(\d{1,2}):(\d{2})/.exec(l.acceptNote || '');
+  if (lh) l.closeTime = `${lh[1].padStart(2, '0')}:${lh[2]}`;
+  else if (APPLYHOME_TIME.has(l.kind)) { l.closeTime = '17:30'; l.closeTimeNote = '청약홈 운영시간'; }
+}
 
 const snapshot = {
   builtAt: Date.now(),

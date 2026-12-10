@@ -243,7 +243,7 @@ function scheduleRows(l) {
     rows.push(['1순위 기타지역', fmtRange(l.rank1EtcStart, l.rank1EtcEnd)]);
     rows.push(['2순위', fmtRange(l.rank2Start, l.rank2End)]);
   } else {
-    rows.push([l.alwaysOpen ? '접수 기간(상시)' : '청약 접수', fmtRange(l.receiptStart, l.receiptEnd)]);
+    rows.push([l.alwaysOpen ? '접수 기간(상시)' : '청약 접수', `${fmtRange(l.receiptStart, l.receiptEnd)}${l.closeTime && fmtRange(l.receiptStart, l.receiptEnd) ? ` (${l.closeTime}까지${l.closeTimeNote ? `, ${l.closeTimeNote}` : ''})` : ''}`]);
   }
   rows.push(
     ['서류심사 대상자 발표', fmtDate(l.docsResultDate)],

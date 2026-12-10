@@ -97,7 +97,7 @@ const card = (l) => {
     : '금액은 공고문 참조';
   const area = areas.length ? `전용 ${Math.min(...areas)}~${Math.max(...areas)}㎡` : '';
   const when = l.receiptStart
-    ? `접수 ${l.receiptStart}${l.receiptEnd && l.receiptEnd !== l.receiptStart ? ` ~ ${l.receiptEnd}` : ''}`
+    ? `접수 ${l.receiptStart}${l.receiptEnd && l.receiptEnd !== l.receiptStart ? ` ~ ${l.receiptEnd}` : ''}${l.closeTime ? ` ${l.closeTime}까지` : ''}`
     : '일정은 공고 원문 확인';
 
   return `<tr><td style="padding:14px 16px;border:1px solid #e3e6ec;border-radius:10px;background:#fff">

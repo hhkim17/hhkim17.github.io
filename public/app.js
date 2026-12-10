@@ -270,7 +270,7 @@ function windows(l) {
 function scheduleOf(l) {
   return [
     ...(l.noticeDate ? [{ lbl: '모집공고', from: l.noticeDate, to: l.noticeDate }] : []),
-    ...windows(l).map((x) => ({ lbl: x.label, from: x.from, to: x.to })),
+    ...windows(l).map((x) => ({ lbl: x.label, from: x.from, to: x.to, win: true })),
     ...(l.docsResultDate ? [{ lbl: '서류심사 대상자 발표', from: l.docsResultDate, to: l.docsResultDate }] : []),
     ...(l.docStart ? [{ lbl: '서류 제출', from: l.docStart, to: l.docEnd || l.docStart }] : []),
     ...(l.resultDate ? [{ lbl: '당첨자 발표', from: l.resultDate, to: l.resultDate }] : []),
@@ -929,11 +929,11 @@ function renderCards() {
 }
 
 /** 공고 행 왼쪽 칸 — 남은 날짜를 외벽 동 번호처럼 크게 쓴다 */
-function slabOf(st) {
+function slabOf(st, l) {
   const md = (iso) => iso ? `${Number(iso.slice(5, 7))}.${iso.slice(8, 10)}` : '';
   if (st.key === 'live') {
     if (st.d == null) return { cls: 's-live', big: '상시', kr: true, sub: st.until ? '접수 중' : '선착순 마감' };
-    if (st.d === 0) return { cls: 's-today', big: 'D-0', sub: '오늘 마감' };
+    if (st.d === 0) return { cls: 's-today', big: 'D-0', sub: l?.closeTime ? `오늘 ${l.closeTime} 마감` : '오늘 마감' };
     return { cls: st.d <= 3 ? 's-near' : 's-live', big: `D-${st.d}`, sub: '마감까지' };
   }
   if (st.key === 'soon') return { cls: 's-soon', big: md(st.until), sub: st.d === 0 ? '오늘 시작' : '접수 시작' };
@@ -946,7 +946,7 @@ function cardOf(l, a) {
   const c = el('div', 'card');
   const tier = a.score >= 70 ? 'hi' : a.score >= 45 ? 'mid' : 'lo';
   const st = a.status;
-  const slab = slabOf(st);
+  const slab = slabOf(st, l);
   const mark = slab.cls === 's-today' ? 'today' : st.key === 'live' ? 'live' : st.key === 'done' ? 'done' : 'wait';
   // 외벽 숫자 칸이 상태를 말하므로, 어느 회차인지(특별공급·1순위 등)가 있을 때만 따로 적는다
   const phase = (st.key === 'live' || st.key === 'soon') && !/^(청약 )?접수/.test(st.label) ? st.label : '';
@@ -982,7 +982,7 @@ function cardOf(l, a) {
           ? (a.minMonthly != null ? `${num(a.minMonthly)}${a.maxMonthly !== a.minMonthly ? `~${num(a.maxMonthly)}` : ''}만원` : noRentLabel(l)?.monthly || '공고문 참조')
           : (a.pyeong ? `${num(a.pyeong)}만원` : '—')}</b></div>
         <div><span>전용면적</span><b>${a.minArea != null ? `${a.minArea} ~ ${a.maxArea}㎡` : '—'}</b></div>
-        ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}</b></div>` : ''}
+        ${st.key === 'live' && st.until ? `<div><span>접수 마감</span><b>${fmtDate(st.until)}${l.closeTime ? ` ${l.closeTime}` : ''}</b></div>` : ''}
       </div>
       <div class="right">
         ${a.me ? `<div class="match ${tier}"><b>${a.score}</b><span>맞춤도</span></div>` : ''}
@@ -1239,7 +1239,7 @@ function drawerHTML(l, a) {
       const d = dayDiff(t.from);
       const dd = cls === 'next' ? ` · D-${d}` : cls === 'now' ? ' · 진행중' : '';
       return `<div class="tl ${cls}"><div class="dot"></div><div class="lbl">${esc(t.lbl)}${dd}</div>
-        <div class="dt">${fmtDate(t.from)}${t.to !== t.from ? ` ~ ${fmtDate(t.to)}` : ''}</div></div>`;
+        <div class="dt">${fmtDate(t.from)}${t.to !== t.from ? ` ~ ${fmtDate(t.to)}` : ''}${t.win && l.closeTime ? ` <b>${l.closeTime}까지</b>${l.closeTimeNote ? ` <span class="fineprint">(${esc(l.closeTimeNote)})</span>` : ''}` : ''}</div></div>`;
     }).join('')}</div>
     ${moveInLine(l)}
   </section>
