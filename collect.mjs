@@ -7,6 +7,7 @@ import { isTransient, fetchRetry } from './net.mjs';
 import { xlsxRows, rentFromRows } from './xlsx.mjs';
 import { extractCriteria, extractRent, extractRentRows, extractSalePrice } from './criteria.mjs';
 import { pdfToText, pickNoticePdf } from './pdftext.mjs';
+import { extractUnits } from './units.mjs';
 import { scrapeSh, scrapeHug, scrapeYouthSafe, scrapeIncomeStandard, scrapeMedianIncome } from './scrape.mjs';
 import * as N from './normalize.mjs';
 import { cacheGet, cacheSet } from './store.mjs';
@@ -419,6 +420,8 @@ async function rentFromXlsx(listing) {
   }
 }
 
+const UNIT_KINDS = new Set(['SH', 'YOUTHSAFE', 'LH_WELFARE', 'MYHOME_RENT', 'LH_RENT', 'LH_SALE']);
+
 // 청약홈으로 접수하는 공고 — 마감 시각은 청약홈 운영시간(17:30)이다
 export const APPLYHOME_TIME = new Set(['APT', 'REMNDR', 'URBTY']);
 
@@ -426,7 +429,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice10_${listing.id}`;   // 10: 접수 마감 시각(같은 날 시작~끝이면 끝)도 읽는다
+  const cacheKey = `notice11_${listing.id}`;   // 11: 이번에 모집하는 세대 수(units)도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -441,6 +444,7 @@ export async function readNoticeFromPdf(listing) {
       closeTime: N.closeTimeFrom(text, listing.receiptEnd || listing.rank1End),
       price: extractSalePrice(text),
       rentRows: extractRentRows(text),
+      units: extractUnits(text),
     };
     cacheSet(cacheKey, value);
     return value;
@@ -481,17 +485,20 @@ export async function enrichMany(key, targets, onProgress) {
 export async function readCriteriaMany(listings, onProgress) {
   // 마감 시각: 청약홈(운영시간)·LH(목록에 시각)를 뺀, 아직 마감 전인 모집공고는 공고문에서 읽는다
   const needsTime = (l) => !l.closeTime && l.noticeKind === '모집' && (l.receiptEnd || '') >= new Date().toISOString().slice(0, 10) && !APPLYHOME_TIME.has(l.kind) && !/~\s*\S+\s+\d{1,2}:\d{2}/.test(l.acceptNote || '');
-  const targets = listings.filter((l) => (!l.criteria || needsRent(l) || needsTypeRent(l) || needsPrice(l) || !l.gu || isWide(l) || needsTime(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
+  // 세대 수: 공고 자료에 세대 수가 없는 임대 공고(SH·청년안심주택 등)는 공고문에서 이번 모집 세대 수를 읽는다
+  const needsUnits = (l) => !l.totalUnits && !l.units && UNIT_KINDS.has(l.kind) && l.noticeKind === '모집' && (l.receiptEnd || '9') >= new Date().toISOString().slice(0, 10);
+  const targets = listings.filter((l) => (!l.criteria || needsUnits(l) || needsRent(l) || needsTypeRent(l) || needsPrice(l) || !l.gu || isWide(l) || needsTime(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     && (pickNoticePdf(readableFiles(l)) || l.noticePdfUrl));
   if (!targets.length) return 0;
   log(`공고문에서 기준·임대조건 읽기 (${targets.length}건)`);
-  let found = 0, rents = 0, typeRents = 0, prices = 0, places = 0, done = 0;
+  let found = 0, rents = 0, typeRents = 0, prices = 0, places = 0, units = 0, done = 0;
   await pool(targets, 3, async (l) => {
     const r = await readNoticeFromPdf(l);
     if (r?.criteria && !l.criteria) { l.criteria = r.criteria; found++; }
     if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
     if (r?.price && needsPrice(l)) { l.price = r.price; prices++; }
     if (r?.closeTime && !l.closeTime) l.closeTime = r.closeTime;
+    if (r?.units && !l.totalUnits) { l.units = r.units; units++; }
     if (r?.rentRows?.length && needsTypeRent(l) && applyTypeRent(l.models, r.rentRows)) typeRents++;
     // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
     const inName = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x));
@@ -507,6 +514,6 @@ export async function readCriteriaMany(listings, onProgress) {
     if ((l.gus || []).length >= 2 && pl.length) l.places = pl;
     onProgress?.(++done, targets.length);
   });
-  log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${typeRents}건에서 주택형별 임대료, ${prices}건에서 분양가, ${places}건에서 구·시를 읽었습니다`);
+  log(`  ${found}건에서 기준, ${rents}건에서 임대료, ${typeRents}건에서 주택형별 임대료, ${prices}건에서 분양가, ${units}건에서 세대 수, ${places}건에서 구·시를 읽었습니다`);
   return found;
 }
