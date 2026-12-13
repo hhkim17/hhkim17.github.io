@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=ae330477';
-import * as Std from './standards.js?v=ae330477';
-import * as Rank from './rank.js?v=ae330477';
-import * as Watch from './watch.js?v=ae330477';
-import { mapQuery } from './mapq.js?v=ae330477';
+import * as Sync from './sync.js?v=91f2a45a';
+import * as Std from './standards.js?v=91f2a45a';
+import * as Rank from './rank.js?v=91f2a45a';
+import * as Watch from './watch.js?v=91f2a45a';
+import { mapQuery } from './mapq.js?v=91f2a45a';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -958,7 +958,7 @@ function cardOf(l, a) {
     <div class="card-head">
       <div class="ttl">
         <h3><i class="mark ${mark}" aria-hidden="true"></i><button type="button" class="card-open">${esc(l.name)}</button></h3>
-        <div class="where">${esc(guLabel(l) || l.areaName || '서울')} · ${esc(subOf(l) || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : ''}</div>
+        <div class="where">${esc(guLabel(l) || l.areaName || '서울')} · ${esc(subOf(l) || l.kindLabel)}${l.totalUnits ? ` · 총 ${num(l.totalUnits)}세대` : l.units ? ` · 모집 ${num(l.units)}세대` : ''}</div>
         <div class="badges">
       ${phase ? `<span class="badge ${st.key === 'live' ? 'live' : 'soon'}">${esc(phase)}</span>` : ''}
       <span class="badge tag">${esc(l.kindLabel)}</span>
@@ -1189,7 +1189,7 @@ function drawerHTML(l, a) {
   <div class="badges" style="margin-top:10px">
     <span class="badge ${a.status.key === 'live' ? 'live' : (a.status.key === 'soon' || a.status.key === 'notice' || a.status.key === 'docs') ? 'soon' : 'done'}">${esc(a.status.label)}</span>
     <span class="badge tag">${esc(l.kindLabel)}${subOf(l) ? ' · ' + esc(subOf(l)) : ''}</span>
-    ${l.totalUnits ? `<span class="badge">총 ${num(l.totalUnits)}세대</span>` : ''}
+    ${l.totalUnits ? `<span class="badge">총 ${num(l.totalUnits)}세대</span>` : l.units ? `<span class="badge">모집 ${num(l.units)}세대</span>` : ''}
     ${l.flags?.priceCap ? '<span class="badge">분양가상한제</span>' : ''}
     ${l.flags?.speculative ? '<span class="badge hot">투기과열지구</span>' : ''}
     ${l.flags?.regulated ? '<span class="badge hot">조정대상지역</span>' : ''}
