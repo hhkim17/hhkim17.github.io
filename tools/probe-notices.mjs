@@ -14,6 +14,7 @@ for (const l of L) {
     const t = await pdfToText(p.url, { maxPages: 12 });
     fs.writeFileSync(`/tmp/probe/${l.kind}_${String(n).padStart(2, '0')}.txt`, `${l.id}\n${l.name}\n${l.kindLabel}\n${t}`);
     console.log('ok', l.kind, l.name.slice(0, 40));
+    console.log('<<<DOC ' + l.kind + ' ' + l.id + ' ' + l.name + ' | ' + l.kindLabel + '\n' + t.slice(0, 20000) + '\n>>>');
     if (++n >= 40) break;
   } catch (e) { console.log('fail', l.kind, e.message); }
 }
