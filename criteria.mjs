@@ -105,9 +105,30 @@ export function extractCriteria(text) {
  * 공고문 숫자가 반올림으로 100원쯤 어긋나기도 해서 0.1% 까지는 맞는 것으로 본다.
  * 반환: { depositMin, depositMax, monthlyMin, monthlyMax } 또는 null
  */
+/**
+ * 청년안심주택 추가모집 공고문의 «[공급현황] (단위 : 원|만원) … 기준 보증금 기준 임대료 … (18A) 1107 호 106,000,000 448,800» 표.
+ * 줄마다 «타입) [호수]» 뒤에 보증금·임대료 두 숫자가 온다.
+ */
+function basePairs(t) {
+  const h = t.match(/단\s*위\s*[:：]\s*(만\s*원|원)\s*\)[^\[]{0,120}?기\s*준\s*보\s*증\s*금\s*기\s*준\s*임\s*대\s*료/);
+  if (!h) return null;
+  const won = !/만/.test(h[1]);
+  const seg = t.slice(h.index + h[0].length, h.index + h[0].length + 1500).split(/합\s*계/)[0];
+  const deposits = [], monthlies = [];
+  for (const m of seg.matchAll(/(?:\)|호)\s+([\d,]{3,})\s+([\d,]+)(?=\s|$)/g)) {
+    let d = Number(m[1].replace(/,/g, '')), r = Number(m[2].replace(/,/g, ''));
+    if (won) { d /= 1e4; r /= 1e4; }
+    if (d >= 100 && r >= 1 && r <= 300 && d >= r * 3) { deposits.push(Math.round(d * 10) / 10); monthlies.push(Math.round(r * 10) / 10); }
+  }
+  if (!monthlies.length) return null;
+  return { depositMin: Math.min(...deposits), depositMax: Math.max(...deposits), monthlyMin: Math.min(...monthlies), monthlyMax: Math.max(...monthlies) };
+}
+
 export function extractRent(text) {
   if (!text) return null;
   const t = String(text).replace(/\s+/g, ' ');
+  const base = basePairs(t);
+  if (base) return base;
   const at = t.search(/임\s*대\s*조\s*건/);
   if (at < 0) return rentPairs(t) ?? wonPairs(t);
   const part = t.slice(at, at + 6000);

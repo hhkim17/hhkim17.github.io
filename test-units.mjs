@@ -13,3 +13,5 @@ import { isWaitlist } from './units.mjs';
 assert.strictEqual(isWaitlist('- 공급호수 : 총 254 세대 중 공공지원민간임대 136 세대 중 금회 일부 공급유형 타입별 예비자 - 단 지 명 : 미아'), true);
 assert.strictEqual(isWaitlist('- 공급호수 : 총 288 세대 중 공공지원민간임대 196 세대 중 금회 추가모집 93 세대 - 단 지 명 : 맹그로브'), false);
 console.log('ok2');
+assert.strictEqual(extractUnits('- 공급호수 : 총 261 세대 중 공공지원민간임대 총 160 세대 중 금번 추가모집 2 세대 ( 일반공급 2 세대 ) - 단 지 명 : 백악관타워'), 2);
+console.log('ok3');

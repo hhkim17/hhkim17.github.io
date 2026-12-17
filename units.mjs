@@ -3,11 +3,11 @@ const num = (s) => Number(String(s).replace(/,/g, ''));
 /** 공고문 글자에서 이번에 모집하는 세대 수를 읽는다 (없으면 null) */
 export function extractUnits(text = '') {
   const t = text.replace(/\s+/g, ' ');
-  // 청년안심주택: «공급호수 : 총 270 세대 중 공공지원민간임대 195 세대 중 금회 추가모집 … 2 세대»
+  // 청년안심주택: «공급호수 : 총 270 세대 중 공공지원민간임대 195 세대 중 금회(금번) 추가모집 … 2 세대»
   const h = t.match(/공급\s*호수\s*:\s*(.{0,400})/);
   if (h) {
     const s = h[1].split(/ - (?:단\s*지\s*명|시\s*행\s*사)/)[0];
-    const k = s.search(/금회/);
+    const k = s.search(/금회|금번/);
     if (k >= 0) {
       const m = s.slice(k).match(/([\d,]+)\s*세대/);
       return m ? num(m[1]) : null;   // 금회 몇 세대가 없으면 예비자 모집 — 세대 수를 단정하지 않는다
@@ -35,7 +35,7 @@ export function isWaitlist(text = '') {
   const h = t.match(/공급\s*호수\s*:\s*(.{0,400})/);
   if (h) {
     const s = h[1].split(/ - (?:단\s*지\s*명|시\s*행\s*사)/)[0];
-    const k = s.search(/금회/);
+    const k = s.search(/금회|금번/);
     if (k >= 0 && /예비/.test(s.slice(k)) && !/[\d,]+\s*세대/.test(s.slice(k))) return true;
   }
   return false;
