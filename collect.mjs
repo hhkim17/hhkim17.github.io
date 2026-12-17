@@ -7,7 +7,7 @@ import { isTransient, fetchRetry } from './net.mjs';
 import { xlsxRows, rentFromRows } from './xlsx.mjs';
 import { extractCriteria, extractRent, extractRentRows, extractSalePrice } from './criteria.mjs';
 import { pdfToText, pickNoticePdf } from './pdftext.mjs';
-import { extractUnits } from './units.mjs';
+import { extractUnits, isWaitlist } from './units.mjs';
 import { scrapeSh, scrapeHug, scrapeYouthSafe, scrapeIncomeStandard, scrapeMedianIncome } from './scrape.mjs';
 import * as N from './normalize.mjs';
 import { cacheGet, cacheSet } from './store.mjs';
@@ -429,7 +429,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice11_${listing.id}`;   // 11: 이번에 모집하는 세대 수(units)도 읽는다
+  const cacheKey = `notice12_${listing.id}`;   // 12: 예비자만 모집하는지(waitlist)도 읽는다
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -445,6 +445,7 @@ export async function readNoticeFromPdf(listing) {
       price: extractSalePrice(text),
       rentRows: extractRentRows(text),
       units: extractUnits(text),
+      waitlist: isWaitlist(text),
     };
     cacheSet(cacheKey, value);
     return value;
@@ -499,6 +500,7 @@ export async function readCriteriaMany(listings, onProgress) {
     if (r?.price && needsPrice(l)) { l.price = r.price; prices++; }
     if (r?.closeTime && !l.closeTime) l.closeTime = r.closeTime;
     if (r?.units && !l.totalUnits) { l.units = r.units; units++; }
+    if (r?.waitlist && !l.totalUnits && !l.units) l.waitlist = true;
     if (r?.rentRows?.length && needsTypeRent(l) && applyTypeRent(l.models, r.rentRows)) typeRents++;
     // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
     const inName = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x));

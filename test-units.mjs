@@ -9,3 +9,7 @@ T('공급대상 방개수 면적 ( ㎡ ) 임대조건 ( 원 ) 모집호수 계 �
 T('303호 원룸 1세대 추가 모집', 1);
 T('1 세대 1 주택만 신청가능하며 2 세대 이상의 공급신청', null);
 console.log('ok');
+import { isWaitlist } from './units.mjs';
+assert.strictEqual(isWaitlist('- 공급호수 : 총 254 세대 중 공공지원민간임대 136 세대 중 금회 일부 공급유형 타입별 예비자 - 단 지 명 : 미아'), true);
+assert.strictEqual(isWaitlist('- 공급호수 : 총 288 세대 중 공공지원민간임대 196 세대 중 금회 추가모집 93 세대 - 단 지 명 : 맹그로브'), false);
+console.log('ok2');

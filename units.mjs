@@ -28,3 +28,15 @@ export function extractUnits(text = '') {
   if (r) return num(r[1]);
   return null;
 }
+
+/** 세대 수 없이 예비자만 모집하는 공고인지 («금회 … 예비자», «예비입주자 모집») */
+export function isWaitlist(text = '') {
+  const t = text.replace(/\s+/g, ' ');
+  const h = t.match(/공급\s*호수\s*:\s*(.{0,400})/);
+  if (h) {
+    const s = h[1].split(/ - (?:단\s*지\s*명|시\s*행\s*사)/)[0];
+    const k = s.search(/금회/);
+    if (k >= 0 && /예비/.test(s.slice(k)) && !/[\d,]+\s*세대/.test(s.slice(k))) return true;
+  }
+  return false;
+}
