@@ -17,3 +17,10 @@ assert.deepStrictEqual(extractSalePrice(anseong), { min: 11000, max: 11950 });
 // 합이 맞지 않으면 읽지 않는다
 assert.strictEqual(extractSalePrice('분양가격 400,000,000 40,000,000 300,000,000'), null);
 console.log('saleprice ok');
+{
+  // LH 공공분양: 주택가격 = 계약금 + 중도금 6회 + 잔금 + 융자금, 발코니 확장 공사비 표는 빼고
+  const { extractSalePrice: x } = await import('./criteria.mjs');
+  const t = '■ 분양가격 납부조건 등 안내 [ 단위 : 천원 ] 주택가격 계약금 059.0000A 59A 1 층 기본형 467,777 46,777 46,777 46,777 46,777 46,777 46,777 46,777 79,838 60,500 마이너스옵션 436,591 43,659 43,659 43,659 43,659 43,659 43,659 43,659 70,478 60,500 [ 단위 : 천원 ] 59A 기본공사비 (A) 81,858 15,908 15,074 11,729 11,729 20,084 7,335';
+  const r = x(t); if (!r || r.min !== 46778 || r.max !== 46778) throw new Error('LH 분양가 ' + JSON.stringify(r));
+  console.log('saleprice LH ok');
+}

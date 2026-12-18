@@ -224,9 +224,20 @@ export function extractSalePrice(text) {
   const out = [];
   for (let k = 0; k + 2 < toks.length; k++) {
     const [a, b, c, d] = [0, 1, 2, 3].map((j) => toks[k + j]?.v);
-    if (!(b < a && c < a) || !(a === b + c || (d < a && a === b + c + d))) continue;
+    // 주택가격 = 뒤이은 계약금·중도금들·잔금(·융자금)의 합 (LH 공공분양은 중도금이 6회까지 나뉜다 — 끝수 차이 몇 원은 허용)
+    let sumOk = a === b + c || (d < a && a === b + c + d);
+    if (!sumOk && b < a && c < a) {
+      let acc = 0;
+      for (let j = 1; j <= 12 && toks[k + j]; j++) {
+        const v = toks[k + j].v; if (v >= a) break;
+        acc += v;
+        if (j >= 3 && Math.abs(acc - a) <= j) { sumOk = true; break; }
+        if (acc > a + 12) break;
+      }
+    }
+    if (!(b < a && c < a) || !sumOk) continue;
     const before = body.slice(0, toks[k].i);
-    if (/합\s*계|확\s*장|품\s*목|마\s*이\s*너\s*스/.test(before.slice(-14))) continue;
+    if (/합\s*계|확\s*장|품\s*목|마\s*이\s*너\s*스|공\s*사\s*비|부\s*담\s*액/.test(before.slice(-14))) continue;   // 발코니 확장 공사비 표 숫자는 분양가가 아니다
     const unit = a >= 1e7 ? 1e-4 : /천\s*원/.test(before.slice(-3000)) ? 0.1 : 0;
     const man = a * unit;
     if (man >= 5000 && man <= 300000) out.push(Math.round(man));

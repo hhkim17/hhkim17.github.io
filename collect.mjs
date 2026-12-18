@@ -429,7 +429,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice13_${listing.id}`;   // 13: 추가모집 «공급현황» 표의 기준 보증금·임대료, «금번» 세대 수
+  const cacheKey = `notice14_${listing.id}`;   // 14: LH 공공분양 분양가(중도금 여러 회로 나뉜 표)
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
