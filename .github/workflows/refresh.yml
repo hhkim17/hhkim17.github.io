@@ -39,6 +39,10 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # 줄을 서 있다 돌아온 실행도 앞 실행이 커밋한 최신 데이터에서 시작한다.
+          # (실행을 띄운 순간의 커밋을 쓰면, 앞 실행이 이미 보낸 새 공고를 또 '새 공고'로 보고 알림을 두 번 보냈다)
+          ref: main
 
       - uses: actions/setup-node@v5
         with:

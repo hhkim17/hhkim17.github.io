@@ -32,7 +32,17 @@ const known = new Set((prev?.listings || []).map((l) => l.id));
 const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);   // KST
 // 알림은 모집공고만 — 게시판의 '당첨자 발표'·'서류심사 대상자'·'계약 안내' 같은 글은 보내지 않는다 (시험 발송도 같다)
 const recruit = (l) => !l.noticeKind || l.noticeKind === '모집';
-let fresh = (curr.listings || []).filter((l) => recruit(l) && !known.has(l.id) && !(l.receiptEnd && l.receiptEnd < today));
+// 이미 알림을 보낸 공고 — 실행이 겹치거나, 수집이 잠깐 빠졌다 돌아온 공고를 다시 보내지 않는다 (60일 보관)
+const SENT = path.join(ROOT, 'docs', 'data', 'notified.json');
+const sent = read(SENT) || {};
+const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+for (const [id, d] of Object.entries(sent)) if (d < cutoff) delete sent[id];
+let fresh = (curr.listings || []).filter((l) => recruit(l) && !known.has(l.id) && !sent[l.id] && !(l.receiptEnd && l.receiptEnd < today));
+if (!TEST) {
+  for (const l of fresh) sent[l.id] = today;
+  fs.mkdirSync(path.dirname(SENT), { recursive: true });
+  fs.writeFileSync(SENT, JSON.stringify(sent));
+}
 console.log(`새 공고 ${fresh.length}건 (전체 ${curr.listings.length}건)`);
 
 if (TEST && !fresh.length) {

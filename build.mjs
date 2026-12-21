@@ -174,10 +174,14 @@ const snapshot = {
 // 마감된 공고 페이지를 1년 동안 남기는 보관함 — docs/ 를 통째로 지우기 전에 챙겨 둔다
 const archivePath = path.join(OUT, 'data', 'archive.json');
 const archiveRaw = fs.existsSync(archivePath) ? fs.readFileSync(archivePath) : null;
+// 알림을 이미 보낸 공고 목록(notify.mjs) — 같은 공고를 두 번 보내지 않으려고 docs/ 를 지워도 남긴다
+const notifiedPath = path.join(OUT, 'data', 'notified.json');
+const notifiedRaw = fs.existsSync(notifiedPath) ? fs.readFileSync(notifiedPath) : null;
 
 fs.rmSync(OUT, { recursive: true, force: true });
 copyAssets();
 fs.writeFileSync(path.join(OUT, 'data', 'listings.json'), JSON.stringify(snapshot));
+if (notifiedRaw) fs.writeFileSync(notifiedPath, notifiedRaw);
 if (archiveRaw) fs.writeFileSync(archivePath, archiveRaw);
 buildPages(OUT, { log });   // 공고마다 검색엔진이 읽을 수 있는 HTML 페이지
 
