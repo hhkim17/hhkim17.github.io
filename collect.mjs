@@ -7,7 +7,7 @@ import { isTransient, fetchRetry } from './net.mjs';
 import { xlsxRows, rentFromRows } from './xlsx.mjs';
 import { extractCriteria, extractRent, extractRentRows, extractSalePrice } from './criteria.mjs';
 import { pdfToText, pickNoticePdf } from './pdftext.mjs';
-import { extractUnits, isWaitlist } from './units.mjs';
+import { extractUnitsW, isWaitlist } from './units.mjs';
 import { scrapeSh, scrapeHug, scrapeYouthSafe, scrapeIncomeStandard, scrapeMedianIncome } from './scrape.mjs';
 import * as N from './normalize.mjs';
 import { cacheGet, cacheSet } from './store.mjs';
@@ -429,7 +429,7 @@ export async function readNoticeFromPdf(listing) {
   const pdf = pickNoticePdf(readableFiles(listing))
     ?? (listing.noticePdfUrl ? { url: listing.noticePdfUrl, name: '공고문' } : null);
   if (!pdf) return null;
-  const cacheKey = `notice14_${listing.id}`;   // 14: LH 공공분양 분양가(중도금 여러 회로 나뉜 표)
+  const cacheKey = `notice15_${listing.id}`;   // 15: 세대 수 단위(세대·호), LH «공급대상 주택 : 총 N호», SH 호실 표
   const hit = cacheGet(cacheKey, 30 * 24 * 60 * 60 * 1000);   // 공고문은 바뀌지 않는다 — 오래 둔다
   if (hit) return hit.value;
   try {
@@ -444,7 +444,7 @@ export async function readNoticeFromPdf(listing) {
       closeTime: N.closeTimeFrom(text, listing.receiptEnd || listing.rank1End),
       price: extractSalePrice(text),
       rentRows: extractRentRows(text),
-      units: extractUnits(text),
+      units: extractUnitsW(text),
       waitlist: isWaitlist(text),
     };
     cacheSet(cacheKey, value);
@@ -487,7 +487,7 @@ export async function readCriteriaMany(listings, onProgress) {
   // 마감 시각: 청약홈(운영시간)·LH(목록에 시각)를 뺀, 아직 마감 전인 모집공고는 공고문에서 읽는다
   const needsTime = (l) => !l.closeTime && l.noticeKind === '모집' && (l.receiptEnd || '') >= new Date().toISOString().slice(0, 10) && !APPLYHOME_TIME.has(l.kind) && !/~\s*\S+\s+\d{1,2}:\d{2}/.test(l.acceptNote || '');
   // 세대 수: 공고 자료에 세대 수가 없는 임대 공고(SH·청년안심주택 등)는 공고문에서 이번 모집 세대 수를 읽는다
-  const needsUnits = (l) => !l.totalUnits && !l.units && UNIT_KINDS.has(l.kind) && l.noticeKind === '모집' && (l.receiptEnd || '9') >= new Date().toISOString().slice(0, 10);
+  const needsUnits = (l) => !l.units && UNIT_KINDS.has(l.kind) && l.noticeKind === '모집' && (l.receiptEnd || '9') >= new Date().toISOString().slice(0, 10);
   const targets = listings.filter((l) => (!l.criteria || needsUnits(l) || needsRent(l) || needsTypeRent(l) || needsPrice(l) || !l.gu || isWide(l) || needsTime(l)) && l.noticeKind !== '발표' && l.noticeKind !== '안내'
     && (pickNoticePdf(readableFiles(l)) || l.noticePdfUrl));
   if (!targets.length) return 0;
@@ -499,8 +499,10 @@ export async function readCriteriaMany(listings, onProgress) {
     if (r?.rent && needsRent(l)) { l.rent = r.rent; rents++; }
     if (r?.price && needsPrice(l)) { l.price = r.price; prices++; }
     if (r?.closeTime && !l.closeTime) l.closeTime = r.closeTime;
-    if (r?.units && !l.totalUnits) { l.units = r.units; units++; }
-    if (r?.waitlist && !l.totalUnits && !l.units) l.waitlist = true;
+    // 공고문에 적힌 이번 모집 수가 있으면 그것을 쓴다 (마이홈 목록의 세대 수는 일부만 세는 경우가 있다 — 12/21 LH 31 vs 공고문 77호)
+    const u = typeof r?.units === 'number' ? { n: r.units, w: '세대' } : r?.units;
+    if (u?.n) { l.units = u.n; l.unitWord = u.w; units++; }
+    if (r?.waitlist && !l.units) l.waitlist = true;
     if (r?.rentRows?.length && needsTypeRent(l) && applyTypeRent(l.models, r.rentRows)) typeRents++;
     // «평택시.안성시 지역»처럼 공고명에 시·구가 둘 이상이면 공고문 첫 주소 하나로 단정하지 않는다
     const inName = [...N.SEOUL_GU, ...N.GYEONGGI_SI].filter((x) => l.name.includes(x));

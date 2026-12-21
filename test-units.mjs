@@ -15,3 +15,7 @@ assert.strictEqual(isWaitlist('- 공급호수 : 총 288 세대 중 공공지원�
 console.log('ok2');
 assert.strictEqual(extractUnits('- 공급호수 : 총 261 세대 중 공공지원민간임대 총 160 세대 중 금번 추가모집 2 세대 ( 일반공급 2 세대 ) - 단 지 명 : 백악관타워'), 2);
 console.log('ok3');
+import { extractUnitsW } from './units.mjs';
+assert.deepStrictEqual(extractUnitsW('■ 공급대상 주택 : 총 77 호 • 주택군 , 주택별 소재지'), { n: 77, w: '호' });
+assert.deepStrictEqual(extractUnitsW('□ 공급주택 공실 정보 주택 호수 전용면적 ( ㎡ ) 화곡 304 호 21 ㎡ 31 ㎡ 1 룸'), { n: 1, w: '호' });
+console.log('ok4');
