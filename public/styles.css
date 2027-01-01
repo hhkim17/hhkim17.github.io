@@ -955,3 +955,8 @@ details.help th { text-align: left; }
 }
 a.chip { text-decoration: none; display: inline-block; }
 .map-pick { margin: 2px 0 10px; }
+
+/* 지도·목록 전환 버튼: 지금 지도면 목록 아이콘, 목록이면 지도 아이콘 */
+.map-link .ic-list { display: none; }
+.map-link[aria-pressed="true"] .ic-list { display: inline; }
+.map-link[aria-pressed="true"] .ic-map { display: none; }
