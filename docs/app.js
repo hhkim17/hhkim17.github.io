@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=2fc14041';
-import * as Std from './standards.js?v=2fc14041';
-import * as Rank from './rank.js?v=2fc14041';
-import * as Watch from './watch.js?v=2fc14041';
-import { mapQuery } from './mapq.js?v=2fc14041';
+import * as Sync from './sync.js?v=a0b87815';
+import * as Std from './standards.js?v=a0b87815';
+import * as Rank from './rank.js?v=a0b87815';
+import * as Watch from './watch.js?v=a0b87815';
+import { mapQuery } from './mapq.js?v=a0b87815';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1818,6 +1818,8 @@ function renderCalendar() {
     </section>`;
 }
 
+// 지도 표시: 'dot' 숫자 동그라미(미니멀), 'bld' 입체 아파트
+const MAP_MARK = 'dot';
 async function renderMap() {
   const box = $('#map');
   box.hidden = view !== 'map';
@@ -1857,6 +1859,8 @@ async function renderMap() {
       return `<path class="rg${s ? ` has lv${lv}` : ''}${on ? ' on' : ''}" d="${r.d}" data-gu="${esc(r.name)}"><title>${esc(r.name)} · ${s ? `${s.n}건${s.today ? ` (오늘 마감 ${s.today})` : ''}` : '공고 없음'}</title></path>`;
     }).join('');
     // 판상형 아파트 한 동 — 옥탑, 층마다 창 세 칸, 1층 출입구. 공고가 많을수록 높고 층이 많다
+    // 숫자 동그라미 — 공고 수만큼 크다
+    const dot = (rad, n) => `<circle class="gs" cx="0" cy="${-rad + 1.5}" r="${rad}"/><circle class="bd" cx="0" cy="${-rad}" r="${rad}"/><text class="dn" x="0" y="${(-rad + 4.6).toFixed(1)}" text-anchor="middle">${n}</text>`;
     const apartment = (w, h) => {
       // 비스듬히 본 아파트 한 동 — 앞면·옆면·지붕, 앞면엔 불 켜진 창. 공고가 많을수록 높다
       const d = Math.max(3, w * 0.28), k = d * 0.6;
@@ -1875,6 +1879,7 @@ async function renderMap() {
     // 건물끼리 겹치면 조금씩 밀어 내고, 이름은 비어 있는 쪽(아래·오른쪽·왼쪽·위)에 놓는다
     const ms = regs.filter((r) => stats[r.name]).map((r) => {
       const s = stats[r.name];
+      if (MAP_MARK === 'dot') { const d = Math.round(2 * (8 + 8 * Math.sqrt(s.n / max))); return { r, s, x: r.c[0], y: r.c[1], h: d, w: d }; }
       const h = Math.round(14 + 30 * Math.sqrt(s.n / max));
       return { r, s, x: r.c[0], y: r.c[1], h, w: Math.round(h * 0.66) };
     });
@@ -1903,7 +1908,7 @@ async function renderMap() {
       const cost = (sp) => taken.filter((t) => hit(sp.b, t)).length;
       const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a));
       taken.push(best.b);
-      return `<text class="lbl${filters.gu.includes(m.r.name) ? ' on' : ''}" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true"><tspan class="nm">${esc(short(m.r.name))}</tspan> <tspan class="ct">${m.s.n}</tspan></text>`;
+      return `<text class="lbl${filters.gu.includes(m.r.name) ? ' on' : ''}" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true"><tspan class="nm">${esc(short(m.r.name))}</tspan>${MAP_MARK === 'dot' ? '' : ` <tspan class="ct">${m.s.n}</tspan>`}</text>`;
     };
     // 큰 곳부터 좋은 자리를 차지한다
     const labels = [...ms].sort((a, b) => b.s.n - a.s.n).map(labelOf).join('');
@@ -1911,7 +1916,7 @@ async function renderMap() {
       const { r, s, w, h } = m;
       const cls = s.today ? 'today' : s.near ? 'near' : '';
       return `<g class="bld ${cls}${filters.gu.includes(r.name) ? ' on' : ''}" transform="translate(${Math.round(m.x)} ${Math.round(m.y)})" data-gu="${esc(r.name)}" role="button" tabindex="0" aria-pressed="${filters.gu.includes(r.name)}" aria-label="${esc(r.name)} 공고 ${s.n}건${s.today ? `, 오늘 마감 ${s.today}건` : ''}">
-        <g class="b">${apartment(w, h)}</g></g>`;
+        <g class="b">${MAP_MARK === 'dot' ? dot(w / 2, s.n) : apartment(w, h)}</g></g>`;
     }).join('');
     const seoulInGg = shape.seoulOutline ? `<path class="seoul-area" d="${shape.seoulOutline}"><title>서울 — 왼쪽 지도에서 구별로 봅니다</title></path>` : '';
     return `<section class="map-panel">
