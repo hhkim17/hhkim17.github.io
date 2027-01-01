@@ -1,7 +1,9 @@
 /* 아파트 단지 표지 — 칠한 콘크리트 바탕, 단지 표지의 짙은 초록, 마감 경고에만 주황.
    선은 1px 한 가지, 모서리는 4px 한 가지, 큰 숫자는 세 크기(44 · 24 · 15)만 쓴다. */
 :root {
-  color-scheme: light only;
+  color-scheme: light;
+  --card: #fff; --map-empty: #eff2ee; --map-lo: #f6f8f6; --map-hi: #1c3322; --dot-ink: #fff; --lbl: #4e5968;
+  --land-bg: #fbfbf6; --land-ink: #5a605e; --land-grid: rgb(70 90 85 / .13); --tile-bg: rgb(255 255 255 / .55); --tile-hover: rgb(255 255 255 / .9);
   --bg: #edf0eb; --bg-2: #fbfcfa; --bg-3: #f0f3ee;
   --line: #d3dbd0; --line-soft: #e2e8df;
   --text: #1f2721; --text-1: var(--text); --text-2: #4a544c; --text-3: #68716a;
@@ -23,6 +25,52 @@
   --n-l: 44px; --n-m: 24px; --n-s: 15px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
+
+
+/* ── 다크 모드 — 시스템 설정을 따르고, 버튼으로 바꾸면 그걸 기억한다 (html[data-theme]) ── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111613; --bg-2: #181f1a; --bg-3: #1f2721;
+  --line: #2e3931; --line-soft: #252e28;
+  --text: #e3eae3; --text-2: #b0bcb2; --text-3: #8a978c;
+  --accent: #8fbf93; --accent-soft: #223428; --on-accent: #0e1a11;
+  --gold: #c9b36a; --rose: #e3897d;
+  --good: #8fbf93; --good-soft: #203226;
+  --warn: #d8b45e; --warn-soft: #2e2818;
+  --hot: #e3897d; --hot-soft: #3a2420;
+  --signal: #e3897d; --on-signal: #1a0f0d;
+  --slab: #243729; --slab-ink: #bfdcc2;
+  --near: #36241f; --near-ink: #eba193;
+  --bar: #18261c; --on-bar: #eef4ee; --on-bar-2: rgb(238 244 238 / .7);
+  --scrim: rgb(0 0 0 / .55);
+  --lift: 0 10px 28px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
+  --card: #181f1a; --map-empty: #222a24; --map-lo: #1d2520; --map-hi: #a9d2ac; --dot-ink: #0e1a11; --lbl: #c4cec6;
+  --land-bg: #111613; --land-ink: #a7b2a9; --land-grid: rgb(200 220 205 / .07); --tile-bg: rgb(255 255 255 / .03); --tile-hover: rgb(255 255 255 / .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --bg: #111613; --bg-2: #181f1a; --bg-3: #1f2721;
+  --line: #2e3931; --line-soft: #252e28;
+  --text: #e3eae3; --text-2: #b0bcb2; --text-3: #8a978c;
+  --accent: #8fbf93; --accent-soft: #223428; --on-accent: #0e1a11;
+  --gold: #c9b36a; --rose: #e3897d;
+  --good: #8fbf93; --good-soft: #203226;
+  --warn: #d8b45e; --warn-soft: #2e2818;
+  --hot: #e3897d; --hot-soft: #3a2420;
+  --signal: #e3897d; --on-signal: #1a0f0d;
+  --slab: #243729; --slab-ink: #bfdcc2;
+  --near: #36241f; --near-ink: #eba193;
+  --bar: #18261c; --on-bar: #eef4ee; --on-bar-2: rgb(238 244 238 / .7);
+  --scrim: rgb(0 0 0 / .55);
+  --lift: 0 10px 28px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
+  --card: #181f1a; --map-empty: #222a24; --map-lo: #1d2520; --map-hi: #a9d2ac; --dot-ink: #0e1a11; --lbl: #c4cec6;
+  --land-bg: #111613; --land-ink: #a7b2a9; --land-grid: rgb(200 220 205 / .07); --tile-bg: rgb(255 255 255 / .03); --tile-hover: rgb(255 255 255 / .07);
+  }
+}
+.theme-btn .sun { display: none; }
+:root[data-theme="dark"] .theme-btn .sun { display: inline; } :root[data-theme="dark"] .theme-btn .moon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .theme-btn .sun { display: inline; } :root:not([data-theme="light"]) .theme-btn .moon { display: none; } }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }  /* .setup의 display:grid가 [hidden]을 덮어쓰는 것을 막는다 */
@@ -86,24 +134,24 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 /* ── 첫 화면 — 모눈종이에 펜으로 그린 스케치처럼 ── */
 .landing {
   min-height: 100dvh; display: grid; place-items: center; padding: 48px 20px;
-  background-color: #fbfbf6;
+  background-color: var(--land-bg);
   background-image:
     radial-gradient(circle at 88% 8%, rgb(180 92 114 / .09), transparent 38%),
     radial-gradient(circle at 8% 92%, rgb(91 127 94 / .10), transparent 42%),
-    linear-gradient(rgb(70 90 85 / .13) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(70 90 85 / .13) 1px, transparent 1px);
+    linear-gradient(var(--land-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--land-grid) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-  --pen: #2b2f2e;
+  --pen: var(--text);
 }
 .land-inner { width: min(520px, 100%); text-align: center; font-family: var(--hand); color: var(--pen); }
 .land-mark { margin: 0; font: 700 clamp(64px, 16vw, 112px)/1 var(--hand); letter-spacing: 0; transform: rotate(-1.5deg); }
 .land-mark .nado { margin-right: .22em; color: var(--accent); background: linear-gradient(120deg, var(--accent) 45%, color-mix(in srgb, var(--accent) 55%, var(--gold))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .land-mark .cy { color: var(--pen); }
-.land-sub { margin: 10px 0 40px; font-size: 21px; color: #5a605e; }
+.land-sub { margin: 10px 0 40px; font-size: 21px; color: var(--land-ink); }
 .land-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 26px; }
 .land-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 14px;
-  background: rgb(255 255 255 / .55); color: var(--pen); text-decoration: none;
+  background: var(--tile-bg); color: var(--pen); text-decoration: none;
   border: 2.5px solid var(--pen);
   border-radius: 18px 26px 14px 30px / 28px 16px 30px 18px;   /* 손으로 그린 둥근 네모 */
   transition: transform .18s var(--ease), background .12s var(--ease);
@@ -111,13 +159,13 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .land-tile:nth-child(1) { transform: rotate(-2deg); }
 .land-tile:nth-child(2) { transform: rotate(1.5deg); border-radius: 26px 14px 28px 18px / 16px 30px 18px 26px; }
 .land-tile.map { grid-column: 1 / -1; justify-self: center; width: calc(50% - 13px); min-height: 104px; transform: rotate(-1deg) translateX(30%); border-radius: 22px 30px 18px 26px / 30px 18px 26px 20px; }
-.land-tile:hover { background: rgb(255 255 255 / .9); transform: rotate(0) translateY(-3px); }
+.land-tile:hover { background: var(--tile-hover); transform: rotate(0) translateY(-3px); }
 .land-tile.map:hover { transform: rotate(0) translateX(30%) translateY(-3px); }
 .land-tile .t { font: 700 32px/1.1 var(--hand); }
-.land-tile .n { display: flex; align-items: baseline; gap: 4px; font: 400 18px/1 var(--hand); color: #5a605e; }
+.land-tile .n { display: flex; align-items: baseline; gap: 4px; font: 400 18px/1 var(--hand); color: var(--land-ink); }
 .land-tile .n b { font: 700 30px/1 var(--hand); color: var(--accent); }
 .land-tile .n small { font-size: 18px; }
-.land-tile .all { font: 400 16px/1.2 var(--hand); color: #5a605e; }
+.land-tile .all { font: 400 16px/1.2 var(--hand); color: var(--land-ink); }
 .land-tile .mapdraw { width: 64px; height: 48px; margin-bottom: 2px; fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .land-tile .mapdraw .paper { fill: rgb(255 255 255 / .7); }
 .land-tile .mapdraw .fold { stroke-width: 1.6; opacity: .55; }
@@ -126,8 +174,8 @@ mark { background: color-mix(in srgb, var(--signal) 22%, transparent); color: in
 .land-tile .mapdraw .pin-dot { fill: #fff; stroke: none; }
 .land-tile.map:hover .mapdraw .pin { transform: translateY(-2px); }
 .land-tile .mapdraw .pin { transition: transform .18s var(--ease); }
-.land-foot { margin: 40px 0 0; font-size: 17px; color: #5a605e; }
-.land-foot a { color: #5a605e; }
+.land-foot { margin: 40px 0 0; font-size: 17px; color: var(--land-ink); }
+.land-foot a { color: var(--land-ink); }
 @media (max-width: 560px) {
   .land-grid { gap: 18px; }
   .land-tile { min-height: 104px; }
@@ -288,40 +336,43 @@ a.brand { color: inherit; text-decoration: none; }
 .map-panel h3 { font-size: 14px; margin: 0 0 4px 2px; }
 .map-panel svg { display: block; width: 100%; height: auto; }
 .map-panel svg { overflow: visible; }
-.map-panels .map-panel { background: #fff; border-color: var(--line-soft); border-radius: 14px; }
+.map-panels .map-panel { background: var(--card); border-color: var(--line-soft); border-radius: 14px; }
 /* 미니멀 지도 — 회색 바탕, 공고 수만큼 짙어지는 초록, 숫자 동그라미. 색은 --accent를 따른다 */
-.map .rg { fill: #eff2ee; stroke: #fff; stroke-width: 2; stroke-linejoin: round; cursor: pointer; transition: fill .15s var(--ease); }
-.map .rg.lv1, .map-legend .lv1 { fill: color-mix(in srgb, var(--accent) 20%, #f6f8f6); background: color-mix(in srgb, var(--accent) 20%, #f6f8f6); }
-.map .rg.lv2, .map-legend .lv2 { fill: color-mix(in srgb, var(--accent) 42%, #f6f8f6); background: color-mix(in srgb, var(--accent) 42%, #f6f8f6); }
-.map .rg.lv3, .map-legend .lv3 { fill: color-mix(in srgb, var(--accent) 68%, #f6f8f6); background: color-mix(in srgb, var(--accent) 68%, #f6f8f6); }
-.map .rg.lv4, .map-legend .lv4 { fill: color-mix(in srgb, var(--accent) 80%, #1c3322); background: color-mix(in srgb, var(--accent) 80%, #1c3322); }
+.map .rg { fill: var(--map-empty); stroke: var(--card); stroke-width: 2; stroke-linejoin: round; cursor: pointer; transition: fill .15s var(--ease); }
+.map .rg.lv1, .map-legend .lv1 { fill: color-mix(in srgb, var(--accent) 20%, var(--map-lo)); background: color-mix(in srgb, var(--accent) 20%, var(--map-lo)); }
+.map .rg.lv2, .map-legend .lv2 { fill: color-mix(in srgb, var(--accent) 42%, var(--map-lo)); background: color-mix(in srgb, var(--accent) 42%, var(--map-lo)); }
+.map .rg.lv3, .map-legend .lv3 { fill: color-mix(in srgb, var(--accent) 68%, var(--map-lo)); background: color-mix(in srgb, var(--accent) 68%, var(--map-lo)); }
+.map .rg.lv4, .map-legend .lv4 { fill: color-mix(in srgb, var(--accent) 80%, var(--map-hi)); background: color-mix(in srgb, var(--accent) 80%, var(--map-hi)); }
 .map .rg:hover:not(.on), .map .rg.hl:not(.on) { filter: brightness(.92); }
 .map .rg.on { stroke: var(--text); stroke-width: 2.5; filter: brightness(.88); }
-.map .seoul-area { fill: #fff; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.map .seoul-area { fill: var(--card); stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
 .map .bld { cursor: pointer; --b: var(--accent); }
-.map .bld.near { --b: #a88b34; }
+.map .bld.near { --b: var(--signal); }
 .map .bld.today { --b: var(--signal); }
 .map .bld.on { --b: var(--text); }
 .map .bld .gs { fill: rgb(0 0 0 / .12); }
-.map .bld .bd { fill: var(--b); stroke: #fff; stroke-width: 2; }
+.map .bld .bd { fill: var(--b); stroke: var(--card); stroke-width: 2; }
+/* 3일 내 마감: 흰 동그라미에 벽돌색 테두리·숫자 */
+.map .bld.near .bd { fill: var(--card); stroke: var(--signal); stroke-width: 2.5; }
+.map .bld.near .dn { fill: var(--signal); }
 .map .bld .sd { fill: color-mix(in srgb, var(--b) 70%, #000); }
 .map .bld .tp { fill: color-mix(in srgb, var(--b) 62%, #fff); }
 .map .bld .wn { fill: #fff3c4; }
-.map .dn { font: 800 13px var(--num); fill: #fff; pointer-events: none; }
-.map .lbl { font: 600 11.5px var(--sans); fill: #4e5968; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; }
+.map .dn { font: 800 13px var(--num); fill: var(--dot-ink); pointer-events: none; }
+.map .lbl { font: 600 11.5px var(--sans); fill: var(--lbl); paint-order: stroke; stroke: var(--card); stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; }
 .map .lbl .ct { font: 800 14px var(--num); fill: var(--accent); }
 .map .bld .b { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .15s var(--ease); }
 .map .bld:is(.on, .hl, :hover) .b { transform: scale(1.2); }
 .map .lbl:is(.on, .hl) { font-size: 13px; font-weight: 700; fill: var(--text); }
 .map .bld:focus { outline: none; }
 .map .bld:focus-visible .bd { stroke: var(--text); }
-.map-legend { background: #fff; border: 1px solid var(--line-soft); border-radius: 14px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 2px 0; font-size: 12px; color: var(--text-2); }
+.map-legend { background: var(--card); border: 1px solid var(--line-soft); border-radius: 14px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 2px 0; font-size: 12px; color: var(--text-2); }
 .map-legend .ramp { display: inline-flex; margin-right: -8px; }
 .map-legend .ramp i { width: 18px; height: 10px; }
 .map-legend .ramp i:first-child { border-radius: 3px 0 0 3px; } .map-legend .ramp i:last-child { border-radius: 0 3px 3px 0; }
 .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .map-legend b { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.map-legend b.near { background: #a88b34; } .map-legend b.today { background: var(--signal); }
+.map-legend b.near { background: var(--card); box-shadow: inset 0 0 0 2px var(--signal); } .map-legend b.today { background: var(--signal); }
 .map-note { margin: 8px 2px 0; }
 
 /* 필터 먼저 — 시작 화면에서 들어오면 필터가 한가운데 한 장의 양식, 「공고 N건 보기」를 누르면 왼쪽 바 + 목록 */
