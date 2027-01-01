@@ -678,7 +678,11 @@ function chipRow(container, options, selected, onToggle) {
 
 function renderFilters() {
   chipRow($('#fStatus'), STATUSES, filters.status, (k) => { toggle(filters.status, k); renderAll(); });
-  chipRow($('#fTarget'), TARGETS, filters.target, (k) => { toggle(filters.target, k); renderAll(); });
+  // «전체»가 켜진 상태가 기본(아무 계층도 안 고름). 계층을 고르면 전체가 꺼지고, 전체를 누르면 고른 것을 다 푼다
+  chipRow($('#fTarget'), [{ key: '__all', label: '전체' }, ...TARGETS], filters.target.length ? filters.target : ['__all'], (k) => {
+    if (k === '__all') filters.target = []; else toggle(filters.target, k);
+    renderAll();
+  });
   const agencies = [...new Set(listings.map(agencyOf))].sort().map((a) => ({ key: a, label: a }));
   chipRow($('#fAgency'), agencies, filters.agency, (k) => { toggle(filters.agency, k); renderAll(); });
   chipRow($('#fRegion'), REGIONS, filters.region, (k) => {
