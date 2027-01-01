@@ -249,6 +249,10 @@ a.brand { color: inherit; text-decoration: none; }
 .me-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; font-variant-numeric: tabular-nums; }
 
 /* ── 콘텐츠 ────────────────────────────────── */
+.banner summary { cursor: pointer; list-style: none; }
+.banner summary::-webkit-details-marker { display: none; }
+.banner summary .hint { text-decoration: underline; margin-left: 4px; }
+.banner ul { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-2); }
 .banner { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--bg-2)); color: var(--text); padding: 10px 14px; border-radius: var(--r); font-size: 13px; margin-bottom: 14px; }
 
 /* 코너 탭 — 이름과 건수만, 고른 탭은 아래 초록 줄 */
