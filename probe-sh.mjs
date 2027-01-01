@@ -1,20 +1,17 @@
-// 한 번 쓰고 지우는 점검: SH 게시판 2쪽을 여는 방법 찾기
 const L = 'https://www.i-sh.co.kr/main/lay2/program/S1T1637C1639/www/brd/m_247/list.do';
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36' };
 const first = (h) => (h.match(/getDetailView\('(\d+)'\)/) || [])[1];
 const r0 = await fetch(L, { headers: UA }); const h0 = await r0.text();
-console.log('1쪽', r0.status, first(h0));
-// 페이지 이동 스크립트·폼 살펴보기
-for (const m of h0.matchAll(/<form[^>]*>|function\s+\w*(?:page|Page|go|List)\w*\s*\([^)]*\)\s*\{[^}]{0,300}|name="(?:page|pageIndex|curPage|pageNo|cpage)[^"]*"[^>]*>/g)) console.log('  ·', m[0].replace(/\s+/g, ' ').slice(0, 300));
-for (const m of h0.matchAll(/<a[^>]*#none[^>]*>[^<]{0,6}<\/a>/g)) { console.log('  a', m[0].slice(0, 200)); break; }
-const tries = [
-  ['GET page=2', `${L}?page=2`],
-  ['GET pageIndex=2', `${L}?pageIndex=2`],
-  ['GET curPage=2', `${L}?curPage=2`],
-  ['GET pageNo=2', `${L}?pageNo=2`],
-  ['GET cpage=2', `${L}?cpage=2`],
-];
-for (const [n, u] of tries) { try { const r = await fetch(u, { headers: UA }); const h = await r.text(); console.log(n, r.status, first(h)); } catch (e) { console.log(n, e.message); } }
-for (const k of ['page', 'pageIndex', 'curPage', 'pageNo', 'cpage']) {
-  try { const r = await fetch(L, { method: 'POST', headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `${k}=2` }); const h = await r.text(); console.log('POST', k, r.status, first(h)); } catch (e) { console.log('POST', k, e.message); }
+const cookie = (r0.headers.getSetCookie?.() || []).map((c) => c.split(';')[0]).join('; ');
+const form = h0.slice(h0.indexOf('id="mainform"'), h0.indexOf('</form>', h0.indexOf('id="mainform"')));
+const fields = [...form.matchAll(/<(?:input|select)[^>]*name="([^"]+)"[^>]*?(?:value="([^"]*)")?[^>]*>/g)].map((m) => [m[1], m[2] ?? '']);
+console.log('폼 칸', JSON.stringify(fields));
+const gp = h0.match(/function\s+getPaging\s*\([^)]*\)\s*\{[\s\S]{0,600}?\n\s*\}/); console.log('getPaging', gp?.[0].replace(/\s+/g, ' '));
+const body = (p) => new URLSearchParams([...fields.filter(([k]) => k !== 'page'), ['page', String(p)]]).toString();
+for (const [n, opt] of [
+  ['POST 폼 전체', { method: 'POST', headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded', Referer: L }, body: body(2) }],
+  ['POST 폼 전체+쿠키', { method: 'POST', headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded', Referer: L, Cookie: cookie }, body: body(2) }],
+  ['GET 폼 전체', null],
+]) {
+  try { const r = opt ? await fetch(L, opt) : await fetch(`${L}?${body(2)}`, { headers: UA }); const h = await r.text(); console.log(n, r.status, first(h), r.status >= 500 ? h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200) : ''); } catch (e) { console.log(n, e.message); }
 }
