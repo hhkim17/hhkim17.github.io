@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getServiceKey } from './store.mjs';
+import { scrapeNotes } from './scrape.mjs';
 import { collectListings, enrichMany, readCriteriaMany, isClosed, sourceStatus, log, state, APPLYHOME_TIME } from './collect.mjs';
 import { CORNERS } from './normalize.mjs';
 import { assess, carryable, carryableBroken, inspect, markSources, sanitize } from './health.mjs';
@@ -77,6 +78,13 @@ try { prev = JSON.parse(fs.readFileSync(prevPath, 'utf8')); } catch { /* 첫 빌
 const data = await collectListings(key);
 
 // 상류가 흔들려도 사이트가 거짓말하지 않게 — 판단은 health.mjs 가 한다
+// SH 게시판을 1쪽만 읽은 날은 나머지 SH 공고를 직전 자료에서 이어 붙인다 (새 글은 1쪽에 올라온다)
+if (scrapeNotes.shPartial && prev) {
+  const have = new Set(data.listings.map((l) => l.id));
+  const older = prev.listings.filter((l) => l.kind === 'SH' && !have.has(l.id));
+  data.listings.push(...older);
+  log(`SH 게시판 2쪽부터 열리지 않아 지난 SH 공고 ${older.length}건을 직전 자료에서 이어 붙였습니다.`);
+}
 const verdict = assess(prev, data);
 for (const i of verdict.issues) {
   log(i.level === 'info' ? `  ${i.text}` : `::${i.level === 'error' ? 'error' : 'warning'}::${i.text}`);

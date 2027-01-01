@@ -20,6 +20,9 @@ async function get(url, { charset = 'utf-8' } = {}) {
   return new TextDecoder(charset).decode(buf);
 }
 
+/** 수집 중 생긴 사정을 빌드에 알린다 — shPartial: SH 게시판을 일부 쪽만 읽었다 */
+export const scrapeNotes = { shPartial: false };
+
 // ── SH 서울주택도시공사 ──────────────────────────────────────────────
 const SH_LIST = 'https://www.i-sh.co.kr/main/lay2/program/S1T1637C1639/www/brd/m_247/list.do';
 const SH_VIEW = 'https://www.i-sh.co.kr/main/lay2/program/S1T1637C1639/www/brd/m_247/view.do?seq=';
@@ -290,8 +293,19 @@ async function fillPeriods(rows, limit) {
 
 export async function scrapeSh({ pages = 2, withPeriods = true, periodLimit = 20 } = {}) {
   const out = [];
+  scrapeNotes.shPartial = false;
   for (let page = 1; page <= pages; page++) {
-    const html = await get(`${SH_LIST}?page=${page}`);   // 이 게시판의 페이징 파라미터는 page
+    let html;
+    try {
+      html = await get(page === 1 ? SH_LIST : `${SH_LIST}?page=${page}`);   // 이 게시판의 페이징 파라미터는 page
+    } catch (e) {
+      // 2027-01-01부터 SH 서버가 2쪽 이상을 «데이터 처리 중 오류»(HTTP 500)로 돌려준다 (GET·POST, 폼 칸을 다 채워도).
+      // 1쪽(최신 10건)만이라도 쓰고, 나머지는 직전 자료에서 이어 붙인다 (build.mjs · scrapeNotes.shPartial)
+      if (page === 1) throw e;
+      scrapeNotes.shPartial = true;
+      console.log(`  SH 게시판 ${page}쪽부터 열리지 않아 1~${page - 1}쪽만 읽었습니다 (${e.message})`);
+      break;
+    }
     const trs = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
     for (const tr of trs) {
       const seq = tr.match(/getDetailView\('(\d+)'\)/)?.[1];
