@@ -279,41 +279,41 @@ a.brand { color: inherit; text-decoration: none; }
 .map-panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 12px 6px; }
 .map-panel h3 { font-size: 14px; margin: 0 0 4px 2px; }
 .map-panel svg { display: block; width: 100%; height: auto; }
-.map-panel svg { overflow: visible; filter: drop-shadow(0 2px 3px rgb(16 24 22 / .10)); }
-.map .rg { fill: #eff1ef; stroke: var(--bg-2); stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill .15s var(--ease); }
-.map .rg.lv1, .map-legend .lv1 { fill: color-mix(in srgb, var(--accent) 18%, var(--bg-2)); background: color-mix(in srgb, var(--accent) 18%, var(--bg-2)); }
-.map .rg.lv2, .map-legend .lv2 { fill: color-mix(in srgb, var(--accent) 30%, var(--bg-2)); background: color-mix(in srgb, var(--accent) 30%, var(--bg-2)); }
-.map .rg.lv3, .map-legend .lv3 { fill: color-mix(in srgb, var(--accent) 44%, var(--bg-2)); background: color-mix(in srgb, var(--accent) 44%, var(--bg-2)); }
-.map .rg.lv4, .map-legend .lv4 { fill: color-mix(in srgb, var(--accent) 58%, var(--bg-2)); background: color-mix(in srgb, var(--accent) 58%, var(--bg-2)); }
-.map .rg:hover:not(.on) { fill: color-mix(in srgb, var(--accent) 66%, var(--bg-2)); }
-.map .rg.hl:not(.on) { fill: color-mix(in srgb, var(--accent) 66%, var(--bg-2)); stroke: var(--accent); stroke-width: 2; }
-.map .rg.on { fill: color-mix(in srgb, #e2a72e 45%, var(--bg-2)); stroke: var(--accent); stroke-width: 2.5; }
-.map .seoul-area { fill: var(--bg-2); stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
-.map .bld { cursor: pointer; --b: var(--accent); }
-.map .bld.near { --b: #c2561c; }
-.map .bld.today { --b: var(--signal); }
-.map .bld.on { --b: var(--bld-on, #0f2f18); }
-.map .bld .gs { fill: rgb(16 24 22 / .18); }
-.map .bld .bd { fill: var(--b); }
+.map-panel svg { overflow: visible; }
+.map-panels .map-panel { background: #fff; border-color: var(--line-soft); border-radius: 14px; }
+/* 미니멀 지도 — 회색 바탕, 공고 수만큼 짙어지는 초록, 숫자 동그라미. 색은 --accent를 따른다 */
+.map .rg { fill: #f2f4f3; stroke: #fff; stroke-width: 2; stroke-linejoin: round; cursor: pointer; transition: fill .15s var(--ease); }
+.map .rg.lv1, .map-legend .lv1 { fill: color-mix(in srgb, var(--accent) 11%, #fff); background: color-mix(in srgb, var(--accent) 11%, #fff); }
+.map .rg.lv2, .map-legend .lv2 { fill: color-mix(in srgb, var(--accent) 19%, #fff); background: color-mix(in srgb, var(--accent) 19%, #fff); }
+.map .rg.lv3, .map-legend .lv3 { fill: color-mix(in srgb, var(--accent) 28%, #fff); background: color-mix(in srgb, var(--accent) 28%, #fff); }
+.map .rg.lv4, .map-legend .lv4 { fill: color-mix(in srgb, var(--accent) 38%, #fff); background: color-mix(in srgb, var(--accent) 38%, #fff); }
+.map .rg:hover:not(.on), .map .rg.hl:not(.on) { fill: color-mix(in srgb, var(--accent) 30%, #fff); }
+.map .rg.on { fill: #ffe9a8; stroke: #f0b429; stroke-width: 2; }
+.map .seoul-area { fill: #fff; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.map .bld { cursor: pointer; --b: color-mix(in srgb, var(--accent) 85%, #2a9d62); }
+.map .bld.near { --b: #f08c00; }
+.map .bld.today { --b: #e03131; }
+.map .bld.on { --b: var(--text); }
+.map .bld .gs { fill: rgb(0 0 0 / .12); }
+.map .bld .bd { fill: var(--b); stroke: #fff; stroke-width: 2; }
 .map .bld .sd { fill: color-mix(in srgb, var(--b) 70%, #000); }
 .map .bld .tp { fill: color-mix(in srgb, var(--b) 62%, #fff); }
-.map .bld .wn { fill: #fff3c4; opacity: .9; }
-.map .bld.on .wn { fill: #ffd75e; opacity: 1; }
-.map .lbl { font: 600 12px var(--sans); fill: var(--text-2); paint-order: stroke; stroke: var(--bg-2); stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; }
+.map .bld .wn { fill: #fff3c4; }
+.map .dn { font: 800 13px var(--num); fill: #fff; pointer-events: none; }
+.map .lbl { font: 600 11.5px var(--sans); fill: #4e5968; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; cursor: pointer; }
 .map .lbl .ct { font: 800 14px var(--num); fill: var(--accent); }
 .map .bld .b { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .15s var(--ease); }
-.map .bld:is(.on, .hl, :hover) .b { transform: scale(1.25); }
-.map .lbl:is(.on, .hl) { font-size: 14px; fill: var(--text); }
-.map .lbl:is(.on, .hl) .ct { font-size: 16px; }
+.map .bld:is(.on, .hl, :hover) .b { transform: scale(1.2); }
+.map .lbl:is(.on, .hl) { font-size: 13px; font-weight: 700; fill: var(--text); }
 .map .bld:focus { outline: none; }
-.map .bld:focus-visible .bd { stroke: var(--text); stroke-width: 2; }
-.map-legend { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 2px 0; font-size: 12px; color: var(--text-2); }
+.map .bld:focus-visible .bd { stroke: var(--text); }
+.map-legend { background: #fff; border: 1px solid var(--line-soft); border-radius: 14px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 2px 0; font-size: 12px; color: var(--text-2); }
 .map-legend .ramp { display: inline-flex; margin-right: -8px; }
 .map-legend .ramp i { width: 18px; height: 10px; }
 .map-legend .ramp i:first-child { border-radius: 3px 0 0 3px; } .map-legend .ramp i:last-child { border-radius: 0 3px 3px 0; }
 .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.map-legend b { width: 10px; height: 10px; border-radius: 2px; background: var(--accent); }
-.map-legend b.near { background: #c2561c; } .map-legend b.today { background: var(--signal); }
+.map-legend b { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 85%, #2a9d62); }
+.map-legend b.near { background: #f08c00; } .map-legend b.today { background: #e03131; }
 .map-note { margin: 8px 2px 0; }
 
 /* 필터 먼저 — 시작 화면에서 들어오면 필터가 한가운데 한 장의 양식, 「공고 N건 보기」를 누르면 왼쪽 바 + 목록 */
