@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=955a3ce4';
-import * as Std from './standards.js?v=955a3ce4';
-import * as Rank from './rank.js?v=955a3ce4';
-import * as Watch from './watch.js?v=955a3ce4';
-import { mapQuery } from './mapq.js?v=955a3ce4';
+import * as Sync from './sync.js?v=38d9af29';
+import * as Std from './standards.js?v=38d9af29';
+import * as Rank from './rank.js?v=38d9af29';
+import * as Watch from './watch.js?v=38d9af29';
+import { mapQuery } from './mapq.js?v=38d9af29';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -1052,6 +1052,13 @@ const hintOf = (m) => (m.rough ? '구·시 단위 (공고문에 이 곳의 자�
 function mapPlaces(l) {
   const prov = l.region === '경기' ? '경기도' : '서울특별시';
   const first = mapQuery(l.address, l.gu ? `${prov} ${l.gu}` : '');
+  // 매입임대·든든전세처럼 주택형 줄마다 호수 주소가 있으면 («아파트 · 서울특별시 강동구 성내동 548-4 …») 그 주소들로 찍는다
+  if (!first?.precise) {
+    const seen = new Set();
+    const units = (l.models || []).map((x) => /(?:서울특별시|경기도)\s.+/.exec(x.houseType || '')?.[0]).filter(Boolean)
+      .map((a) => mapQuery(a)).filter((m) => m?.precise && !seen.has(m.q) && seen.add(m.q));
+    if (units.length) return units.map((m) => ({ label: units.length > 1 ? m.q.split(' ').slice(-2).join(' ') : '', m }));
+  }
   if (!(l.gus?.length > 1)) return first ? [{ label: '', m: first }] : [];
   return l.gus.map((gu) => {
     const own = l.places?.find((p) => p.gu === gu);
