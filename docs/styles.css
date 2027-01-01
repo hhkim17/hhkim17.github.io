@@ -30,42 +30,42 @@
 /* ── 다크 모드 — 시스템 설정을 따르고, 버튼으로 바꾸면 그걸 기억한다 (html[data-theme]) ── */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111613; --bg-2: #181f1a; --bg-3: #1f2721;
-  --line: #2e3931; --line-soft: #252e28;
-  --text: #e3eae3; --text-2: #b0bcb2; --text-3: #8a978c;
-  --accent: #8fbf93; --accent-soft: #223428; --on-accent: #0e1a11;
+  --bg: #141a16; --bg-2: #1d2520; --bg-3: #26302a;
+  --line: #43524a; --line-soft: #34403a;
+  --text: #eff4ef; --text-2: #cbd5cd; --text-3: #a8b3aa;
+  --accent: #94c698; --accent-soft: #2b4532; --on-accent: #0e1a11;
   --gold: #c9b36a; --rose: #e3897d;
   --good: #8fbf93; --good-soft: #203226;
-  --warn: #d8b45e; --warn-soft: #2e2818;
+  --warn: #d8b45e; --warn-soft: #3a3220;
   --hot: #e3897d; --hot-soft: #3a2420;
   --signal: #e3897d; --on-signal: #1a0f0d;
-  --slab: #243729; --slab-ink: #bfdcc2;
-  --near: #36241f; --near-ink: #eba193;
-  --bar: #18261c; --on-bar: #eef4ee; --on-bar-2: rgb(238 244 238 / .7);
+  --slab: #2a4030; --slab-ink: #cfe6d1;
+  --near: #3d2925; --near-ink: #f0ab9e;
+  --bar: #1f3325; --on-bar: #eef4ee; --on-bar-2: rgb(238 244 238 / .7);
   --scrim: rgb(0 0 0 / .55);
   --lift: 0 10px 28px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
-  --card: #181f1a; --map-empty: #222a24; --map-lo: #1d2520; --map-hi: #a9d2ac; --dot-ink: #0e1a11; --lbl: #c4cec6;
-  --land-bg: #111613; --land-ink: #a7b2a9; --land-grid: rgb(200 220 205 / .07); --tile-bg: rgb(255 255 255 / .03); --tile-hover: rgb(255 255 255 / .07);
+  --card: #1d2520; --map-empty: #36433b; --map-lo: #36433b; --map-hi: #a9d2ac; --dot-ink: #0e1a11; --lbl: #dde5de;
+  --land-bg: #141a16; --land-ink: #c2ccc4; --land-grid: rgb(200 220 205 / .11); --tile-bg: rgb(255 255 255 / .05); --tile-hover: rgb(255 255 255 / .1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --bg: #111613; --bg-2: #181f1a; --bg-3: #1f2721;
-  --line: #2e3931; --line-soft: #252e28;
-  --text: #e3eae3; --text-2: #b0bcb2; --text-3: #8a978c;
-  --accent: #8fbf93; --accent-soft: #223428; --on-accent: #0e1a11;
+  --bg: #141a16; --bg-2: #1d2520; --bg-3: #26302a;
+  --line: #43524a; --line-soft: #34403a;
+  --text: #eff4ef; --text-2: #cbd5cd; --text-3: #a8b3aa;
+  --accent: #94c698; --accent-soft: #2b4532; --on-accent: #0e1a11;
   --gold: #c9b36a; --rose: #e3897d;
   --good: #8fbf93; --good-soft: #203226;
-  --warn: #d8b45e; --warn-soft: #2e2818;
+  --warn: #d8b45e; --warn-soft: #3a3220;
   --hot: #e3897d; --hot-soft: #3a2420;
   --signal: #e3897d; --on-signal: #1a0f0d;
-  --slab: #243729; --slab-ink: #bfdcc2;
-  --near: #36241f; --near-ink: #eba193;
-  --bar: #18261c; --on-bar: #eef4ee; --on-bar-2: rgb(238 244 238 / .7);
+  --slab: #2a4030; --slab-ink: #cfe6d1;
+  --near: #3d2925; --near-ink: #f0ab9e;
+  --bar: #1f3325; --on-bar: #eef4ee; --on-bar-2: rgb(238 244 238 / .7);
   --scrim: rgb(0 0 0 / .55);
   --lift: 0 10px 28px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
-  --card: #181f1a; --map-empty: #222a24; --map-lo: #1d2520; --map-hi: #a9d2ac; --dot-ink: #0e1a11; --lbl: #c4cec6;
-  --land-bg: #111613; --land-ink: #a7b2a9; --land-grid: rgb(200 220 205 / .07); --tile-bg: rgb(255 255 255 / .03); --tile-hover: rgb(255 255 255 / .07);
+  --card: #1d2520; --map-empty: #36433b; --map-lo: #36433b; --map-hi: #a9d2ac; --dot-ink: #0e1a11; --lbl: #dde5de;
+  --land-bg: #141a16; --land-ink: #c2ccc4; --land-grid: rgb(200 220 205 / .11); --tile-bg: rgb(255 255 255 / .05); --tile-hover: rgb(255 255 255 / .1);
   }
 }
 .theme-btn .sun { display: none; }
