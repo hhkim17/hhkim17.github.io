@@ -1853,19 +1853,24 @@ async function renderMap() {
     const fills = regs.map((r) => {
       const s = stats[r.name];
       const on = filters.gu.includes(r.name);
-      return `<path class="rg${s ? ' has' : ''}${on ? ' on' : ''}" d="${r.d}" data-gu="${esc(r.name)}"><title>${esc(r.name)} · ${s ? `${s.n}건${s.today ? ` (오늘 마감 ${s.today})` : ''}` : '공고 없음'}</title></path>`;
+      const lv = s ? Math.min(4, Math.ceil((4 * s.n) / max)) : 0;   // 공고 수로 4단계 농도
+      return `<path class="rg${s ? ` has lv${lv}` : ''}${on ? ' on' : ''}" d="${r.d}" data-gu="${esc(r.name)}"><title>${esc(r.name)} · ${s ? `${s.n}건${s.today ? ` (오늘 마감 ${s.today})` : ''}` : '공고 없음'}</title></path>`;
     }).join('');
     // 판상형 아파트 한 동 — 옥탑, 층마다 창 세 칸, 1층 출입구. 공고가 많을수록 높고 층이 많다
     const apartment = (w, h) => {
-      const floors = Math.max(3, Math.round(h / 7));
-      const cw = (w - 6) / 3, step = (h - 9) / (floors - 1);
+      // 비스듬히 본 아파트 한 동 — 앞면·옆면·지붕, 앞면엔 불 켜진 창. 공고가 많을수록 높다
+      const d = Math.max(3, w * 0.28), k = d * 0.6;
+      const floors = Math.max(2, Math.round(h / 8));
+      const cw = (w - 5) / 2, step = (h - 8) / floors;
       let win = '';
-      for (let i = 0; i < floors - 1; i++) {
-        for (let j = 0; j < 3; j++) win += `<rect class="wn" x="${(-w / 2 + 3 + j * cw).toFixed(1)}" y="${(-h + 4 + i * step).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="2.4"/>`;
+      for (let i = 0; i < floors; i++) {
+        for (let j = 0; j < 2; j++) win += `<rect class="wn" x="${(-w / 2 + 2.5 + j * cw).toFixed(1)}" y="${(-h + 4 + i * step).toFixed(1)}" width="${(cw - 1.5).toFixed(1)}" height="${Math.min(3, step - 2).toFixed(1)}" rx=".6"/>`;
       }
-      return `<rect class="rf" x="${(-w * 0.18).toFixed(1)}" y="${-h - 3}" width="${(w * 0.36).toFixed(1)}" height="4" rx="1"/>`
-        + `<rect class="bd" x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="1.5"/>${win}`
-        + `<rect class="dr" x="-2.5" y="-5" width="5" height="5"/>`;
+      const L = -w / 2, R = w / 2;
+      return `<ellipse class="gs" cx="${(d / 2).toFixed(1)}" cy="1" rx="${(w / 2 + d).toFixed(1)}" ry="2.6"/>`
+        + `<path class="sd" d="M${R} 0L${R + d} ${-k}V${-h - k}L${R} ${-h}Z"/>`
+        + `<path class="tp" d="M${L} ${-h}L${L + d} ${-h - k}H${R + d}L${R} ${-h}Z"/>`
+        + `<rect class="bd" x="${L}" y="${-h}" width="${w}" height="${h}"/>${win}`;
     };
     // 건물끼리 겹치면 조금씩 밀어 내고, 이름은 비어 있는 쪽(아래·오른쪽·왼쪽·위)에 놓는다
     const ms = regs.filter((r) => stats[r.name]).map((r) => {
@@ -1898,7 +1903,7 @@ async function renderMap() {
       const cost = (sp) => taken.filter((t) => hit(sp.b, t)).length;
       const best = spots.reduce((a, b) => (cost(b) < cost(a) ? b : a));
       taken.push(best.b);
-      return `<text class="lbl${filters.gu.includes(m.r.name) ? ' on' : ''}" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true">${esc(text)}</text>`;
+      return `<text class="lbl${filters.gu.includes(m.r.name) ? ' on' : ''}" x="${Math.round(best.x)}" y="${Math.round(best.y)}" text-anchor="${best.anchor}" data-gu="${esc(m.r.name)}" aria-hidden="true"><tspan class="nm">${esc(short(m.r.name))}</tspan> <tspan class="ct">${m.s.n}</tspan></text>`;
     };
     // 큰 곳부터 좋은 자리를 차지한다
     const labels = [...ms].sort((a, b) => b.s.n - a.s.n).map(labelOf).join('');
@@ -1919,6 +1924,8 @@ async function renderMap() {
       ${panel('seoul', '서울', SHAPES.seoul)}
       ${panel('gyeonggi', '경기', SHAPES.gyeonggi)}
     </div>
+    <p class="map-legend" aria-hidden="true"><span class="ramp"><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i></span>공고 적음→많음
+      <span><b class="near"></b>3일 내 마감</span><span><b class="today"></b>오늘 마감</span></p>
     <p class="fineprint map-note">구·시를 누르면 아래 목록이 그곳 공고로 좁혀집니다. 다시 누르면 풀립니다.
       여러 구·시에 단지가 있는 공고는 그곳마다 하나씩 셉니다.
       ${noGu ? `전세임대처럼 정해진 단지가 없거나 위치를 알 수 없는 ${noGu}건은 지도에 없고 목록에만 있습니다.` : ''}
