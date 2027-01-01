@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=5b8c8baf';
-import * as Std from './standards.js?v=5b8c8baf';
-import * as Rank from './rank.js?v=5b8c8baf';
-import * as Watch from './watch.js?v=5b8c8baf';
-import { mapQuery } from './mapq.js?v=5b8c8baf';
+import * as Sync from './sync.js?v=a3350450';
+import * as Std from './standards.js?v=a3350450';
+import * as Rank from './rank.js?v=a3350450';
+import * as Watch from './watch.js?v=a3350450';
+import { mapQuery } from './mapq.js?v=a3350450';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -678,7 +678,11 @@ function chipRow(container, options, selected, onToggle) {
 
 function renderFilters() {
   chipRow($('#fStatus'), STATUSES, filters.status, (k) => { toggle(filters.status, k); renderAll(); });
-  chipRow($('#fTarget'), TARGETS, filters.target, (k) => { toggle(filters.target, k); renderAll(); });
+  // «전체»가 켜진 상태가 기본(아무 계층도 안 고름). 계층을 고르면 전체가 꺼지고, 전체를 누르면 고른 것을 다 푼다
+  chipRow($('#fTarget'), [{ key: '__all', label: '전체' }, ...TARGETS], filters.target.length ? filters.target : ['__all'], (k) => {
+    if (k === '__all') filters.target = []; else toggle(filters.target, k);
+    renderAll();
+  });
   const agencies = [...new Set(listings.map(agencyOf))].sort().map((a) => ({ key: a, label: a }));
   chipRow($('#fAgency'), agencies, filters.agency, (k) => { toggle(filters.agency, k); renderAll(); });
   chipRow($('#fRegion'), REGIONS, filters.region, (k) => {

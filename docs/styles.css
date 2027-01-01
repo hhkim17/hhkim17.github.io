@@ -288,15 +288,15 @@ a.brand { color: inherit; text-decoration: none; }
 .map-panel h3 { font-size: 14px; margin: 0 0 4px 2px; }
 .map-panel svg { display: block; width: 100%; height: auto; }
 .map-panel svg { overflow: visible; }
-.map-panels .map-panel { background: linear-gradient(170deg, #fff 55%, color-mix(in srgb, var(--gold) 6%, #fff)); border-color: var(--line-soft); border-radius: 14px; }
+.map-panels .map-panel { background: #fff; border-color: var(--line-soft); border-radius: 14px; }
 /* 미니멀 지도 — 회색 바탕, 공고 수만큼 짙어지는 초록, 숫자 동그라미. 색은 --accent를 따른다 */
 .map .rg { fill: #eff2ee; stroke: #fff; stroke-width: 2; stroke-linejoin: round; cursor: pointer; transition: fill .15s var(--ease); }
-.map .rg.lv1, .map-legend .lv1 { fill: color-mix(in srgb, var(--accent) 16%, #fff); background: color-mix(in srgb, var(--accent) 16%, #fff); }
-.map .rg.lv2, .map-legend .lv2 { fill: color-mix(in srgb, var(--accent) 28%, #fff); background: color-mix(in srgb, var(--accent) 28%, #fff); }
-.map .rg.lv3, .map-legend .lv3 { fill: color-mix(in srgb, var(--accent) 42%, #fff); background: color-mix(in srgb, var(--accent) 42%, #fff); }
-.map .rg.lv4, .map-legend .lv4 { fill: color-mix(in srgb, var(--accent) 56%, #fff); background: color-mix(in srgb, var(--accent) 56%, #fff); }
-.map .rg:hover:not(.on), .map .rg.hl:not(.on) { fill: color-mix(in srgb, var(--accent) 62%, #fff); }
-.map .rg.on { fill: color-mix(in srgb, var(--gold) 35%, #fff); stroke: var(--gold); stroke-width: 2; }
+.map .rg.lv1, .map-legend .lv1 { fill: color-mix(in srgb, var(--accent) 20%, #f6f8f6); background: color-mix(in srgb, var(--accent) 20%, #f6f8f6); }
+.map .rg.lv2, .map-legend .lv2 { fill: color-mix(in srgb, var(--accent) 42%, #f6f8f6); background: color-mix(in srgb, var(--accent) 42%, #f6f8f6); }
+.map .rg.lv3, .map-legend .lv3 { fill: color-mix(in srgb, var(--accent) 68%, #f6f8f6); background: color-mix(in srgb, var(--accent) 68%, #f6f8f6); }
+.map .rg.lv4, .map-legend .lv4 { fill: color-mix(in srgb, var(--accent) 80%, #1c3322); background: color-mix(in srgb, var(--accent) 80%, #1c3322); }
+.map .rg:hover:not(.on), .map .rg.hl:not(.on) { filter: brightness(.92); }
+.map .rg.on { stroke: var(--text); stroke-width: 2.5; filter: brightness(.88); }
 .map .seoul-area { fill: #fff; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
 .map .bld { cursor: pointer; --b: var(--accent); }
 .map .bld.near { --b: #a88b34; }
