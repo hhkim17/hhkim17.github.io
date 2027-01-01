@@ -1,9 +1,9 @@
 // 서울·경기 청약 대시보드 — 프론트엔드
-import * as Sync from './sync.js?v=26777b5a';
-import * as Std from './standards.js?v=26777b5a';
-import * as Rank from './rank.js?v=26777b5a';
-import * as Watch from './watch.js?v=26777b5a';
-import { mapQuery } from './mapq.js?v=26777b5a';
+import * as Sync from './sync.js?v=1a6ce39b';
+import * as Std from './standards.js?v=1a6ce39b';
+import * as Rank from './rank.js?v=1a6ce39b';
+import * as Watch from './watch.js?v=1a6ce39b';
+import { mapQuery } from './mapq.js?v=1a6ce39b';
 
 const $ = (s) => document.querySelector(s);
 // 화면 조각이 하나라도 빠져 있으면(브라우저에 남은 옛 HTML 등) 예외가 나서
@@ -376,7 +376,8 @@ MAIL_PRESETS.all = [...MAIL_PRESETS.buy, ...MAIL_PRESETS.rent, 'etc'];
 // 내 조건의 특별공급 키 → 공고 주택형의 특별공급 칸
 const specialFields = () => [...new Set(SPECIAL_TYPES.filter((t) => profile.special.includes(t.key)).map((t) => t.field))];
 
-const defaultFilters = () => ({ status: STATUSES.map((s) => s.key), target: [], corner: 'all', region: REGIONS.map((r) => r.key), gu: [], agency: [], q: '', sort: 'deadline', budgetOnly: false, eligibleOnly: false, showAnnouncements: false, incomeFitOnly: false, eligibleOnly2: false });
+// 처음엔 지금 넣을 수 있는 공고만 — 접수 중·접수 예정 (일정 미상 공고도 함께 보인다, passesStatus). 발표대기·서류심사는 칩으로 켠다
+const defaultFilters = () => ({ status: ['live', 'soon'], target: [], corner: 'all', region: REGIONS.map((r) => r.key), gu: [], agency: [], q: '', sort: 'deadline', budgetOnly: false, eligibleOnly: false, showAnnouncements: false, incomeFitOnly: false, eligibleOnly2: false });
 let filters = defaultFilters();
 let listings = [];
 let meta = {};
