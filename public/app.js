@@ -1632,7 +1632,15 @@ async function load(refresh = false) {
   }
   if (data.enriching) notes.push(`상세 정보(분양가·경쟁률) 수집 중 ${data.progress.done}/${data.progress.total} — 잠시 후 자동 갱신됩니다.`);
   banner.hidden = !notes.length;
-  banner.textContent = notes.join('  |  ');
+  // 길게 늘어놓지 않는다 — 어느 기관이 문제인지만 한 줄로, 자세한 내용은 눌러서 본다
+  const who = [['LH', /LH/], ['마이홈', /마이홈/], ['청약홈', /청약홈|\bAPT\b|URBTY|REMNDR/], ['SH', /\bSH\b|SH 공고/],
+    ['청년안심주택', /청년안심|YOUTHSAFE/], ['사회주택', /사회주택|SOCO/], ['HUG', /HUG/]]
+    .filter(([, re]) => notes.some((n) => re.test(n))).map(([k]) => k);
+  const onlyEnrich = notes.length === 1 && data.enriching;
+  const head = onlyEnrich ? notes[0]
+    : `${who.length ? who.join('·') : '일부'} 공고를 이번에 못 받아 직전 자료로 보여 드려요. 다음 갱신 때 다시 시도해요.`;
+  banner.innerHTML = onlyEnrich ? esc(head)
+    : `<details><summary>${esc(head)} <span class="hint">자세히</span></summary><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>`;
 
   renderAll();
   openFromHash();
